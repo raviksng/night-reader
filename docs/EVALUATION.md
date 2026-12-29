@@ -4,10 +4,10 @@ Night Reader 1.4.4 measured against the two things most people would use instead
 Reader**, the most installed dark-mode extension, and **Chrome's built-in dark mode**.
 Run on 28 December 2026.
 
-This was run by Night Reader's author, with Claude doing the work. That is a reason to check
-it, so the scripts, the site lists and every per-site number are in this repository
-([tools/eval](../tools/eval), [the data](evaluation-data/2026-12-28)), and the places where
-Night Reader loses are listed as plainly as the places where it wins.
+This was run by Night Reader's author. That is a reason to check it, so the scripts, the site
+lists and every per-site number are in this repository ([tools/eval](../tools/eval),
+[the data](evaluation-data/2026-12-28)), and the places where Night Reader loses are listed as
+plainly as the places where it wins.
 
 ## The short version
 

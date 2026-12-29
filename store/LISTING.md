@@ -39,7 +39,7 @@ Upload `dist/night-reader-webstore.zip` (manifest.json sits at the zip's root, a
 > What makes it different
 > • Photos, video and maps stay the right way round instead of turning into negatives. Only the page around them goes dark.
 > • Sites that already have a dark design (YouTube, Netflix, GitHub in dark mode and so on) are spotted and left alone.
-> • Dark headers and footers stay dark, and white headlines over photos stay white, so nothing ends up dark-on-dark.
+> • Dark headers and footers stay dark, and white headlines over photos stay white, to keep text from ending up dark-on-dark.
 > • Black logos on transparent backgrounds are kept visible.
 > • Works inside popups, dialogs and web components too.
 >
@@ -56,9 +56,9 @@ Upload `dist/night-reader-webstore.zip` (manifest.json sits at the zip's root, a
 - **Category:** Accessibility. If the dashboard doesn't list it, choose the closest match (e.g. Tools).
 - **Language:** English
 - **Store icon:** `icons/on-128.png`
-- **Screenshots (1280×800):** `store/slide-before-after.png`, `store/slide-photo.png`, `store/slide-controls.png`
+- **Screenshots (1280×800):** `store/slide-before-after.png`, `store/slide-controls.png`
 - **Small promo tile (440×280):** `store/tile-small.png`
-- **Marquee promo tile (1400×560, optional):** `store/tile-marquee.png`
+- Not uploaded: `store/slide-photo.png` and `store/tile-marquee.png` (optional). Both still say photos keep their real colours, which the colour chart in docs/EVALUATION.md contradicts. Reword them before adding them to the listing.
 - **Homepage URL:** https://github.com/ravikumar191191/night-reader
 - **Support URL:** https://github.com/ravikumar191191/night-reader/issues
 
