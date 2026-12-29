@@ -1,0 +1,199 @@
+{
+ "old": "old",
+ "new": "nr",
+ "again": "old2",
+ "counts": {
+  "better": 0,
+  "same": 18,
+  "worse": 0
+ },
+ "measures": [
+  {
+   "group": "Live sites",
+   "measure": "light sites that ended dark (of 34)",
+   "better": "higher",
+   "old": 29,
+   "oldAgain": 29,
+   "new": 29,
+   "tolerance": 1,
+   "verdict": "same"
+  },
+  {
+   "group": "Live sites",
+   "measure": "sites where a dark section turned light",
+   "better": "lower",
+   "old": 3,
+   "oldAgain": 4,
+   "new": 2,
+   "tolerance": 2,
+   "verdict": "same"
+  },
+  {
+   "group": "Live sites",
+   "measure": "text with 4.5:1 contrast or better, mean site",
+   "better": "higher",
+   "old": 0.908,
+   "oldAgain": 0.906,
+   "new": 0.902,
+   "tolerance": 0.01,
+   "verdict": "same"
+  },
+  {
+   "group": "Live sites",
+   "measure": "text with 4.5:1 contrast or better, median site",
+   "better": "higher",
+   "old": 0.931,
+   "oldAgain": 0.931,
+   "new": 0.929,
+   "tolerance": 0.01,
+   "verdict": "same"
+  },
+  {
+   "group": "Live sites",
+   "measure": "text under 3:1 contrast, mean site",
+   "better": "lower",
+   "old": 0.039,
+   "oldAgain": 0.041,
+   "new": 0.039,
+   "tolerance": 0.01,
+   "verdict": "same"
+  },
+  {
+   "group": "Live sites",
+   "measure": "sites where text got worse by 10 points or more",
+   "better": "lower",
+   "old": 1,
+   "oldAgain": 1,
+   "new": 1,
+   "tolerance": 1,
+   "verdict": "same"
+  },
+  {
+   "group": "Live sites",
+   "measure": "photo colour change, median photo",
+   "better": "lower",
+   "old": 0.0263,
+   "oldAgain": 0.0291,
+   "new": 0.0292,
+   "tolerance": 0.0056,
+   "verdict": "same"
+  },
+  {
+   "group": "Live sites",
+   "measure": "photos changed by more than 15%",
+   "better": "lower",
+   "old": 6,
+   "oldAgain": 7,
+   "new": 6,
+   "tolerance": 2,
+   "verdict": "same"
+  },
+  {
+   "group": "Fixed tests",
+   "measure": "photo colour error on the colour chart (0 = exact)",
+   "better": "lower",
+   "old": 17.2,
+   "oldAgain": 17.2,
+   "new": 17.2,
+   "tolerance": 0.5,
+   "verdict": "same"
+  },
+  {
+   "group": "Fixed tests",
+   "measure": "brightness of an embedded frame (0 = black)",
+   "better": "lower",
+   "old": 0.836,
+   "oldAgain": 0.836,
+   "new": 0.836,
+   "tolerance": 0.05,
+   "verdict": "same"
+  },
+  {
+   "group": "Processor",
+   "measure": "main-thread seconds added per page, median",
+   "better": "lower",
+   "old": 0.347,
+   "oldAgain": 0.438,
+   "new": 0.394,
+   "tolerance": 0.182,
+   "verdict": "same"
+  },
+  {
+   "group": "Processor",
+   "measure": "main-thread seconds added per page, mean",
+   "better": "lower",
+   "old": 0.409,
+   "oldAgain": 0.391,
+   "new": 0.429,
+   "tolerance": 0.05,
+   "verdict": "same"
+  },
+  {
+   "group": "Processor",
+   "measure": "script seconds added per page, mean",
+   "better": "lower",
+   "old": 0.315,
+   "oldAgain": 0.318,
+   "new": 0.338,
+   "tolerance": 0.03,
+   "verdict": "same"
+  },
+  {
+   "group": "Processor",
+   "measure": "delay of the load event, median, ms",
+   "better": "lower",
+   "old": 148,
+   "oldAgain": 181,
+   "new": 124,
+   "tolerance": 66,
+   "verdict": "same"
+  },
+  {
+   "group": "Memory",
+   "measure": "MB added to the whole browser, median page",
+   "better": "lower",
+   "old": 71.0,
+   "oldAgain": 67.3,
+   "new": 73.6,
+   "tolerance": 7.4,
+   "verdict": "same"
+  },
+  {
+   "group": "Memory",
+   "measure": "MB added to the page's JavaScript, median page",
+   "better": "lower",
+   "old": 0.7,
+   "oldAgain": 0.7,
+   "new": 0.7,
+   "tolerance": 1,
+   "verdict": "same"
+  },
+  {
+   "group": "White flash",
+   "measure": "recorded pages that ended dark",
+   "better": "higher",
+   "old": 11,
+   "oldAgain": 11,
+   "new": 11,
+   "tolerance": 1,
+   "verdict": "same"
+  },
+  {
+   "group": "White flash",
+   "measure": "pages light for 50 ms or more on the way to dark",
+   "better": "lower",
+   "old": 1,
+   "oldAgain": 1,
+   "new": 1,
+   "tolerance": 1,
+   "verdict": "same"
+  }
+ ],
+ "sitesToLookAt": [
+  "arstechnica.com: share of the screen lighter than the plain page 0.06 -> 0.00 (the two old runs differed by 0.00)",
+  "wired.com: share of the screen lighter than the plain page 0.07 -> 0.13 (the two old runs differed by 0.00)",
+  "cdc.gov: share of the screen lighter than the plain page 0.45 -> 0.00 (the two old runs differed by 0.00)",
+  "cdc.gov: readable text 1.00 -> 0.77 (the two old runs differed by 0.00)",
+  "kubernetes.io: share of the screen lighter than the plain page 0.22 -> 0.01 (the two old runs differed by 0.00)"
+ ]
+}

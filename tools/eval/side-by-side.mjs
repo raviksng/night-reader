@@ -30,6 +30,23 @@ const proxy = process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PRO
 
 // One browser per set-up, each with its own empty profile. Extensions need the full Chromium
 // build ("channel: chromium"), which runs them in headless mode too.
+// Closes the measured page and whatever else the site left running in this browser, so
+// nothing holds memory or the processor while the next page is measured: other windows it
+// opened, and its background worker (a "service worker"), which the test tools would
+// otherwise keep alive for the rest of the run. Extensions' own workers are left alone.
+// A page whose process has died can fail to close; it is given five seconds.
+const tidyUp = async (ctx, page, keep) => {
+  try {
+    const cdp = await ctx.newCDPSession(page); const workers = new Map();
+    cdp.on('ServiceWorker.workerVersionUpdated', (e) => { for (const v of e.versions) workers.set(v.versionId, v); });
+    await cdp.send('ServiceWorker.enable'); await new Promise((r) => setTimeout(r, 300));
+    for (const v of workers.values()) {
+      if (!/^(chrome|moz)-extension:/.test(v.scriptURL) && v.runningStatus !== 'stopped') await cdp.send('ServiceWorker.stopWorker', { versionId: v.versionId }).catch(() => {});
+    }
+  } catch { /* the page is already gone */ }
+  for (const p of ctx.pages()) if (p !== keep) await Promise.race([p.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
+};
+
 const browsers = [];
 for (const setup of setups) {
   const [name, how] = setup.split('=');
@@ -44,7 +61,7 @@ for (const setup of setups) {
     await sleep(3000);
   }
   for (const p of ctx.pages().slice(1)) await p.close().catch(() => {}); // the welcome tab some extensions open
-  browsers.push({ name, ctx });
+  browsers.push({ name, ctx, blank: ctx.pages()[0] });
 }
 
 // Runs inside the page: the boxes of the text and of the photos that are on screen.
@@ -81,7 +98,7 @@ const collect = () => {
 };
 
 for (const [i, url] of sites.entries()) {
-  for (const { name, ctx } of browsers) {
+  for (const { name, ctx, blank } of browsers) {
     const rec = { i, url, cond: name };
     const page = await ctx.newPage();
     try {
@@ -97,7 +114,7 @@ for (const [i, url] of sites.entries()) {
       await page.screenshot({ path: `${outDir}/${String(i).padStart(2, '0')}-${name}.png`, type: 'png' });
     } catch (e) { rec.error = e.message.split('\n')[0].slice(0, 120); }
     appendFileSync(`${outDir}/results.jsonl`, JSON.stringify(rec) + '\n');
-    await page.close().catch(() => {});
+    await tidyUp(ctx, page, blank);
   }
   console.log(`${i + 1}/${sites.length} ${url}`);
 }

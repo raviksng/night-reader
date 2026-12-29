@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Night Reader
 // @namespace    https://github.com/ravikumar191191/night-reader
-// @version      1.4.4
+// @version      1.4.5
 // @description  One-click dark mode for any webpage: warm charcoal background, soft off-white text, photos left looking normal.
 // @homepageURL  https://github.com/ravikumar191191/night-reader
 // @match        *://*/*
@@ -160,6 +160,10 @@
   // light all over with next to nothing in it, like the pale gradient behind a page's
   // opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
   // sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
+  // lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
+  // coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
+  // recorded pages: banners with dark lettering had 47% to 57% dark pixels, banners with
+  // white lettering 15% or less.)
   function pixelFacts(data) {
     const total = data.length / 4;
     const side = Math.round(Math.sqrt(total));
@@ -195,6 +199,7 @@
     }
     return {
       ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
+      lettering: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.4,
       clear: clear / total,
       flat: rowsSame || columnsSame,
       soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
@@ -549,6 +554,9 @@
       const wholeImageFacts = new Map(); // the same, for big pictures whose pixels were asked for even if they are JPEGs
       const keptOver = new WeakMap(); // picture -> the blocks kept as designed because they are laid over it
       const parkedFixed = new Set(); // hidden or off-screen fixed elements, watched in case they appear
+      const parkedMedia = new Set(); // pictures that were hidden when looked at (the next slide of a carousel), watched in case they are shown
+      const MAX_PARKED_MEDIA = 400;
+      const MAX_FAR_CHILDREN = 200; // a parent with more children than this isn't searched for a header laid over a picture
       const scrimColour = new WeakMap(); // backdrop -> its own colour (night.css overrides it once tagged)
       const shadowInverted = new WeakMap(); // shadow root -> whether its contents sat in an inverted page when last scanned
       const comesFirst = new WeakSet(); // blocks laid over a picture that comes after them in the page
@@ -622,18 +630,20 @@
             if (block) recheckInside(block);
           }
         }
-        if (parkedFixed.size) checkParkedSoon();
+        if (parkedFixed.size || parkedMedia.size) checkParkedSoon();
         pump();
       });
 
       // A fixed menu or flyout parked off-screen inside a flipped block can slide in after
-      // any change on the page (often a class on <body>, sometimes with a transition), so
-      // look again right after the change and once the transition has had time to run.
+      // any change on the page (often a class on <body>, sometimes with a transition), and so
+      // can a hidden picture (the next slide of a carousel, often fading in). So look again
+      // right after the change, early in a transition, and once it has had time to run.
       let parkedCheck = 0;
       function checkParkedSoon() {
         if (parkedCheck) return;
         parkedCheck = requestAnimationFrame(() => {
           checkParked();
+          setTimeout(checkParked, 120);
           setTimeout(() => {
             parkedCheck = 0;
             checkParked();
@@ -647,6 +657,14 @@
             parkedFixed.delete(el);
             checked.delete(el);
             queue.set(el, false); // it will un-flip whatever is around it
+          }
+        }
+        for (const el of parkedMedia) {
+          if (!el.isConnected) parkedMedia.delete(el);
+          else if (el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+            parkedMedia.delete(el);
+            checked.delete(el);
+            if (!queue.has(el)) queue.set(el, false); // what's laid over it is looked at now
           }
         }
         pump();
@@ -677,6 +695,7 @@
       function stopScanning() {
         observer.disconnect();
         queue.clear();
+        parkedMedia.clear();
         walker = null;
       }
 
@@ -872,7 +891,7 @@
               // Logo- and icon-sized images only: photos are never dark ink on a clear background.
               const r = el.getBoundingClientRect();
               const small = r.width >= 8 && r.height >= 8 && r.width <= 600 && r.height <= 300;
-              if (small && isInk(url, el)) fix = 'ink';
+              if ((small && isInk(url, el)) || (isBanner(r) && isLettering(url, el))) fix = 'ink';
             }
           }
           fix ||= mediaFix(el, inverted && !asPage && !backdrop, fixOf);
@@ -925,9 +944,13 @@
         // strip of colour saved as an image (the same in every row or every column), is a
         // texture or a column background: it goes dark with the page like any other background.
         const texture = !!imageUrl && (/^repeat-[xy]$/.test(style.backgroundRepeat) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
-        const photo = !!imageUrl && !texture;
         // Once tagged as a backdrop its computed colour is night.css's override, not its own.
         const bg = (el.getAttribute(FIX) === 'scrim' && scrimColour.get(el)) || paintedColour(style);
+        // Nor is a mostly see-through picture laid over a solid colour of the element's own
+        // (a faint pattern across a dark header): there the colour is the background, and it
+        // decides, exactly as if the pattern weren't there.
+        const pattern = !!imageUrl && !texture && bg[3] > 0.9 && !isJpeg(imageUrl) && (imageInfo(imageUrl, el)?.clear ?? 0) > 0.1;
+        const photo = !!imageUrl && !texture && !pattern;
         if (!photo && bg[3] <= 0.1) return keepLightText();
         const inverted = insideInverted();
 
@@ -937,7 +960,7 @@
           // Skip icon sprites and page-wide textures; keep anything photo-sized. A logo set
           // as a background image is still a logo, so dark ink stays inverted.
           const photoSized = box.width >= 48 && box.height >= 48 && !(box.width > innerWidth * 0.9 && box.height > innerHeight * 1.5);
-          const ink = box.width <= 600 && box.height <= 300 && isInk(imageUrl, el);
+          const ink = (box.width <= 600 && box.height <= 300 && isInk(imageUrl, el)) || (isBanner(box) && isLettering(imageUrl, el));
           // A mostly see-through picture (decorative stripes, a cut-out) isn't a backdrop:
           // kept as designed, its text would sit over the page's own background, which is
           // dark here. JPEGs can't be see-through; anything else is measured.
@@ -1084,7 +1107,11 @@
         // Pictures must be photo-sized; a block kept dark can be a thin bar, like a promo strip
         // whose colour is a separate layer behind its text.
         const big = behind === 'solid' ? m.width >= 120 && m.height >= 16 : m.width >= 150 && m.height >= 100;
-        if (!big || !media.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+        const shown = media.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        // A picture that isn't shown yet has nothing over it to keep. But once it is shown (its
+        // slide comes round, its tab is opened) the question comes back, so it is remembered.
+        if (!shown && behind !== 'solid' && (big || !m.width || !m.height) && parkedMedia.size < MAX_PARKED_MEDIA) parkedMedia.add(media);
+        if (!big || !shown) return null;
         const reach = m.width * m.height * 1.6;
         const keep = (el) => {
           overlays.add(el);
@@ -1094,12 +1121,40 @@
           if (fixOf(el) !== 'flip') pending.set(el, 'flip');
           recheckInside(el); // what's inside is now shown as designed
         };
+        // Something can also be laid over a wide picture from further away in the page: a site
+        // header with no background of its own, pulled down over the banner below it, the two
+        // of them children of <body>. So the children of the ancestors the search below doesn't
+        // reach are looked at too, but kept only when they paint nothing themselves (anything
+        // with a background of its own is judged by that), hold text, and are placed on top.
+        const overlapWith = (c) => Math.max(0, Math.min(c.right, m.right) - Math.max(c.left, m.left)) *
+          Math.max(0, Math.min(c.bottom, m.bottom) - Math.max(c.top, m.top));
+        const laidOverFromAfar = (prev, a) => {
+          const far = [];
+          if (behind === 'solid' || behind === 'video' || m.width < Math.min(innerWidth, 1200) * 0.6 || m.height < 160) return far;
+          for (; a && a !== root; prev = a, a = composedParent(a)) {
+            if (a.children.length <= MAX_FAR_CHILDREN) {
+              for (const child of a.children) {
+                if (child === prev || overlays.has(child) || noFlip.has(child)) continue;
+                const c = child.getBoundingClientRect();
+                if (!c.width || !c.height || overlapWith(c) < c.width * c.height * 0.5) continue;
+                const style = getComputedStyle(child);
+                const onTop = style.position !== 'static' || !!(prev.compareDocumentPosition(child) & Node.DOCUMENT_POSITION_FOLLOWING);
+                if (onTop && style.backgroundImage === 'none' && toRGBA(style.backgroundColor)[3] <= 0.1 && child.textContent.trim()) far.push(child);
+              }
+            }
+            if (a === document.body) break;
+          }
+          return far;
+        };
         const found = [];
-        for (let prev = media, a = composedParent(media); a && a !== root && a !== document.body; prev = a, a = composedParent(a)) {
+        let prev = media;
+        let a = composedParent(media);
+        for (; a && a !== root && a !== document.body; prev = a, a = composedParent(a)) {
           const ab = a.getBoundingClientRect();
           if (ab.width * ab.height > reach) break;
           if (!noFlip.has(a) && ['::before', '::after'].some((p) => drawsDarkLayer(getComputedStyle(a, p), true))) {
             keep(a);
+            for (const el of laidOverFromAfar(a, composedParent(a))) keep(el);
             return 'frame';
           }
           const children = [...a.children];
@@ -1113,9 +1168,7 @@
               children.push(...child.children);
               continue;
             }
-            const overlap = Math.max(0, Math.min(c.right, m.right) - Math.max(c.left, m.left)) *
-              Math.max(0, Math.min(c.bottom, m.bottom) - Math.max(c.top, m.top));
-            if (!c.width || !c.height || overlap < c.width * c.height * 0.5) continue;
+            if (!c.width || !c.height || overlapWith(c) < c.width * c.height * 0.5) continue;
             const style = getComputedStyle(child);
             const wanted = child.textContent.trim()
               ? behind !== 'video' || luminance(toRGBA(style.color)) > 0.4
@@ -1123,6 +1176,7 @@
             if (wanted) found.push(child);
           }
         }
+        found.push(...laidOverFromAfar(prev, a));
         const kept = keptOver.get(media); // from an earlier look; those were skipped above
         const picture = behind !== 'solid' && behind !== 'video';
         if ((!found.length && !kept?.size) || (picture && !isOpaque(behind, media))) return null;
@@ -1182,6 +1236,11 @@
       }
       const isJpeg = (url) => /\.jpe?g([?#]|$)/i.test(url || '');
       const isInk = (url, el) => !!url && !isJpeg(url) && !!imageInfo(url, el)?.ink;
+      // A wordmark banner is several times wider than it is tall (a site's name across its
+      // header). Dark lettering there is often drawn next to a coloured emblem, which keeps the
+      // image from counting as ink; left as designed, the lettering would be black on charcoal.
+      const isBanner = (box) => box.height >= 8 && box.height <= 160 && box.width <= 1600 && box.width >= box.height * 4;
+      const isLettering = (url, el) => !!url && !isJpeg(url) && !!imageInfo(url, el)?.lettering;
       const isOpaque = (url, el) => isJpeg(url) || imageInfo(url, el)?.clear < 0.02;
       // A picture that is light all over with nothing in it: the pale gradient behind a page's
       // opening section, saved as an image. It is part of the page's background, so it goes
@@ -1241,6 +1300,7 @@
       function onColourSettled(e) {
         const el = e.composedPath?.()[0] || e.target;
         if (!active || !(el instanceof Element)) return;
+        if (parkedFixed.size || parkedMedia.size) checkParkedSoon(); // a fade or slide may have just shown one
         const text = e.propertyName === 'color';
         if (e.type === 'transitionend' && !text && !/^background/.test(e.propertyName)) return;
         checked.delete(el);

@@ -1,0 +1,38 @@
+measure                                             better       old  old again       new  verdict
+
+Live sites
+light sites that ended dark (of 34)                 higher        29         29        29  same
+sites where a dark section turned light             lower          3          4         2  same
+text with 4.5:1 contrast or better, mean site       higher     0.908      0.906     0.902  same
+text with 4.5:1 contrast or better, median site     higher     0.931      0.931     0.929  same
+text under 3:1 contrast, mean site                  lower      0.039      0.041     0.039  same
+sites where text got worse by 10 points or more     lower          1          1         1  same
+photo colour change, median photo                   lower       2.6%       2.9%      2.9%  same
+photos changed by more than 15%                     lower          6          7         6  same
+
+Fixed tests
+photo colour error on the colour chart (0 = exact)  lower       17.2       17.2      17.2  same
+brightness of an embedded frame (0 = black)         lower       0.84       0.84      0.84  same
+
+Processor
+main-thread seconds added per page, median          lower       0.35       0.44      0.39  same
+main-thread seconds added per page, mean            lower       0.41       0.39      0.43  same
+script seconds added per page, mean                 lower       0.32       0.32      0.34  same
+delay of the load event, median, ms                 lower        148        181       124  same
+
+Memory
+MB added to the whole browser, median page          lower        +71        +67       +74  same
+MB added to the page's JavaScript, median page      lower       +0.7       +0.7      +0.7  same
+
+White flash
+recorded pages that ended dark                      higher        11         11        11  same
+pages light for 50 ms or more on the way to dark    lower          1          1         1  same
+
+0 better, 18 the same, 0 worse, out of 18 measures.
+
+Sites to look at (moved more between old and new than between the two old runs):
+  arstechnica.com: share of the screen lighter than the plain page 0.06 -> 0.00 (the two old runs differed by 0.00)
+  wired.com: share of the screen lighter than the plain page 0.07 -> 0.13 (the two old runs differed by 0.00)
+  cdc.gov: share of the screen lighter than the plain page 0.45 -> 0.00 (the two old runs differed by 0.00)
+  cdc.gov: readable text 1.00 -> 0.77 (the two old runs differed by 0.00)
+  kubernetes.io: share of the screen lighter than the plain page 0.22 -> 0.01 (the two old runs differed by 0.00)

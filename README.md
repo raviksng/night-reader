@@ -127,6 +127,10 @@ Details: [PRIVACY.md](PRIVACY.md).
   red and its pure blue as dark navy; sky, skin and foliage colours stay close to the original.
   This comes with the invert-based approach, which is also what keeps Night Reader small and
   fast. The numbers are in [docs/EVALUATION.md](docs/EVALUATION.md).
+- White text on a strongly coloured banner that is kept as designed loses a little contrast,
+  for the same reason: the white comes out slightly grey and the colour slightly paler. On
+  two of the 40 test sites this left some text just under the usual accessibility mark of
+  4.5 to 1.
 - Content a page embeds from another site in a frame (a comment box, a payment form, an
   embedded demo) is shown as that site designed it, so a light one stays light.
 - Some sites' own text is faint by design (light-grey bylines, muted labels), and it stays
@@ -152,6 +156,18 @@ This regenerates `userscript/` and creates `dist/night-reader.zip` (for Load unp
 `background.js`, never the generated userscript. The steps for submitting are in
 [store/LISTING.md](store/LISTING.md) (Chrome Web Store) and
 [store/FIREFOX.md](store/FIREFOX.md) (Firefox Add-ons).
+
+## Testing
+
+```bash
+cd tools && npm install && npx playwright install chromium   # once
+node tools/checks/run.mjs
+```
+
+This runs 40 pass/fail checks on pages made for the purpose: behaviour, page layouts that
+were broken once, and safety. Before a release, the new build is also compared with the
+released one measure by measure, and it is not released if any measure is worse.
+[docs/TESTING.md](docs/TESTING.md) describes the whole procedure.
 
 ## License
 

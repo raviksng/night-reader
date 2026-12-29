@@ -1,0 +1,234 @@
+// Pass/fail checks for a build of Night Reader. Every check uses pages and pictures made
+// for the purpose and served from this computer, so the answers don't depend on any website.
+//
+//   node tools/checks/run.mjs [extension folder]     (default: this repository)
+//
+// Exits with 0 when everything passes and 1 otherwise. Run it before every release.
+import { chromium } from 'playwright';
+import http from 'node:http';
+import { readFileSync, readdirSync, existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const ext = resolve(process.argv[2] || join(here, '..', '..'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [];
+const check = (group, name, ok, detail = '') => { results.push({ group, name, ok: !!ok, detail }); console.log(`${ok ? 'pass' : 'FAIL'}  ${group}: ${name}${!ok && detail ? '  [' + detail + ']' : ''}`); };
+
+// ---------------------------------------------------------------- two local sites
+// A serves pages. B plays "another site" that holds the pictures, and notes every request.
+const fixture = (f) => readFileSync(join(here, 'fixtures', f));
+const seen = []; // { url, headers, method } for every request B receives
+const endless = { open: 0, byPage: 0, byExtension: 0, extensionRequests: 0 };
+let A, B;
+const text = (n, s = 'Plain dark text on a white page. ') => `<p>${s.repeat(n)}</p>`;
+const page = (body, css = '') => `<!doctype html><html><head><meta charset=utf-8><title>check</title><style>body{font:16px sans-serif;margin:0;padding:24px;background:#fff;color:#111}${css}</style></head><body>${body}</body></html>`;
+const PAGES = {
+  '/light.html': (q) => page(`<h1>A light page</h1>${text(30)}<header style="background:#111;color:#fff;padding:20px" id=darkhdr>Dark header with white text</header><img id=photo src="${B}/photo.jpg?${q}" width=320 height=200><img id=logo src="${B}/logo-ink.png?${q}" width=120 height=40>`),
+  '/dark.html': () => page(`<h1>An already dark page</h1>${text(40, 'Light text on a dark page. ')}`, 'body{background:#101014;color:#eee}'),
+  '/menu.html': () => page(`<header id=hdr>Dark header <span>Products</span><div class=menu id=menu>Open dropdown menu<br>Item one<br>Item two<br>Item three</div></header><main id=main><h1>Page content</h1>${text(12)}</main>`,
+    'body{padding:0}header{background:#111;color:#fff;padding:16px;position:relative}.menu{position:absolute;top:48px;left:16px;z-index:1000;background:#222;color:#fff;padding:16px;width:260px;height:160px}main{position:relative;padding:24px;background:#fff;min-height:600px}'),
+  '/hero.html': (q) => page(`<div class=tile><div class=content id=content><div class=copy><h2 id=head>Headline over a picture</h2><p>Sub headline text here, dark on light as designed.</p></div></div><div class=imgwrap><img id=pic src="${B}/${q || 'photo-light.jpg'}"></div></div>${text(8)}`,
+    'body{padding:0;color:#1d1d1f}.tile{position:relative;height:500px;background:#f5f5f7;overflow:hidden}.content{position:relative;padding:40px;text-align:center}.copy{position:relative;z-index:2}.imgwrap{position:absolute;inset:0}.imgwrap img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}'),
+  '/pattern.html': () => page(`<header id=ondark style="background:#303030 url(${B}/pattern-see-through.png);color:#fff;padding:60px 40px"><h1>White title on a dark, patterned band</h1><button id=iconbutton style="width:35px;height:40px;border:0;background:#fff url(${B}/icon-search.png) center/35px 40px no-repeat"></button></header>${text(10)}<div id=onlight style="background:#f2f2f2 url(${B}/pattern-see-through.png);padding:60px 40px"><h2>Dark title on a light, patterned band</h2></div>${text(10)}`, 'body{padding:0}'),
+  '/carousel.html': () => page(`${text(4)}
+<div class=car><div class="slide active" id=s1><img src="${B}/photo-light.jpg?s1"><h2>First slide</h2></div><div class=slide id=s2><img src="${B}/photo-light.jpg?s2"><h2>Second slide, shown later</h2></div></div>
+<div class="car fade"><div class="slide active" id=f1><img src="${B}/photo-light.jpg?f1"><h2>First slide</h2></div><div class=slide id=f2><img src="${B}/photo-light.jpg?f2"><h2>Second slide, fades in later</h2></div></div>
+<script>setTimeout(() => { for (const [a, b] of [['s1', 's2'], ['f1', 'f2']]) { document.getElementById(a).classList.remove('active'); document.getElementById(b).classList.add('active'); } }, 7500);</script>`,
+    '.car{position:relative;height:260px;overflow:hidden;margin-bottom:16px}.slide{position:relative;height:260px;display:none}.slide.active{display:block}.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,20,60,.5),rgba(0,60,140,.9));z-index:1}.slide img{width:100%;height:260px;object-fit:cover;display:block}.slide h2{position:absolute;z-index:2;left:40px;top:100px;color:#fff;margin:0}.fade .slide{display:block;position:absolute;inset:0;opacity:0;transition:opacity .5s}.fade .slide.active{opacity:1}'),
+  // A see-through site header that is a separate child of <body>, pulled down over the banner below it.
+  '/far-header.html': (q) => page(`<header id=farheader style="position:relative;z-index:2;height:84px;${q === 'solid' ? 'background:#fff;color:#111' : 'color:#fff'}"><a style="color:inherit;line-height:84px;padding:0 40px">Health topics</a><a style="color:inherit">Outbreaks</a></header>
+<div style="position:relative;z-index:1;margin-top:-84px"><div class="${q === 'shaded' ? 'frame shaded' : 'frame'}"><img id=pic src="${B}/${q === 'pale' ? 'backdrop-soft.jpg' : 'photo.jpg'}"><h2>Headline on the banner</h2></div></div>${text(12)}`,
+    'body{padding:0}.frame{position:relative;height:420px;overflow:hidden}.frame img{width:100%;height:420px;object-fit:cover;display:block}.frame h2{position:absolute;z-index:2;left:40px;top:200px;margin:0;color:#fff}.shaded::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(40,20,60,.5),rgba(0,60,140,.9))}'),
+  '/banner.html': () => page(`<img id=darkletters src="${B}/banner-dark-lettering.png" width=620 height=60>${text(10)}<div style="background:#1a2a44;padding:20px"><img id=whiteletters src="${B}/banner-white-lettering.png" width=620 height=60></div>${text(10)}`),
+  '/local-probe.html': () => page(`<h1>A public page naming an address on this computer</h1>${text(20)}<img id=probe src="${B}/device/reboot.png" width=120 height=40>`),
+  '/redirect.html': () => page(`<h1>Redirected pictures</h1>${text(20)}<img src="${B}/redirect-same.png" width=120 height=40><img src="${B}/redirect-other.png" width=120 height=40>`),
+  '/endless.html': () => page(`<h1>A picture that never ends</h1>${text(20)}<img src="${B}/endless.png" width=120 height=40>`),
+};
+const serverA = http.createServer((req, res) => {
+  const [path, q = ''] = req.url.split('?');
+  if (!PAGES[path]) { res.writeHead(404); return res.end('no such page'); }
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(PAGES[path](q));
+});
+const serverB = http.createServer((req, res) => {
+  const path = req.url.split('?')[0];
+  seen.push({ url: req.url, method: req.method, headers: req.headers });
+  const fromPage = req.headers['sec-fetch-dest'] === 'image';
+  const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', 'set-cookie': 'visited=yes; Path=/' }); res.end(body); };
+  if (path === '/redirect-same.png') { res.writeHead(302, { location: `${B}/logo-ink.png?after-redirect` }); return res.end(); }
+  if (path === '/redirect-other.png') { res.writeHead(302, { location: `${B.replace('127.0.0.1', 'localhost')}/logo-ink.png?after-redirect` }); return res.end(); }
+  if (path === '/endless.png') { // 1 MB at a time, up to 400 MB
+    res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' });
+    endless.open++; if (!fromPage) endless.extensionRequests++;
+    const chunk = Buffer.alloc(1 << 20, 7); let n = 0;
+    const pump = () => { while (n < 400) { n++; endless[fromPage ? 'byPage' : 'byExtension'] += chunk.length; if (!res.write(chunk)) return res.once('drain', pump); } res.end(); };
+    res.on('close', () => { endless.open--; });
+    return pump();
+  }
+  if (path.startsWith('/device/')) return send('image/png', fixture('logo-ink.png'));
+  const name = path.slice(1);
+  if (existsSync(join(here, 'fixtures', name))) return send(name.endsWith('.jpg') ? 'image/jpeg' : 'image/png', fixture(name));
+  res.writeHead(404); res.end('no such picture');
+});
+await new Promise((r) => serverA.listen(0, '127.0.0.1', r)); await new Promise((r) => serverB.listen(0, '0.0.0.0', r));
+A = `http://127.0.0.1:${serverA.address().port}`; B = `http://127.0.0.1:${serverB.address().port}`;
+const byExtension = (from, part) => seen.slice(from).filter((r) => r.method === 'GET' && r.headers['sec-fetch-dest'] !== 'image' && r.url.includes(part));
+
+// ---------------------------------------------------------------- 1. address rules (no browser needed)
+{
+  const src = readFileSync(join(ext, 'background.js'), 'utf8');
+  const region = /\/\/ #region image-address[^\n]*\n([\s\S]*?)\/\/ #endregion/.exec(src)[1];
+  const { safeImageUrl } = new Function(region + '\nreturn { safeImageUrl, isLocalHost };')();
+  const PUBLIC = 'https://news.example.com/story';
+  const cases = [ // [picture address, page address, expected answer (null = refused)]
+    ['https://cdn.example.com/logo.png', PUBLIC, 'https://cdn.example.com/logo.png'],
+    ['http://cdn.example.com/logo.png', PUBLIC, 'https://cdn.example.com/logo.png'], // upgraded as the browser does
+    ['http://cdn.example.com/logo.png', 'http://plain.example.com/', 'http://cdn.example.com/logo.png'],
+    ['http://192.168.1.1/reboot.png', PUBLIC, null], ['http://10.0.0.5/a.png', PUBLIC, null], ['http://172.16.0.9/a.png', PUBLIC, null],
+    ['http://172.32.0.9/a.png', 'http://plain.example.com/', 'http://172.32.0.9/a.png'], // 172.32 is public
+    ['http://127.0.0.1:8080/a.png', PUBLIC, null], ['http://2130706433/a.png', PUBLIC, null], ['http://0x7f.1/a.png', PUBLIC, null],
+    ['http://0.0.0.0/a.png', PUBLIC, null], ['http://169.254.169.254/latest/meta-data', PUBLIC, null], ['http://100.64.1.1/a.png', PUBLIC, null],
+    ['http://[::1]/a.png', PUBLIC, null], ['http://[fd12:3456::1]/a.png', PUBLIC, null], ['http://[fe80::1]/a.png', PUBLIC, null], ['http://[::ffff:127.0.0.1]/a.png', PUBLIC, null],
+    ['http://localhost:3000/a.png', PUBLIC, null], ['http://printer/a.png', PUBLIC, null], ['http://nas.local/a.png', PUBLIC, null],
+    ['http://wiki.corp/a.png', PUBLIC, null], ['http://router.home.arpa/a.png', PUBLIC, null], ['http://LOCALHOST./a.png', PUBLIC, null],
+    ['http://localhost:3000/a.png', 'http://localhost:3000/app', 'http://localhost:3000/a.png'], // a local page may show its own pictures
+    ['http://192.168.1.1/logo.png', 'http://192.168.1.1/index.html', 'http://192.168.1.1/logo.png'], ['http://192.168.1.2/logo.png', 'http://192.168.1.1/index.html', null],
+    ['https://user:pw@cdn.example.com/a.png', PUBLIC, null], ['file:///etc/passwd', PUBLIC, null], ['chrome-extension://abc/x.png', PUBLIC, null],
+    ['blob:https://news.example.com/123', PUBLIC, null], ['javascript:alert(1)', PUBLIC, null],
+    ['data:image/png;base64,AAAA', PUBLIC, 'data:image/png;base64,AAAA'], ['data:text/html,<script>1</script>', PUBLIC, null],
+    ['not a url', PUBLIC, null], [undefined, PUBLIC, null], ['https://cdn.example.com/a.png', undefined, null],
+    ['https://[2606:4700::1111]/a.png', PUBLIC, 'https://[2606:4700::1111]/a.png'], ['https://8.8.8.8/a.png', PUBLIC, 'https://8.8.8.8/a.png'],
+  ];
+  const wrong = cases.filter(([img, pg, want]) => safeImageUrl(img, pg) !== want);
+  check('addresses', `${cases.length} rules for which picture addresses may be fetched`, !wrong.length, wrong.map((c) => String(c[0])).join(', '));
+}
+
+// ---------------------------------------------------------------- browser with the extension
+const launch = (profile, extra = []) => chromium.launchPersistentContext(profile, {
+  headless: true, channel: 'chromium', viewport: { width: 1280, height: 800 },
+  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--no-proxy-server', `--host-resolver-rules=MAP public-site.test 127.0.0.1`, ...extra],
+});
+let ctx = await launch(mkdtempSync(join(tmpdir(), 'nr-check-')));
+const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 15000 });
+const tab = await ctx.newPage();
+const errors = []; tab.on('pageerror', (e) => errors.push(String(e)));
+const on = () => tab.evaluate(() => document.documentElement.hasAttribute('data-nightread'));
+const stored = () => sw.evaluate(() => chrome.storage.local.get(null));
+const toggleSite = () => sw.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); await chrome.tabs.sendMessage(t.id, { type: 'toggle-site' }); });
+const fix = (id) => tab.evaluate((id) => document.getElementById(id).getAttribute('data-nightread-fix'), id);
+
+// ---------------------------------------------------------------- 2. everyday behaviour
+await tab.goto(A + '/light.html?first'); await sleep(3000);
+check('behaviour', 'a light page goes dark', await on());
+check('behaviour', 'a dark header stays dark', await fix('darkhdr') === 'flip', await fix('darkhdr'));
+check('behaviour', 'a black logo on a clear background is kept visible', await fix('logo') === 'ink', await fix('logo'));
+const photoFilter = await tab.evaluate(() => getComputedStyle(document.getElementById('photo')).filter);
+check('behaviour', 'a photo is turned back the right way round', photoFilter.includes('contrast(1.282)'), photoFilter.slice(0, 50));
+await toggleSite(); await sleep(800);
+check('behaviour', 'off for this site: the page returns to normal', !(await on()));
+check('behaviour', 'off for this site: remembered', JSON.stringify((await stored()).disabledSites) === '["127.0.0.1"]', JSON.stringify((await stored()).disabledSites));
+await tab.reload(); await sleep(2000);
+check('behaviour', 'still off for this site after a reload', !(await on()));
+await toggleSite(); await sleep(800);
+check('behaviour', 'back on for this site', (await on()) && (await stored()).disabledSites.length === 0);
+await sw.evaluate(() => chrome.storage.local.set({ enabled: false })); await sleep(800);
+check('behaviour', 'toolbar switch off: the page returns to normal', !(await on()));
+await sw.evaluate(() => chrome.storage.local.set({ enabled: true })); await sleep(800);
+check('behaviour', 'toolbar switch on: the page is dark again', await on());
+await tab.goto(A + '/dark.html'); await sleep(2500);
+check('behaviour', 'a page that is already dark is left alone', !(await on()));
+check('behaviour', 'the already-dark page is remembered', (await stored()).darkSites?.['127.0.0.1'] === true);
+await sw.evaluate((m) => chrome.storage.local.set({ darkSites: m }), Object.fromEntries(Array.from({ length: 600 }, (_, i) => [`site${i}.example`, true])));
+await tab.goto(A.replace('127.0.0.1', 'localhost') + '/dark.html'); await sleep(2500);
+const kept = Object.keys((await stored()).darkSites).length;
+check('behaviour', 'the remembered list is capped at 500 sites', kept <= 500, `${kept} kept`);
+await sw.evaluate(() => chrome.storage.local.set({ darkSites: {} }));
+
+// ---------------------------------------------------------------- 3. what ends up on top, and what goes dark
+await tab.goto(A + '/menu.html'); await sleep(2500);
+check('pages', 'an open menu stays on top of the page below it', await tab.evaluate(() => document.elementFromPoint(60, 150).id) === 'menu');
+await tab.goto(A + '/hero.html?photo-light.jpg'); await sleep(3000);
+check('pages', 'a headline laid over a photo stays on top of it', await tab.evaluate(() => { const r = document.getElementById('head').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).id; }) === 'head');
+check('pages', 'that headline keeps the colours it was designed with', await fix('content') === 'flip', await fix('content'));
+await tab.goto(A + '/hero.html?backdrop-soft.jpg'); await sleep(4000);
+check('pages', 'a pale, featureless backdrop picture goes dark with the page', await fix('pic') === 'plain', await fix('pic'));
+check('pages', 'the text over that backdrop turns light with the page', await fix('content') === null, await fix('content'));
+await tab.goto(A + '/pattern.html'); await sleep(3500);
+check('pages', 'a dark band with a faint pattern over it stays dark', await fix('ondark') === 'flip', await fix('ondark'));
+check('pages', 'a light band with the same pattern goes dark with the page', await fix('onlight') === null, await fix('onlight'));
+check('pages', 'a white icon button inside that dark band is darkened to match', await fix('iconbutton') === 'flip', await fix('iconbutton'));
+await tab.goto(A + '/banner.html'); await sleep(3500);
+check('pages', 'a banner with dark lettering beside coloured emblems turns light', await fix('darkletters') === 'ink', await fix('darkletters'));
+check('pages', 'a banner with white lettering is left as designed', await fix('whiteletters') !== 'ink', await fix('whiteletters'));
+await tab.goto(A + '/far-header.html?shaded'); await sleep(3500);
+check('pages', 'a see-through header laid over a shaded banner from elsewhere in the page keeps its colours', await fix('farheader') === 'flip', await fix('farheader'));
+await tab.goto(A + '/far-header.html?photo'); await sleep(3500);
+check('pages', 'so does one laid over a plain photo', await fix('farheader') === 'flip', await fix('farheader'));
+await tab.goto(A + '/far-header.html?solid'); await sleep(3500);
+check('pages', 'a header with a background of its own over the same photo is judged by that background', await fix('farheader') === null, await fix('farheader'));
+await tab.goto(A + '/far-header.html?pale'); await sleep(4000);
+check('pages', 'over a pale backdrop picture the header turns with the page, and the picture goes dark', await fix('farheader') === null && await fix('pic') === 'plain', `${await fix('farheader')}, ${await fix('pic')}`);
+await tab.goto(A + '/carousel.html'); await sleep(3000);
+check('pages', 'the first slide of a carousel keeps its dark shading', await fix('s1') === 'flip' && await fix('f1') === 'flip', `${await fix('s1')}, ${await fix('f1')}`);
+await sleep(6500); // the page changes slides 7.5 seconds after it loads
+check('pages', 'a slide shown later keeps its dark shading too', await fix('s2') === 'flip', await fix('s2'));
+check('pages', 'so does a slide that fades in later', await fix('f2') === 'flip', await fix('f2'));
+
+// ---------------------------------------------------------------- 4. what a page can make the extension do
+let mark = seen.length;
+await tab.goto(A + '/light.html?second'); await sleep(3500); // B has set a cookie by now
+const mine = byExtension(mark, '/logo-ink.png?second');
+check('safety', 'the extension asks for a logo once', mine.length === 1, `${mine.length} requests`);
+check('safety', 'that request carries no cookie, no referrer and no origin', mine.length === 1 && !mine[0].headers.cookie && !mine[0].headers.referer && !mine[0].headers.origin, JSON.stringify({ cookie: mine[0]?.headers.cookie, referer: mine[0]?.headers.referer, origin: mine[0]?.headers.origin }));
+check('safety', 'a plain photo is not downloaded a second time', byExtension(mark, '/photo.jpg').length === 0);
+mark = seen.length;
+await tab.goto(A.replace('127.0.0.1', 'public-site.test') + '/local-probe.html'); await sleep(4000);
+check('safety', 'a public page cannot make it fetch from this computer', byExtension(mark, '/device/').length === 0, `${byExtension(mark, '/device/').length} requests`);
+mark = seen.length;
+await tab.goto(A + '/redirect.html'); await sleep(3500);
+check('safety', 'redirects are not followed', byExtension(mark, 'after-redirect').length === 0 && byExtension(mark, '/redirect-').length === 2, `asked ${byExtension(mark, '/redirect-').length}, followed ${byExtension(mark, 'after-redirect').length}`);
+await tab.goto(A + '/endless.html');
+for (let i = 0; i < 30 && !(endless.extensionRequests && !endless.open); i++) await sleep(1000);
+check('safety', 'a picture that never ends is abandoned', endless.open === 0 && endless.extensionRequests === 1 && endless.byExtension < 40 * 2 ** 20, `${endless.extensionRequests} request(s), ${Math.round(endless.byExtension / 2 ** 20)} MB handed over, still open: ${endless.open}`);
+check('behaviour', 'no script errors on any test page', errors.length === 0, errors.slice(0, 2).join(' | '));
+await ctx.close();
+
+// ---------------------------------------------------------------- 5. private (Incognito) windows leave nothing behind
+{
+  const profile = mkdtempSync(join(tmpdir(), 'nr-check-private-'));
+  const onDisk = (id, needle) => { const dir = join(profile, 'Default', 'Local Extension Settings', id); return existsSync(dir) && readdirSync(dir).some((f) => readFileSync(join(dir, f)).includes(needle)); };
+  ctx = await launch(profile);
+  const worker = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 15000 });
+  const id = new URL(worker.url()).host;
+  let p = await ctx.newPage();
+  await p.goto('chrome://extensions/'); // the same switch a person flips by hand: "Allow in Incognito"
+  const allowed = await p.evaluate(async (id) => { await chrome.developerPrivate.updateExtensionConfiguration({ extensionId: id, incognitoAccess: true }); return (await chrome.developerPrivate.getExtensionInfo(id)).incognitoAccess.isActive; }, id);
+  await p.goto(A + '/light.html?ordinary'); await sleep(2500);
+  await ctx.close();
+  ctx = await launch(profile, ['--incognito']);
+  p = ctx.pages()[0] || await ctx.newPage();
+  await p.goto(A.replace('127.0.0.1', 'localhost') + '/dark.html'); await sleep(5000); // an already-dark page on a host not seen before
+  await ctx.close(); await sleep(500);
+  check('safety', 'a site visited in a private window is not written to storage', allowed && !onDisk(id, 'localhost'), allowed ? 'the host was found on disk' : 'could not switch on "Allow in Incognito"');
+}
+
+// ---------------------------------------------------------------- 6. the Safari script starts and behaves the same
+if (existsSync(join(ext, 'userscript', 'night-reader.user.js'))) {
+  const browser = await chromium.launch({ headless: true, args: ['--no-proxy-server'] });
+  const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+  await p.addInitScript({ path: join(ext, 'userscript', 'night-reader.user.js') });
+  await p.goto(A + '/light.html?safari'); await sleep(3000);
+  const light = await p.evaluate(() => ({ on: document.documentElement.hasAttribute('data-nightread'), hdr: document.getElementById('darkhdr').getAttribute('data-nightread-fix') }));
+  await p.goto(A + '/dark.html'); await sleep(2500);
+  const dark = await p.evaluate(() => document.documentElement.hasAttribute('data-nightread'));
+  check('safari script', 'run as a plain script: light page dark, dark header kept, dark page left alone, no errors', light.on && light.hdr === 'flip' && !dark && !errs.length, JSON.stringify({ ...light, darkPageTouched: dark, errors: errs.slice(0, 2) }));
+  await browser.close();
+}
+
+serverA.close(); serverB.close();
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length} of ${results.length} checks pass` + (failed.length ? `. Failed: ${failed.map((r) => r.name).join('; ')}` : '') + ` (Night Reader ${JSON.parse(readFileSync(join(ext, 'manifest.json'))).version})`);
+process.exit(failed.length ? 1 : 0);

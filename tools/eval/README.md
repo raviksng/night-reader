@@ -7,10 +7,10 @@ own "Auto Dark Mode for Web Contents". Nothing here ships in the extension.
 ## Set up
 
 ```bash
-cd tools/eval
+cd tools
 npm install                      # Playwright
 npx playwright install chromium  # the test browser
-pip install pillow numpy         # for the two scoring scripts
+pip install pillow numpy         # for the scoring scripts
 ```
 
 To compare with Dark Reader, build it from its public source:
@@ -53,7 +53,7 @@ node tools/eval/fixed-tests.mjs $SETUPS
 Uses a page made for the test, so the result doesn't depend on any website: a colour chart
 shown as a photo, and a white page embedded in a frame from another address.
 
-## 3. Processor cost and white flash, on recorded pages
+## 3. Processor cost, memory and white flash, on recorded pages
 
 Live pages change from one load to the next (adverts, rotating stories), which drowns out
 differences of a tenth of a second. So the pages in `pages.txt` are recorded once and then
@@ -66,8 +66,41 @@ python3 tools/eval/cpu.py out/cpu
 node tools/eval/flash.mjs out/flash out/recordings tools/eval/pages.txt $SETUPS
 ```
 
+`replay.mjs` also measures memory on the same loads (on Linux, where it can read each
+process's size): the whole browser with the one page open, the extension's own process
+included, and the page's JavaScript memory after a forced clean-up. `cpu.py` prints both.
+
 The recordings are full copies of other people's pages. Keep them on your machine and don't
 publish them; the same goes for the screenshots from step 1.
+
+## 4. Before a release: is the new build worse anywhere?
+
+First, what does the new build do differently? This replays the recorded pages to the
+released build and the new one, twice each, and lists every element they treat differently:
+
+```bash
+node tools/eval/decisions.mjs out/recordings tools/eval/pages.txt <folder of the released build> .
+```
+
+Look at each line it prints. Then the numbers:
+
+Run steps 1 to 3 with the released build and the new build as two set-ups in the same run,
+and the released build a second time, so you can see how much the numbers move when nothing
+has changed:
+
+```bash
+SETUPS="plain=none old=<folder of the released build> old2=<the same folder> nr=. dr=../darkreader/build/release/chrome-mv3 chrome=forcedark"
+FIXED_JSON=out/fixed.json node tools/eval/fixed-tests.mjs $SETUPS
+python3 tools/eval/scorecard.py --old old --again old2 --new nr \
+    --side out/side --fixed out/fixed.json --cpu out/cpu --flash out/flash --md out/scorecard.md
+```
+
+`scorecard.py` lists every measure with the old value, the second old value and the new
+value, and gives a verdict: better, the same or worse. A change counts only if it is more
+than twice the difference between the two old runs and more than a small floor set for that
+measure. It also lists the sites whose own result moved, so you can look at those
+screenshots. It exits with status 1 if any measure is worse.
+[docs/TESTING.md](../../docs/TESTING.md) has the rule that goes with it.
 
 ## Reading the results fairly
 

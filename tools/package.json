@@ -1,0 +1,9 @@
+{
+  "name": "night-reader-tools",
+  "private": true,
+  "type": "module",
+  "description": "Checks and evaluation scripts for Night Reader. Nothing here ships in the extension. See tools/checks and tools/eval.",
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

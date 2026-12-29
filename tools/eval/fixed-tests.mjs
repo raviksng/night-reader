@@ -5,9 +5,11 @@
 //     frame go dark with the rest?
 //
 //   node tools/eval/fixed-tests.mjs <name=how> ...      (how: none | forcedark | extension path)
+//
+// Prints a table. With FIXED_JSON=<file> set, the same numbers are also written to that file.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -80,9 +82,12 @@ Object.entries(PATCHES).forEach(([patch, rgb], i) => {
   console.log(patch.padEnd(11) + rgb.join(',').padEnd(17) + names.map((n) => seen[n][i].join(',').padEnd(17)).join(''));
 });
 console.log('\nmean distance from the photo\'s own colour (0 = exact, 100 = as far as black is from white):');
+const colourError = {};
 for (const n of names) {
   const d = Object.values(PATCHES).map((rgb, i) => Math.hypot(...rgb.map((v, k) => v - seen[n][i][k])) / Math.hypot(255, 255, 255) * 100);
-  console.log('  ' + n.padEnd(10) + (d.reduce((a, b) => a + b) / d.length).toFixed(1));
+  colourError[n] = +(d.reduce((a, b) => a + b) / d.length).toFixed(1);
+  console.log('  ' + n.padEnd(10) + colourError[n].toFixed(1));
 }
 console.log('\nembedded frame (a white page from another address), brightness on screen, 0 to 1:');
 for (const n of names) console.log('  ' + n.padEnd(10) + frames[n].toFixed(2) + (frames[n] < 0.4 ? '  dark' : '  light'));
+if (process.env.FIXED_JSON) writeFileSync(process.env.FIXED_JSON, JSON.stringify({ colourError, frameBrightness: Object.fromEntries(names.map((n) => [n, +frames[n].toFixed(3)])), patches: Object.fromEntries(names.map((n) => [n, seen[n]])) }, null, 1));

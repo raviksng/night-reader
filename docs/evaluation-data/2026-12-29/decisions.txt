@@ -1,0 +1,34 @@
+node tools/eval/decisions.mjs <recordings> tools/eval/pages.txt <1.4.4> <1.4.5>
+
+old build 1.4.4, new build 1.4.5
+
+wikipedia    elements tagged: old 73, new 73 | differences that repeat: 2
+    only the new build: ink  on  img.mw-file-element, 155x30 at 863,916
+    only the old build: flip  on  div.mw-kartographer-attribution, 165x16 at 900,1229
+bbc          elements tagged: old 3, new 3 | differences that repeat: 0
+guardian     elements tagged: old 32, new 32 | differences that repeat: 0
+espn         elements tagged: old 44, new 45 | differences that repeat: 1
+    only the new build: flip  on  input.btn-search, 35x40 at 1356,2
+github       elements tagged: old 4, new 4 | differences that repeat: 0
+mdn          elements tagged: old 5, new 5 | differences that repeat: 0
+stripe       elements tagged: old 44, new 44 | differences that repeat: 0
+stratechery  elements tagged: old 15, new 15 | differences that repeat: 0
+natgeo       elements tagged: old 65, new 65 | differences that repeat: 0
+bonobos      elements tagged: old 14, new 14 | differences that repeat: 0
+aws          elements tagged: old 22, new 22 | differences that repeat: 0
+apple        elements tagged: old 47, new 47 | differences that repeat: 0
+
+3 decisions differ between the builds on 12 pages. Look at each one before release.
+
+What each one turned out to be, after looking at the page with both builds:
+
+1. Wikipedia, img.mw-file-element (the "City of Seattle" wordmark, dark lettering beside a blue
+   emblem): the new build tags it as lettering to invert. No visible change: the picture is a
+   thumbnail of an SVG, which was already inverted with the page.
+2. ESPN, input.btn-search (the magnifying-glass button inside the search box, white with a
+   see-through icon): the new build darkens it to match the search box it sits in. Wanted:
+   under 1.4.4 it showed as a white square inside the dark box once the search was opened.
+3. Wikipedia, div.mw-kartographer-attribution (the small credit line over the map): not a
+   difference between the builds. Loaded six more times in a fresh browser each time, 1.4.4
+   kept it on 2 of 6 loads and 1.4.5 on 4 of 6. Whether it is kept depends on whether the
+   map picture has arrived when the page is looked at, in both builds.

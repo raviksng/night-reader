@@ -24,8 +24,9 @@ its headline, is a background a photo or only a strip of colour? Browsers don't 
 read pixels of images from other sites, so it downloads that image again, from the same
 address the page already loaded it from. That request sends no cookies and no information
 about you or the page. The result is used on the spot and never stored or sent anywhere
-else. It happens for three kinds of image only: logo-sized images, pictures a page uses as
-a background (other than JPEG files), and large pictures with text laid over them.
+else. It happens for three kinds of image only: logo-sized images and wide title banners
+(a site's name drawn as a picture across its header), pictures a page uses as a background
+(other than JPEG files), and large pictures with text laid over them.
 
 A web page chooses which images it shows, so these requests are fenced in:
 - A page on the public web can't make Night Reader fetch anything from your own computer or

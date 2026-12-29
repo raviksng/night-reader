@@ -201,6 +201,10 @@ function isLocalHost(hostname) {
 // light all over with next to nothing in it, like the pale gradient behind a page's
 // opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
 // sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
+// lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
+// coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
+// recorded pages: banners with dark lettering had 47% to 57% dark pixels, banners with
+// white lettering 15% or less.)
 function pixelFacts(data) {
   const total = data.length / 4;
   const side = Math.round(Math.sqrt(total));
@@ -236,6 +240,7 @@ function pixelFacts(data) {
   }
   return {
     ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
+    lettering: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.4,
     clear: clear / total,
     flat: rowsSame || columnsSame,
     soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
