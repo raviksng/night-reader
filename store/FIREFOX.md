@@ -30,14 +30,14 @@ Start at https://addons.mozilla.org/developers/addon/submit/distribution
 - **Add-on URL:** `night-reader` (if it's taken, `night-reader-dark-mode`)
 - **Summary** (250 characters max):
 
-  > One-click dark mode for any webpage: a warm charcoal background with soft off-white text. Photos and video keep their real colours, and sites that are already dark are left alone.
+  > One-click dark mode for any webpage: a warm charcoal background with soft off-white text. Photos and video stay the right way round instead of turning into negatives, and sites that are already dark are left alone.
 
 - **Description** (paste as is):
 
   > Night Reader turns any webpage dark: a warm charcoal background with soft off-white text. White pages stop glaring at you at night, and you don't need each site to offer its own dark theme.
   >
   > What makes it different
-  > • Photos, video and maps keep their real colours. Only the page around them goes dark.
+  > • Photos, video and maps stay the right way round instead of turning into negatives. Only the page around them goes dark.
   > • Sites that already have a dark design (YouTube, Netflix, GitHub in dark mode and so on) are spotted and left alone.
   > • Dark headers and footers stay dark, and white headlines over photos stay white, so nothing ends up dark-on-dark.
   > • Black logos on transparent backgrounds are kept visible.

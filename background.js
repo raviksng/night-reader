@@ -41,8 +41,9 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (sender.id !== chrome.runtime.id) return; // only Night Reader's own page script may ask
   if (msg?.type === 'image') {
-    imageFacts(msg.url).then(reply);
+    imageFacts(msg.url, sender.url, msg.whole === true).then(reply);
     return true; // reply comes later
   }
   if (msg?.type === 'state') showState(msg, sender);
@@ -52,7 +53,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 function showState(msg, sender) {
   const tabId = sender.tab?.id;
   if (tabId == null || sender.frameId !== 0) return;
-  const { enabled, siteOff, nativeDark, host } = msg;
+  const { enabled, siteOff, nativeDark } = msg;
+  const host = String(msg.host || '').slice(0, 80);
   const status = !enabled ? 'off'
     : siteOff ? `off for ${host}`
     : nativeDark ? 'on (this page is already dark, so it is left as is)'
@@ -67,48 +69,177 @@ function showState(msg, sender) {
 // transparent picture sits against the page, not the picture). Pages can't read pixels
 // of images from other sites, so the check happens here; it fetches only images the
 // page already shows, without cookies, and only logos or pictures with text on them.
+// JPEGs can't be see-through, so normally one is recognised from its first bytes and
+// not downloaded. The exception is a large picture with text laid over it: `whole` asks
+// for its pixels too, to tell a soft, plain backdrop from a photo (see pixelFacts). A
+// plain backdrop compresses to very little, so that download stops at MAX_PLAIN_BYTES.
+//
+// The address comes from the page, so it is not trusted. A page could name anything in
+// an <img>, and this request is made with the extension's reach, not the page's:
+//  - web addresses only, and none on the reader's own computer or home or office
+//    network unless the page itself lives there (safeImageUrl);
+//  - no redirects, which could lead to such an address after the check;
+//  - at most MAX_BYTES and MAX_MS for one image, and MAX_AT_ONCE at a time, so a page
+//    can't make the browser download something enormous in the background.
 const UNKNOWN = { ink: false, clear: 1 };
+const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_PLAIN_BYTES = 200 * 1024;
+const MAX_MS = 8000;
+const MAX_AT_ONCE = 6;
+const MAX_WAITING = 300;
 const factsByUrl = new Map();
-function imageFacts(url) {
-  if (!factsByUrl.has(url)) {
-    if (factsByUrl.size > 2000) factsByUrl.clear();
-    factsByUrl.set(url, measure(url).catch(() => UNKNOWN));
+const wholeFactsByUrl = new Map(); // answers to requests that asked for a JPEG's pixels too
+function imageFacts(rawUrl, pageUrl, whole) {
+  const url = safeImageUrl(rawUrl, pageUrl);
+  if (!url) return Promise.resolve(UNKNOWN);
+  const answers = whole ? wholeFactsByUrl : factsByUrl;
+  if (!answers.has(url)) {
+    if (answers.size > 2000) answers.clear();
+    // What's already known will do, unless it came from a JPEG's first bytes alone.
+    const known = whole ? factsByUrl.get(url) : null;
+    const fresh = () => inTurn(() => measure(url, whole));
+    answers.set(url, (known ? known.then((facts) => (facts.unread ? fresh() : facts)) : fresh()).catch(() => UNKNOWN));
   }
-  return factsByUrl.get(url);
+  return answers.get(url);
 }
 
-async function measure(url) {
-  if (!/^(https?|data):/.test(url)) return UNKNOWN;
-  const res = await fetch(url, { credentials: 'omit' });
-  const type = res.headers.get('content-type') || '';
-  if (!res.ok) return UNKNOWN;
-  if (/^image\/jpe?g/.test(type)) return { ink: false, clear: 0 }; // JPEGs have no transparency
-  if (!/^image\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
-  const size = 64;
-  const bitmap = await createImageBitmap(await res.blob(), { resizeWidth: size, resizeHeight: size });
-  const ctx = new OffscreenCanvas(size, size).getContext('2d');
-  ctx.drawImage(bitmap, 0, 0);
-  return pixelFacts(ctx.getImageData(0, 0, size, size).data);
+let busy = 0;
+const waiting = [];
+async function inTurn(job) {
+  if (busy < MAX_AT_ONCE) busy++;
+  else if (waiting.length < MAX_WAITING) await new Promise((go) => waiting.push(go));
+  else return UNKNOWN;
+  try {
+    return await job();
+  } finally {
+    const next = waiting.shift();
+    if (next) next(); // the turn passes straight on
+    else busy--;
+  }
 }
+
+async function measure(url, whole) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), MAX_MS);
+  try {
+    // A redirect could lead anywhere, past the check above, so none is followed; the
+    // picture is then simply left unmeasured.
+    const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: stop.signal });
+    const type = res.headers.get('content-type') || '';
+    if (!res.ok) return UNKNOWN;
+    const jpeg = /^image\/jpe?g/.test(type);
+    const opaque = { ink: false, clear: 0 }; // all there is to say about a JPEG without reading it
+    if (jpeg && !whole) return { ...opaque, unread: true };
+    if (!jpeg && !/^image\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
+    // A JPEG too big to be a plain backdrop is a photo: stop there.
+    const most = jpeg ? MAX_PLAIN_BYTES : MAX_BYTES;
+    const tooBig = jpeg ? opaque : UNKNOWN;
+    if (+res.headers.get('content-length') > most) return tooBig;
+    const parts = [];
+    let bytes = 0;
+    for (const reader = res.body.getReader(); ; ) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if ((bytes += value.length) > most) return tooBig;
+      parts.push(value);
+    }
+    const size = 64;
+    const bitmap = await createImageBitmap(new Blob(parts, { type }), { resizeWidth: size, resizeHeight: size });
+    const ctx = new OffscreenCanvas(size, size).getContext('2d');
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return pixelFacts(ctx.getImageData(0, 0, size, size).data);
+  } finally {
+    clearTimeout(timer);
+    stop.abort(); // ends a download that was cut short; does nothing to a finished one
+  }
+}
+
+// #region image-address (shared with the Safari script, which tools/build.mjs builds)
+// The address to fetch for an image a page shows, or null if it mustn't be fetched.
+function safeImageUrl(rawUrl, pageUrl) {
+  if (typeof rawUrl !== 'string' || rawUrl.length > 2000000) return null;
+  if (rawUrl.startsWith('data:')) return /^data:image\/(png|webp|gif|avif|jpe?g)[;,]/i.test(rawUrl) ? rawUrl : null;
+  let url;
+  let page;
+  try {
+    url = new URL(rawUrl);
+    page = new URL(pageUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.username || url.password) return null;
+  if (isLocalHost(url.hostname) && url.hostname !== page.hostname) return null;
+  // A secure page shows only securely loaded pictures (the browser upgrades the rest),
+  // so the same picture is asked for the same way.
+  if (page.protocol === 'https:' && url.protocol === 'http:') url.protocol = 'https:';
+  return url.href;
+}
+
+// Does this name point at the reader's own computer or private network? (new URL() has
+// already turned odd spellings of an IP address, like 0x7f.1, into the plain form.)
+function isLocalHost(hostname) {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (h.includes(':')) return h === '::' || h === '::1' || /^(f[cd]|fe[89ab]|::ffff:)/.test(h); // IPv6
+  const ip = /^(\d+)\.(\d+)\.\d+\.\d+$/.exec(h);
+  if (ip) {
+    const [a, b] = [+ip[1], +ip[2]];
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+  }
+  // Names without a dot, and the endings set aside for private networks.
+  return !h.includes('.') || /\.(localhost|local|internal|intranet|lan|home|corp|home\.arpa)$/.test(h);
+}
+// #endregion
 
 // #region pixel-facts (shared with the Safari script, which tools/build.mjs builds)
-// { ink, clear } from an image's RGBA pixels: ink = mostly dark marks on a largely clear
-// background; clear = the transparent share.
+// { ink, clear, flat, soft } from a square sample of an image's RGBA pixels: ink = mostly
+// dark marks on a largely clear background; clear = the transparent share; flat = a strip
+// of colour rather than a picture (every row the same, or every column), the kind of image
+// old sites tile down a page as its column background or across it as a gradient; soft =
+// light all over with next to nothing in it, like the pale gradient behind a page's
+// opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
+// sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
 function pixelFacts(data) {
   const total = data.length / 4;
+  const side = Math.round(Math.sqrt(total));
+  const near = (i, j) => Math.abs(data[i] - data[j]) <= 8 && Math.abs(data[i + 1] - data[j + 1]) <= 8 &&
+    Math.abs(data[i + 2] - data[j + 2]) <= 8 && Math.abs(data[i + 3] - data[j + 3]) <= 8;
+  let rowsSame = true;
+  let columnsSame = true;
+  for (let y = 0; y < side && (rowsSame || columnsSame); y++) {
+    for (let x = 0; x < side; x++) {
+      const i = (y * side + x) * 4;
+      if (rowsSame && y && !near(i, x * 4)) rowsSame = false; // against the pixel above it in the first row
+      if (columnsSame && x && !near(i, y * side * 4)) columnsSame = false; // against the first pixel of its row
+    }
+  }
   let clear = 0;
   let solid = 0;
   let dark = 0;
+  let light = 0; // summed brightness
+  let change = 0; // summed difference between each sample and the ones right of and below it
   for (let i = 0; i < data.length; i += 4) {
+    const brightness = 0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]];
+    light += brightness;
+    const right = (i / 4 + 1) % side ? i + 4 : i;
+    const below = i + side * 4 < data.length ? i + side * 4 : i;
+    for (let c = 0; c < 3; c++) change += Math.abs(data[i + c] - data[right + c]) + Math.abs(data[i + c] - data[below + c]);
     if (data[i + 3] < 16) clear++;
     else if (data[i + 3] >= 128) {
       solid++;
       // Too dark to see on charcoal (contrast under ~2.5:1). Bright brand colours,
       // like a red logo, show up fine and keep their colour.
-      if (0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]] < 0.1) dark++;
+      if (brightness < 0.1) dark++;
     }
   }
-  return { ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6, clear: clear / total };
+  return {
+    ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
+    clear: clear / total,
+    flat: rowsSame || columnsSame,
+    soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
+  };
 }
 
 // sRGB byte -> linear light, for relative luminance.

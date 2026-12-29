@@ -10,16 +10,31 @@ servers of its own.
 
 In Chrome, Brave and Firefox this lives in the extension's local storage. In Safari it lives
 in the Userscripts app's storage. None of it is synced or sent anywhere by Night Reader.
+The list of already-dark sites holds at most 500 sites, then starts over.
+
+**Private (Incognito) windows.** Night Reader runs there only if you switch that on in the
+browser. When it does, it saves nothing from them: a site you visit privately is never added
+to either list, and turning a site off there lasts only for that tab.
 
 **The one kind of network request it makes**
 
 To keep logos and text over pictures readable, Night Reader sometimes needs to look at an
 image's pixels: is a logo black on a see-through background, is a picture solid behind
-its headline? Browsers don't let a page read pixels of images from other sites, so it
-downloads that image again, from the same address the page already loaded it from. That
-request sends no cookies and no information about you or the page. The result
-is used on the spot and never stored or sent anywhere else. It only happens for
-logo-sized images and pictures with text on them.
+its headline, is a background a photo or only a strip of colour? Browsers don't let a page
+read pixels of images from other sites, so it downloads that image again, from the same
+address the page already loaded it from. That request sends no cookies and no information
+about you or the page. The result is used on the spot and never stored or sent anywhere
+else. It happens for three kinds of image only: logo-sized images, pictures a page uses as
+a background (other than JPEG files), and large pictures with text laid over them.
+
+A web page chooses which images it shows, so these requests are fenced in:
+- A page on the public web can't make Night Reader fetch anything from your own computer or
+  your home or office network (addresses such as `localhost`, `192.168.x.x` or `printer.local`).
+  Only a page that itself lives at such an address can have its own images checked.
+- A download stops at 4 MB (200 KB for a JPEG) or 8 seconds, whichever comes first, and at
+  most six run at once.
+  Redirects are not followed.
+- On a secure (https) page, the image is fetched securely too.
 
 **Permissions (Chrome, Brave and Firefox)**
 - *Read and change all your data on all websites* (in Firefox: *Access your data for all

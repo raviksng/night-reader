@@ -1,12 +1,16 @@
 # Night Reader
 
 Dark mode for any webpage: a warm charcoal background with soft off-white text.
-Photos and video keep their real colours, and sites that are already dark are left alone.
+Photos and video stay the right way round instead of turning into negatives, and sites that
+are already dark are left alone.
 
 ![Before and after](store/slide-before-after.png)
 
 Works in **Chrome, Brave and Firefox** (Mac, Windows, Linux) and in **Safari on iPhone, iPad and Mac**.
 Free and open source, with no accounts and no tracking.
+
+How it measures up against Dark Reader and Chrome's built-in dark mode, including where it
+loses: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Install
 
@@ -96,14 +100,17 @@ Hover over the moon to see what it's doing on the current tab, for example
     their text hard to read.
   - Black logos and icons on a transparent background stay inverted, so they show up light.
   - It also handles photos set as CSS backgrounds, popup backdrops and web components.
+  - A picture that is only a backdrop (a strip of colour, or a pale gradient behind a page's
+    opening section) goes dark with the page; a real photo doesn't.
   - Photos and video stay the right way round wherever they sit: deep inside light and dark
     boxes, inside web components, behind a lazy-loading placeholder, or under a frosted-glass
     caption.
     It spots sites that are dark by design or follow your system's dark mode, including ones
     whose dark look comes from a full-page photo.
 - `background.js` runs the toolbar button, shortcut, right-click menu and icon. It also checks
-  some images: is this logo black on a transparent background, and is this photo solid behind
-  its headline? See [PRIVACY.md](PRIVACY.md) for exactly what that involves.
+  some images: is this logo black on a transparent background, is this photo solid behind
+  its headline, is this background a photo or only a strip of colour? See
+  [PRIVACY.md](PRIVACY.md) for exactly what that involves.
 - `userscript/night-reader.user.js` is the Safari version. It's generated from the same files
   by `tools/build.mjs`, so both versions always behave the same.
 
@@ -114,9 +121,14 @@ Details: [PRIVACY.md](PRIVACY.md).
 
 ## Known limits
 
-- Very vivid colours in photos (pure yellow, fire-engine red) look a little muted. Ordinary
-  photos and skin tones come through accurately. This trade-off comes with the invert-based
-  approach, which is also what keeps it fast and reliable.
+- Photos come out slightly softened, and very vivid colours in them are muted. Everything on
+  the page passes through one filter, and that filter's range runs from about 11% to about
+  90% of full brightness, with no fully saturated red or blue. On a test chart, a photo's pure red shows as brick
+  red and its pure blue as dark navy; sky, skin and foliage colours stay close to the original.
+  This comes with the invert-based approach, which is also what keeps Night Reader small and
+  fast. The numbers are in [docs/EVALUATION.md](docs/EVALUATION.md).
+- Content a page embeds from another site in a frame (a comment box, a payment form, an
+  embedded demo) is shown as that site designed it, so a light one stays light.
 - Some sites' own text is faint by design (light-grey bylines, muted labels), and it stays
   faint in dark mode too.
 - Pictures a page draws on a canvas, rather than showing as an image or video, invert with
