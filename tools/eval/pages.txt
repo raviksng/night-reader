@@ -1,0 +1,12 @@
+wikipedia https://en.wikipedia.org/wiki/Seattle
+bbc https://www.bbc.com/news
+guardian https://www.theguardian.com/international
+espn https://www.espn.com/
+github https://github.com/microsoft/vscode
+mdn https://developer.mozilla.org/en-US/docs/Web/CSS/filter
+stripe https://stripe.com/
+stratechery https://stratechery.com/
+natgeo https://www.nationalgeographic.com/
+bonobos https://bonobos.com/
+aws https://aws.amazon.com/bedrock/
+apple https://www.apple.com/
