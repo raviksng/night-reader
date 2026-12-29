@@ -1,0 +1,3 @@
+# Sites left out of the scores, and why. One address per line; text after "#" is a note.
+https://www.target.com/   # answered the test browser with a "Quick verification" human check instead of the site
+https://duckduckgo.com/?q=dark+mode+extension   # answered the test browser with a "select all squares" human check

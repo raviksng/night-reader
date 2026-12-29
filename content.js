@@ -5,7 +5,11 @@
   const ON = 'data-nightread';
   const FIX = 'data-nightread-fix';
   const BACKDROP = 'data-nightread-backdrop';
+  const LIFT = 'data-nightread-lift';
   const host = location.hostname;
+  // A private (Incognito) window leaves nothing behind: nothing is saved from one.
+  const privateWindow = !!chrome.extension?.inIncognitoContext;
+  const MAX_DARK_SITES = 500;
 
   let enabled = true;
   let siteOff = false;
@@ -50,8 +54,11 @@
     if (dark === nativeDark) return;
     nativeDark = dark;
     refresh();
-    // Remember it, so next visit skips the brief inverted flash.
+    // Remember it, so next visit skips the brief inverted flash. The list is kept short:
+    // once full it starts over, which costs each dark site one flash.
+    if (privateWindow) return;
     chrome.storage.local.get({ darkSites: {} }, ({ darkSites }) => {
+      if (dark && Object.keys(darkSites).length >= MAX_DARK_SITES) darkSites = {};
       if (dark) darkSites[host] = true;
       else delete darkSites[host];
       chrome.storage.local.set({ darkSites });
@@ -205,9 +212,14 @@
   };
 
   // Extensions can also reach closed shadow roots: through chrome.dom in Chrome, which
-  // only accepts HTML elements, and through the element itself in Firefox.
-  const shadowOf = (el) => (el instanceof HTMLElement &&
-    (el.shadowRoot || chrome.dom?.openOrClosedShadowRoot?.(el) || el.openOrClosedShadowRoot?.())) || null;
+  // only accepts HTML elements, and through the element itself in Firefox. That lookup is
+  // slow next to everything else done per element, and a page can attach a shadow root
+  // only to its own custom elements (a hyphen in the name) and to the few tags below, so
+  // nothing else is asked.
+  const CAN_HOST_SHADOW = /^(ARTICLE|ASIDE|BLOCKQUOTE|BODY|DIV|FOOTER|H[1-6]|HEADER|MAIN|NAV|P|SECTION|SPAN)$/;
+  const shadowOf = (el) => (el instanceof HTMLElement && (el.shadowRoot ||
+    ((CAN_HOST_SHADOW.test(el.tagName) || el.tagName.includes('-')) &&
+      (chrome.dom?.openOrClosedShadowRoot?.(el) || el.openOrClosedShadowRoot?.())))) || null;
   // The parent the browser draws an element in. Content slotted into a web component is
   // drawn inside the component's shadow DOM (a caption inside its dark caption box), so
   // filters and backgrounds stack along this chain rather than along the plain markup.
@@ -230,12 +242,26 @@
   let checked = new WeakSet();
   const noFlip = new WeakSet(); // blocks that mustn't flip: they hold a fixed child or are mostly canvas
   const overlays = new WeakSet(); // blocks laid over a photo, flipped along with it
-  const imageFacts = new Map(); // image URL -> { ink, clear }, or a Set of elements waiting for them
+  const imageFacts = new Map(); // image URL -> { ink, clear, flat, soft }, or a Set of elements waiting for them
+  const wholeImageFacts = new Map(); // the same, for big pictures whose pixels were asked for even if they are JPEGs
+  const keptOver = new WeakMap(); // picture -> the blocks kept as designed because they are laid over it
   const parkedFixed = new Set(); // hidden or off-screen fixed elements, watched in case they appear
   const scrimColour = new WeakMap(); // backdrop -> its own colour (night.css overrides it once tagged)
   const shadowInverted = new WeakMap(); // shadow root -> whether its contents sat in an inverted page when last scanned
+  const comesFirst = new WeakSet(); // blocks laid over a picture that comes after them in the page
+  const liftTo = new WeakMap(); // block kept as designed -> { z, still }: the layer it must be drawn in
+  const liftPending = new Set(); // blocks whose layer is waiting to be written
+  const restyled = new Set(); // elements whose own look may have changed since the last look at the whole page
+  // Elements whose handling can change while the page settles without anything announcing
+  // it (their size, where they sit, whether they have faded in yet): pictures, anything
+  // that paints a background, fixed and raised layers. The later looks go through these
+  // again whatever else happened. Kept only while the page settles (see settle), so it
+  // never holds on to elements a long-lived page drops.
+  let sized = new Set();
+  let touched = true; // has anything on the page changed since it was last judged?
   let walker = null;
   let pumping = false;
+  let darkPage = null; // is the page's own background dark? null until asked in this pass
 
   // Look again at everything drawn inside el once it flips or un-flips: its own contents,
   // and content slotted into it from outside a web component (a caption inside the
@@ -268,17 +294,24 @@
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
     [${FIX}="scrim"] { background-color: rgb(255 255 255 / 0.6) !important; }
+    [${FIX}="flip"][${LIFT}] { z-index: var(--nightread-z) !important; }
+    [${FIX}="flip"][${LIFT}="still"] { position: relative !important; }
   }`);
 
   const observer = new MutationObserver((records) => {
+    touched = true;
     for (const r of records) {
       if (r.type === 'childList') {
         for (const n of r.addedNodes) if (n.nodeType === Node.ELEMENT_NODE) queue.set(n, true);
       } else if (r.target === root) {
         if (active && !root.hasAttribute(ON)) root.setAttribute(ON, ''); // page wiped our switch
+        if (r.attributeName !== ON) restyled.add(root);
       } else {
         checked.delete(r.target);
         if (!queue.has(r.target)) queue.set(r.target, false);
+        // A new class or inline style can restyle everything inside the element, and its
+        // neighbours too (".open + .panel"), so its parent is looked through again later.
+        if (r.attributeName !== 'src' && r.attributeName !== 'srcset') restyled.add(r.target.parentElement || r.target);
         // Inside a flipped block, opening something (a class, hidden or aria-expanded
         // change) can reveal a fixed menu anywhere in it, so look through all of it.
         // Inline style changes don't count: carousels and animations fire them constantly.
@@ -354,11 +387,25 @@
     pumping = false;
     const stop = performance.now() + Math.max(deadline.timeRemaining(), 6);
     const pending = new Map(); // element -> new FIX value
+    // Whether each element sits in an inverted part of the page, worked out once per pass
+    // and started over whenever what's flipped changes.
+    const invertedMemo = new Map();
+    const setPending = pending.set.bind(pending);
+    pending.set = (el, fix) => {
+      invertedMemo.clear();
+      return setPending(el, fix);
+    };
     const alone = new Set(); // elements looked at without their contents
-    while (performance.now() < stop) {
+    darkPage = null; // asked at most once per pass (see keepLightText)
+    let wroteStyle = false;
+    for (let count = 0; count++ % 8 || performance.now() < stop; ) {
       let node;
       if (walker) {
         node = walker.nextNode();
+        // SVG drawings go dark with the page as they are, so each is stepped over whole.
+        // (Asking the browser to filter them out costs a call back into this script for
+        // every element on the page.)
+        while (node instanceof SVGElement) node = afterSubtree(walker);
         if (!node) {
           walker = null;
           continue;
@@ -369,7 +416,7 @@
         const [n, deep] = next.value;
         queue.delete(n);
         if (!n.isConnected || (deep && checked.has(n))) continue;
-        if (deep) walker = document.createTreeWalker(n, NodeFilter.SHOW_ELEMENT, skipSvg);
+        if (deep) walker = document.createTreeWalker(n, NodeFilter.SHOW_ELEMENT);
         else alone.add(n);
         node = n;
       }
@@ -378,7 +425,7 @@
         continue;
       }
       try {
-        inspect(node, pending);
+        inspect(node, pending, invertedMemo);
       } catch (err) {
         // One odd element on someone else's page mustn't stall the rest of the scan.
         console.debug('Night Reader skipped an element', node, err);
@@ -401,26 +448,71 @@
       if (blurs.has(el)) {
         el.style.setProperty('--nightread-backdrop', blurs.get(el));
         el.setAttribute(BACKDROP, '');
+        wroteStyle = true;
       } else if (fix !== 'flip' && el.hasAttribute(BACKDROP)) {
         el.removeAttribute(BACKDROP);
         el.style.removeProperty('--nightread-backdrop');
+        wroteStyle = true;
       }
       // Everything drawn inside now sits in a different filter, so look through it again,
       // unless it's about to be looked through anyway; a web component's contents always.
       if (flipped !== (fix === 'flip') && (alone.has(el) || shadowOf(el))) recheckInside(el);
+      if (fix !== 'flip' && el.hasAttribute(LIFT)) {
+        el.removeAttribute(LIFT);
+        el.style.removeProperty('--nightread-z');
+        liftTo.delete(el);
+        wroteStyle = true;
+      }
     }
+    for (const el of liftPending) {
+      const lift = liftTo.get(el);
+      if (!lift || !el.isConnected || el.getAttribute(FIX) !== 'flip') continue;
+      el.style.setProperty('--nightread-z', lift.z);
+      el.setAttribute(LIFT, lift.still ? 'still' : '');
+      wroteStyle = true;
+    }
+    liftPending.clear();
+    // Those inline styles are Night Reader's own; they aren't the page changing.
+    if (wroteStyle) observer.takeRecords();
     pump();
   }
 
-  const skipSvg = { acceptNode: (n) => (n instanceof SVGElement ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) };
+  // The next element after everything inside the walker's current one, or null at the end.
+  function afterSubtree(walker) {
+    for (;;) {
+      const next = walker.nextSibling();
+      if (next) return next;
+      if (!walker.parentNode()) return null;
+    }
+  }
 
-  function inspect(el, pending) {
+  function inspect(el, pending, invertedMemo) {
     checked.add(el);
     const fixOf = (a) => (pending.has(a) ? pending.get(a) : a.getAttribute(FIX));
     // Does el sit inside an odd number of filters (the page's, plus flips around it)?
+    // Climbs only as far as an element already answered in this pass, then fills in the
+    // answers on the way back down, so a deep page isn't climbed once per element.
     const insideInverted = () => {
+      const chain = [];
+      let above = null; // the nearest element above the chain whose answer is known
       let inverted = true;
-      for (let a = composedParent(el); a && a !== root; a = composedParent(a)) if (fixOf(a) === 'flip') inverted = !inverted;
+      for (let a = el; ; ) {
+        const known = invertedMemo.get(a);
+        if (known !== undefined) {
+          above = a;
+          inverted = known;
+          break;
+        }
+        chain.push(a);
+        const parent = composedParent(a);
+        if (!parent || parent === root) break;
+        a = parent;
+      }
+      for (let i = chain.length - 1; i >= 0; i--) {
+        inverted = above ? (fixOf(above) === 'flip' ? !inverted : inverted) : true;
+        invertedMemo.set(chain[i], inverted);
+        above = chain[i];
+      }
       return inverted;
     };
 
@@ -454,11 +546,13 @@
     // A canvas (maps, charts, Google Docs) inverts nicely with the page, so a dark
     // block that's mostly canvas, like the black frame behind a map, stays unflipped.
     if (el.tagName === 'CANVAS') {
+      sized?.add(el);
       const area = (r) => r.width * r.height;
       const canvas = area(el.getBoundingClientRect());
       unflipAround((a) => canvas < area(a.getBoundingClientRect()) * 0.5);
     }
     if (MEDIA_TAGS.test(el.tagName)) {
+      sized?.add(el);
       const inverted = insideInverted();
       // What an image shows, not its src: a lazy image's src is often an SVG placeholder
       // while srcset or a <source> supplies the photo.
@@ -467,9 +561,10 @@
       // says, and so does a label on one, like a place name on a map; so do PDFs.
       const asPage = (el.tagName === 'IMG' && looksSvg(url)) || isPdf(el);
       let fix = null;
+      let backdrop = false;
       if ((el.tagName === 'IMG' || el.tagName === 'VIDEO') && inverted) {
         // Only pictures shown as designed carry what's laid over them.
-        if (!asPage) flipOverlays(el, pending, fixOf, el.tagName === 'VIDEO' ? 'video' : url);
+        if (!asPage) backdrop = flipOverlays(el, pending, fixOf, el.tagName === 'VIDEO' ? 'video' : url) === 'backdrop';
         if (el.tagName === 'IMG') {
           // Logo- and icon-sized images only: photos are never dark ink on a clear background.
           const r = el.getBoundingClientRect();
@@ -477,12 +572,17 @@
           if (small && isInk(url, el)) fix = 'ink';
         }
       }
-      fix ||= mediaFix(el, inverted && !asPage, fixOf);
+      fix ||= mediaFix(el, inverted && !asPage && !backdrop, fixOf);
       if (fix !== fixOf(el)) pending.set(el, fix);
     }
     if (SKIP_TAGS.test(el.tagName)) return;
 
     const style = getComputedStyle(el);
+    // Something raised above the rest of the page (an open menu, a headline placed over a
+    // picture) keeps its place even inside a block that is kept as designed.
+    const z = style.position === 'static' ? 0 : +style.zIndex || 0;
+    if (z > 0) raiseBlockAround(el, z, style, fixOf);
+    if (z > 0 || style.position === 'fixed') sized?.add(el);
     // A filter traps fixed children inside its box, so nothing around a visible one may
     // flip. Hidden or off-screen ones (a closed mobile menu, a cart flyout waiting at
     // the edge) are watched instead, and caught as soon as they come into view.
@@ -500,20 +600,33 @@
       return;
     }
 
+    // Light text sitting straight on a page whose own background is dark (a dark page
+    // carrying light cards, like Airbnb in dark mode): that background stays dark
+    // here, so the text keeps its own colour too instead of turning dark-on-dark.
+    // On a page whose own background is light, which is most pages, the question never
+    // arises, so the text colour isn't even read.
+    const keepLightText = () => {
+      darkPage ??= isDark(pageBackground());
+      const keep = darkPage && isLight(style.color) && hasOwnText(el) && insideInverted() && onDarkPage(el, fixOf);
+      if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
+    };
+    // Most elements on most pages paint nothing behind their content. Those are settled
+    // here, before any of the slower questions below.
+    const image = style.backgroundImage;
+    if (image === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)') return keepLightText();
+    sized?.add(el);
+
     // The first layer that's a picture rather than SVG (a play button can sit on top of it).
-    const imageUrl = [...style.backgroundImage.matchAll(/url\("?(.*?)"?\)/g)].map((m) => m[1]).find((u) => !looksSvg(u));
-    const photo = !!imageUrl;
+    const imageUrl = image === 'none' ? undefined : [...image.matchAll(/url\("?(.*?)"?\)/g)].map((m) => m[1]).find((u) => !looksSvg(u));
+    // Not every picture is a photo. One tiled along a single side, or one that is really a
+    // strip of colour saved as an image (the same in every row or every column), is a
+    // texture or a column background: it goes dark with the page like any other background.
+    const texture = !!imageUrl && (/^repeat-[xy]$/.test(style.backgroundRepeat) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
+    const photo = !!imageUrl && !texture;
     // Once tagged as a backdrop its computed colour is night.css's override, not its own.
     const bg = (el.getAttribute(FIX) === 'scrim' && scrimColour.get(el)) || paintedColour(style);
+    if (!photo && bg[3] <= 0.1) return keepLightText();
     const inverted = insideInverted();
-    if (!photo && bg[3] <= 0.1) {
-      // Light text sitting straight on a page whose own background is dark (a dark page
-      // carrying light cards, like Airbnb in dark mode): that background stays dark
-      // here, so the text keeps its own colour too instead of turning dark-on-dark.
-      const keep = inverted && hasOwnText(el) && luminance(toRGBA(style.color)) > 0.4 && onDarkPage(el, fixOf);
-      if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
-      return;
-    }
 
     const box = el.getBoundingClientRect();
     let fix = null;
@@ -527,7 +640,8 @@
       // dark here. JPEGs can't be see-through; anything else is measured.
       const seeThrough = !isJpeg(imageUrl) && (imageInfo(imageUrl, el)?.clear ?? 0) > 0.1;
       // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
-      if (inverted && photoSized && !ink && !seeThrough) fix = flipOverlays(el, pending, fixOf, imageUrl) === 'frame' ? null : 'flip';
+      // (A plain backdrop isn't kept either: it goes dark with the page.)
+      if (inverted && photoSized && !ink && !seeThrough) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) ? null : 'flip';
     } else if (bg[3] > 0.9 && box.width >= 24 && box.height >= 14) {
       // Anything from a button or code block up to a whole dark page wrapper.
       const lum = luminance(bg);
@@ -559,6 +673,45 @@
     if (fix !== fixOf(el)) pending.set(el, fix);
   }
 
+  // A filter also makes a block one flat layer: whatever inside it was raised above the
+  // rest of the page with a z-index (a menu that drops below a dark header, a headline
+  // over a picture that comes later in the page) sinks back with the block, and the page
+  // after it is drawn on top. So the block takes that layer itself. Only where sinking
+  // would show: the raised thing reaches outside the block, or the block is laid over a
+  // picture that comes after it.
+  const ownLayer = (s) => (s.zIndex !== 'auto' && s.position !== 'static') || s.position === 'fixed' || s.position === 'sticky' ||
+    s.opacity !== '1' || s.transform !== 'none' || s.filter !== 'none' || s.isolation === 'isolate' || s.mixBlendMode !== 'normal';
+  function raiseBlockAround(el, z, style, fixOf) {
+    // Nearly always there is no kept block above, so that is settled first; only then are
+    // the styles in between worth reading.
+    let block = null;
+    for (let a = composedParent(el); a && a !== root && a !== document.body; a = composedParent(a)) {
+      if (fixOf(a) === 'flip') {
+        block = a;
+        break;
+      }
+    }
+    if (!block || (liftTo.get(block)?.z || 0) >= z) return;
+    for (let a = composedParent(el); a !== block; a = composedParent(a)) {
+      if (ownLayer(getComputedStyle(a))) return; // raised only within that layer, never above the page
+    }
+    const bs = getComputedStyle(block);
+    if (bs.zIndex !== 'auto' && bs.position !== 'static') return; // the block has a layer of its own
+    const still = bs.position === 'static';
+    // A block that isn't positioned has to be, for a layer to apply; that moves nothing
+    // unless the page gave it offsets it wasn't using.
+    if (still && [bs.top, bs.right, bs.bottom, bs.left].some((v) => v !== 'auto')) return;
+    if (!comesFirst.has(block)) {
+      const e = el.getBoundingClientRect();
+      const b = block.getBoundingClientRect();
+      const reachesOut = e.width > 0 && e.height > 0 && style.visibility !== 'collapse' &&
+        (e.bottom > b.bottom + 4 || e.right > b.right + 4 || e.top < b.top - 4 || e.left < b.left - 4);
+      if (!reachesOut) return;
+    }
+    liftTo.set(block, { z, still });
+    liftPending.add(block);
+  }
+
   const MEDIA_TAGS = /^(IMG|VIDEO|IFRAME|EMBED|OBJECT)$/;
   const looksSvg = (url) => /\.svg|^data:image\/svg/i.test(url);
   const isPdf = (el) => el.tagName === 'EMBED' && /^application\/pdf$/i.test(el.getAttribute('type') || '');
@@ -576,7 +729,20 @@
   }
 
   const coversBox = (style) => /^(auto|auto auto|cover|100% 100%)$/.test(style.backgroundSize);
-  const hasOwnText = (el) => [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.data.trim());
+  const hasOwnText = (el) => {
+    for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === Node.TEXT_NODE && n.data.trim()) return true;
+    return false;
+  };
+  // Is this text colour a light one? Pages use a handful of colours, so each is worked out once.
+  const lightColours = new Map();
+  const isLight = (colour) => {
+    let light = lightColours.get(colour);
+    if (light === undefined) {
+      if (lightColours.size > 500) lightColours.clear();
+      lightColours.set(colour, (light = luminance(toRGBA(colour)) > 0.4));
+    }
+    return light;
+  };
 
   // Does el sit straight on the page's own background, and is that background dark?
   function onDarkPage(el, fixOf) {
@@ -608,6 +774,8 @@
   // 'frame' is returned. `behind` is 'solid' for a block, 'video', or an image's URL.
   // Over a transparent picture text shows against the page, which stays dark, so it
   // stays inverted; a video can be transparent too, so only light text is kept on one.
+  // Over a plain light backdrop saved as a picture nothing is kept at all, and 'backdrop'
+  // is returned so that the picture itself goes dark with the page.
   function flipOverlays(media, pending, fixOf, behind) {
     const m = media.getBoundingClientRect();
     // Pictures must be photo-sized; a block kept dark can be a thin bar, like a promo strip
@@ -617,6 +785,9 @@
     const reach = m.width * m.height * 1.6;
     const keep = (el) => {
       overlays.add(el);
+      if (!keptOver.has(media)) keptOver.set(media, new Set());
+      keptOver.get(media).add(el);
+      if (el.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING) comesFirst.add(el);
       if (fixOf(el) !== 'flip') pending.set(el, 'flip');
       recheckInside(el); // what's inside is now shown as designed
     };
@@ -649,7 +820,22 @@
         if (wanted) found.push(child);
       }
     }
-    if (!found.length || (behind !== 'solid' && behind !== 'video' && !isOpaque(behind, media))) return null;
+    const kept = keptOver.get(media); // from an earlier look; those were skipped above
+    const picture = behind !== 'solid' && behind !== 'video';
+    if ((!found.length && !kept?.size) || (picture && !isOpaque(behind, media))) return null;
+    // Over a plain backdrop nothing is kept, and whatever was kept before its pixels were
+    // known is let go again.
+    if (picture && isBackdrop(behind, media, m)) {
+      for (const el of kept || []) {
+        overlays.delete(el);
+        comesFirst.delete(el);
+        if (fixOf(el) === 'flip') pending.set(el, null);
+        recheckInside(el);
+      }
+      keptOver.delete(media);
+      return 'backdrop';
+    }
+    if (!found.length) return null;
     // A caption drawn inside a dark box that is kept too (now or earlier) already shows as designed.
     const inKeptBox = (el) => {
       for (let a = composedParent(el); a && a !== root; a = composedParent(a)) {
@@ -664,18 +850,19 @@
   // What the background page measured about an image: { ink, clear }, where ink means
   // dark marks on a clear background (a black logo) and clear is the transparent share.
   // Null while it's still measuring; the element is looked at again once it answers.
-  function imageInfo(url, el) {
+  function imageInfo(url, el, whole = false) {
     if (!url || url.startsWith('blob:')) return null;
-    const known = imageFacts.get(url);
+    const store = whole ? wholeImageFacts : imageFacts;
+    const known = store.get(url);
     if (known && !(known instanceof Set)) return known;
     if (known) {
       known.add(el);
       return null;
     }
-    imageFacts.set(url, new Set([el]));
+    store.set(url, new Set([el]));
     const settle = (facts) => {
-      const waiting = imageFacts.get(url);
-      imageFacts.set(url, facts || { ink: false, clear: 1 });
+      const waiting = store.get(url);
+      store.set(url, facts || { ink: false, clear: 1 });
       if (!(waiting instanceof Set)) return;
       for (const w of waiting) {
         checked.delete(w);
@@ -684,7 +871,7 @@
       pump();
     };
     try {
-      chrome.runtime.sendMessage({ type: 'image', url }).then(settle, () => settle(null));
+      chrome.runtime.sendMessage({ type: 'image', url, whole }).then(settle, () => settle(null));
     } catch {
       settle(null); // the extension was reloaded
     }
@@ -693,6 +880,11 @@
   const isJpeg = (url) => /\.jpe?g([?#]|$)/i.test(url || '');
   const isInk = (url, el) => !!url && !isJpeg(url) && !!imageInfo(url, el)?.ink;
   const isOpaque = (url, el) => isJpeg(url) || imageInfo(url, el)?.clear < 0.02;
+  // A picture that is light all over with nothing in it: the pale gradient behind a page's
+  // opening section, saved as an image. It is part of the page's background, so it goes
+  // dark with the page, and the text over it turns light like any other text. Asked only
+  // of pictures wide enough to be one; a photo is never this smooth.
+  const isBackdrop = (url, el, box) => box.width >= innerWidth * 0.6 && box.height >= 300 && !!imageInfo(url, el, true)?.soft;
 
   function onImageLoad(e) {
     if (!active || !(e.target instanceof HTMLImageElement)) return;
@@ -723,6 +915,11 @@
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type !== 'toggle-site') return;
+    if (privateWindow) {
+      siteOff = !siteOff; // for this tab only
+      refresh();
+      return;
+    }
     chrome.storage.local.get({ disabledSites: [] }, ({ disabledSites }) => {
       const sites = disabledSites.filter((h) => h !== host);
       if (sites.length === disabledSites.length) sites.push(host);
@@ -734,23 +931,105 @@
   // photo (its currentSrc) is known only then too.
   document.addEventListener('load', onImageLoad, true);
 
+  // A background or text colour can also change with nothing on the page changing at all:
+  // a CSS transition or animation running its course (a promo strip fading from blue to
+  // white a few seconds in). The element is looked at again the moment it finishes; a new
+  // text colour is inherited, so everything inside it is too.
+  function onColourSettled(e) {
+    const el = e.composedPath?.()[0] || e.target;
+    if (!active || !(el instanceof Element)) return;
+    const text = e.propertyName === 'color';
+    if (e.type === 'transitionend' && !text && !/^background/.test(e.propertyName)) return;
+    checked.delete(el);
+    queue.set(el, text || queue.get(el) === true);
+    pump();
+  }
+  document.addEventListener('transitionend', onColourSettled, true);
+  document.addEventListener('animationend', onColourSettled, true);
+
+  // What a later look at the whole page hangs on: its style rules, the window, and the
+  // page's own size. Returns which of those changed since the last call. (Sheets from
+  // another site can't be read, so each counts as one rule.)
+  const last = { rules: -1, window: '', size: '' };
+  function whatMoved() {
+    let rules = document.adoptedStyleSheets.length;
+    for (const sheet of document.styleSheets) {
+      if (sheet.disabled) continue;
+      try {
+        rules += sheet.cssRules.length + 1;
+      } catch {
+        rules += 1;
+      }
+    }
+    const now = { rules, window: `${innerWidth}x${innerHeight}`, size: `${root.scrollWidth}x${root.scrollHeight}` };
+    const moved = { rules: now.rules !== last.rules, window: now.window !== last.window, size: now.size !== last.size };
+    Object.assign(last, now);
+    return moved;
+  }
+
+  // A page can give an element a shadow root at any time, and nothing announces it. Custom
+  // elements do it when their script arrives, often long after they were first looked at.
+  function lateShadowRoots() {
+    for (const el of document.getElementsByTagName('*')) {
+      const shadow = el.shadowRoot || (el.localName.includes('-') ? shadowOf(el) : null);
+      if (!shadow || checked.has(shadow)) continue;
+      checked.delete(el);
+      queue.set(el, false);
+    }
+  }
+
   // Sites that are already dark (or follow macOS dark mode) are left alone. Judged
-  // again after load, and twice more later for pages that render late; each
-  // time the page is rescanned too, since sizes and late shadow roots settle by then.
-  const settle = () => {
-    judgePage();
-    rescan();
+  // again after load, and twice more later for pages that render late. The page is looked
+  // through again at load (`whole`), when its styles and sizes are finally in. The two
+  // later looks used to cost as much as the first, so now they go only as far as what
+  // could have moved: new style rules or a resized window mean everything again; otherwise
+  // the elements that paint something or are handled by size, plus whatever is around
+  // anything restyled since. Most elements paint nothing and are left alone.
+  const settle = (whole) => {
+    const moved = whatMoved();
+    if (whole || moved.rules || moved.window || moved.size || touched) judgePage();
+    touched = false;
+    if (!active) {
+      restyled.clear();
+      return;
+    }
+    if (whole || moved.rules || moved.window || !sized ||
+      restyled.size > 40 || restyled.has(root) || restyled.has(document.body)) {
+      rescan();
+    } else {
+      for (const el of sized) {
+        if (!el.isConnected) {
+          sized.delete(el);
+          continue;
+        }
+        checked.delete(el);
+        queue.set(el, false);
+      }
+      for (const el of restyled) {
+        if (!el.isConnected) continue;
+        let covered = false; // inside something else on the list
+        for (let a = composedParent(el); a && !covered; a = composedParent(a)) covered = restyled.has(a);
+        if (!covered) recheckInside(el);
+      }
+      lateShadowRoots();
+      pump();
+    }
+    restyled.clear();
   };
+  const settleLater = () => settle(false);
   document.addEventListener('DOMContentLoaded', judgePage, { once: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !judgeWhenShown) return;
     judgeWhenShown = false;
-    settle();
-    setTimeout(settle, 1500);
+    settle(true);
+    setTimeout(settleLater, 1500);
   });
   window.addEventListener('load', () => {
-    settle();
-    setTimeout(settle, 1500);
-    setTimeout(settle, 5000); // pages still filling in at load can look dark (just a photo banner)
+    settle(true);
+    setTimeout(settleLater, 1500);
+    setTimeout(() => {
+      settleLater(); // pages still filling in at load can look dark (just a photo banner)
+      sized = null; // the page has settled; stop keeping track
+    }, 5000);
   }, { once: true });
 })();

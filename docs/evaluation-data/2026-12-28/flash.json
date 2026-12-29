@@ -1,0 +1,386 @@
+[
+ {
+  "page": "wikipedia",
+  "cond": "plain",
+  "frames": 163,
+  "endLight": 0.855,
+  "lightMs": 4940,
+  "endsDark": false
+ },
+ {
+  "page": "bbc",
+  "cond": "plain",
+  "frames": 324,
+  "endLight": 0.723,
+  "lightMs": 6530,
+  "endsDark": false
+ },
+ {
+  "page": "guardian",
+  "cond": "plain",
+  "frames": 131,
+  "endLight": 0.263,
+  "lightMs": 683,
+  "endsDark": true
+ },
+ {
+  "page": "espn",
+  "cond": "plain",
+  "frames": 143,
+  "endLight": 0.621,
+  "lightMs": 5583,
+  "endsDark": false
+ },
+ {
+  "page": "github",
+  "cond": "plain",
+  "frames": 73,
+  "endLight": 0.884,
+  "lightMs": 4326,
+  "endsDark": false
+ },
+ {
+  "page": "mdn",
+  "cond": "plain",
+  "frames": 13,
+  "endLight": 0.882,
+  "lightMs": 4112,
+  "endsDark": false
+ },
+ {
+  "page": "stripe",
+  "cond": "plain",
+  "frames": 62,
+  "endLight": 0.781,
+  "lightMs": 4088,
+  "endsDark": false
+ },
+ {
+  "page": "stratechery",
+  "cond": "plain",
+  "frames": 12,
+  "endLight": 0.917,
+  "lightMs": 4897,
+  "endsDark": false
+ },
+ {
+  "page": "natgeo",
+  "cond": "plain",
+  "frames": 21,
+  "endLight": 0.109,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "bonobos",
+  "cond": "plain",
+  "frames": 96,
+  "endLight": 0.249,
+  "lightMs": 417,
+  "endsDark": true
+ },
+ {
+  "page": "aws",
+  "cond": "plain",
+  "frames": 247,
+  "endLight": 0.853,
+  "lightMs": 7537,
+  "endsDark": false
+ },
+ {
+  "page": "apple",
+  "cond": "plain",
+  "frames": 74,
+  "endLight": 0.859,
+  "lightMs": 4269,
+  "endsDark": false
+ },
+ {
+  "page": "wikipedia",
+  "cond": "nr",
+  "frames": 123,
+  "endLight": 0.004,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "bbc",
+  "cond": "nr",
+  "frames": 210,
+  "endLight": 0.011,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "guardian",
+  "cond": "nr",
+  "frames": 75,
+  "endLight": 0.091,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "espn",
+  "cond": "nr",
+  "frames": 97,
+  "endLight": 0.031,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "github",
+  "cond": "nr",
+  "frames": 27,
+  "endLight": 0,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "mdn",
+  "cond": "nr",
+  "frames": 14,
+  "endLight": 0.13,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "stripe",
+  "cond": "nr",
+  "frames": 55,
+  "endLight": 0.001,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "stratechery",
+  "cond": "nr",
+  "frames": 12,
+  "endLight": 0.008,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "natgeo",
+  "cond": "nr",
+  "frames": 14,
+  "endLight": 0.02,
+  "lightMs": 217,
+  "endsDark": true
+ },
+ {
+  "page": "bonobos",
+  "cond": "nr",
+  "frames": 57,
+  "endLight": 0.033,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "aws",
+  "cond": "nr",
+  "frames": 195,
+  "endLight": 0.117,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "apple",
+  "cond": "nr",
+  "frames": 56,
+  "endLight": 0.742,
+  "lightMs": 4139,
+  "endsDark": false
+ },
+ {
+  "page": "wikipedia",
+  "cond": "dr",
+  "frames": 165,
+  "endLight": 0.005,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "bbc",
+  "cond": "dr",
+  "frames": 322,
+  "endLight": 0.011,
+  "lightMs": 317,
+  "endsDark": true
+ },
+ {
+  "page": "guardian",
+  "cond": "dr",
+  "frames": 140,
+  "endLight": 0.001,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "espn",
+  "cond": "dr",
+  "frames": 169,
+  "endLight": 0.028,
+  "lightMs": 83,
+  "endsDark": true
+ },
+ {
+  "page": "github",
+  "cond": "dr",
+  "frames": 66,
+  "endLight": 0,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "mdn",
+  "cond": "dr",
+  "frames": 13,
+  "endLight": 0.882,
+  "lightMs": 4236,
+  "endsDark": false
+ },
+ {
+  "page": "stripe",
+  "cond": "dr",
+  "frames": 139,
+  "endLight": 0.094,
+  "lightMs": 200,
+  "endsDark": true
+ },
+ {
+  "page": "stratechery",
+  "cond": "dr",
+  "frames": 28,
+  "endLight": 0.011,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "natgeo",
+  "cond": "dr",
+  "frames": 26,
+  "endLight": 0.014,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "bonobos",
+  "cond": "dr",
+  "frames": 105,
+  "endLight": 0.026,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "aws",
+  "cond": "dr",
+  "frames": 412,
+  "endLight": 0.121,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "apple",
+  "cond": "dr",
+  "frames": 89,
+  "endLight": 0.807,
+  "lightMs": 4058,
+  "endsDark": false
+ },
+ {
+  "page": "wikipedia",
+  "cond": "chrome",
+  "frames": 163,
+  "endLight": 0.005,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "bbc",
+  "cond": "chrome",
+  "frames": 324,
+  "endLight": 0.012,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "guardian",
+  "cond": "chrome",
+  "frames": 131,
+  "endLight": 0.004,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "espn",
+  "cond": "chrome",
+  "frames": 139,
+  "endLight": 0.028,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "github",
+  "cond": "chrome",
+  "frames": 85,
+  "endLight": 0,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "mdn",
+  "cond": "chrome",
+  "frames": 13,
+  "endLight": 0.017,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "stripe",
+  "cond": "chrome",
+  "frames": 71,
+  "endLight": 0.103,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "stratechery",
+  "cond": "chrome",
+  "frames": 11,
+  "endLight": 0.011,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "natgeo",
+  "cond": "chrome",
+  "frames": 22,
+  "endLight": 0.017,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "bonobos",
+  "cond": "chrome",
+  "frames": 93,
+  "endLight": 0.03,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "aws",
+  "cond": "chrome",
+  "frames": 291,
+  "endLight": 0.123,
+  "lightMs": 0,
+  "endsDark": true
+ },
+ {
+  "page": "apple",
+  "cond": "chrome",
+  "frames": 76,
+  "endLight": 0.859,
+  "lightMs": 4253,
+  "endsDark": false
+ }
+]

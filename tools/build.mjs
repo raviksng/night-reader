@@ -20,6 +20,8 @@ const css = read('night.css');
 const content = read('content.js');
 const region = /\/\/ #region pixel-facts[^\n]*\n([\s\S]*?)\/\/ #endregion/.exec(read('background.js'));
 if (!region) throw new Error('background.js lost its pixel-facts region');
+const address = /\/\/ #region image-address[^\n]*\n([\s\S]*?)\/\/ #endregion/.exec(read('background.js'));
+if (!address) throw new Error('background.js lost its image-address region');
 const EXTENSION_FILES = ['manifest.json', 'background.js', 'content.js', 'night.css', 'icons', 'README.md', 'LICENSE'];
 
 // Firefox runs the same files with a few differences: its background script is an event
@@ -99,7 +101,7 @@ const userscript = `${meta}
   const messageListeners = [];
   const chrome = {
     runtime: {
-      sendMessage: (msg) => (msg?.type === 'image' ? imageFacts(msg.url) : Promise.resolve()),
+      sendMessage: (msg) => (msg?.type === 'image' ? imageFacts(msg.url, location.href, msg.whole === true) : Promise.resolve()),
       onMessage: { addListener: (fn) => messageListeners.push(fn) },
     },
     storage: {
@@ -143,22 +145,28 @@ const userscript = `${meta}
   // --- Image checks (the extension does these in its background page) ----------
 
   const UNKNOWN = { ink: false, clear: 1 };
+  const MAX_PLAIN_BYTES = 200 * 1024; // a JPEG bigger than this is a photo, not a plain backdrop
   const factsByUrl = new Map();
-  function imageFacts(url) {
-    if (!factsByUrl.has(url)) {
+  function imageFacts(rawUrl, pageUrl, whole) {
+    // The address comes from the page, so it is checked first (see background.js).
+    const url = safeImageUrl(rawUrl, pageUrl);
+    if (!url) return Promise.resolve(UNKNOWN);
+    const key = (whole ? 'whole ' : '') + url; // a JPEG's pixels are read only when asked for
+    if (!factsByUrl.has(key)) {
       if (factsByUrl.size > 2000) factsByUrl.clear();
-      factsByUrl.set(url, measure(url).catch(() => UNKNOWN));
+      factsByUrl.set(key, measure(url, whole).catch(() => UNKNOWN));
     }
-    return factsByUrl.get(url);
+    return factsByUrl.get(key);
   }
 
-  async function measure(url) {
+  async function measure(url, whole) {
     if (!/^(https?|data):/.test(url)) return UNKNOWN;
     const res = await download(url);
     const type = res.type || res.blob?.type || '';
     if (!res.ok || !res.blob) return UNKNOWN;
-    if (/^image\\/jpe?g/.test(type)) return { ink: false, clear: 0 }; // JPEGs have no transparency
-    if (!/^image\\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
+    const jpeg = /^image\\/jpe?g/.test(type);
+    if (jpeg && !(whole && res.blob.size <= MAX_PLAIN_BYTES)) return { ink: false, clear: 0 }; // JPEGs have no transparency
+    if (!jpeg && !/^image\\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
     const size = 64;
     const bitmap = await createImageBitmap(res.blob);
     const canvas = document.createElement('canvas');
@@ -192,6 +200,7 @@ const userscript = `${meta}
   }
 
 ${region[1].replace(/^/gm, '  ').replace(/^ +$/gm, '')}
+${address[1].replace(/^/gm, '  ').replace(/^ +$/gm, '')}
   // --- Turning it off for a site ---------------------------------------------
 
   const toggleSite = () => {
