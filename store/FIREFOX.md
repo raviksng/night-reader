@@ -49,13 +49,13 @@ Start at https://addons.mozilla.org/developers/addon/submit/distribution
   > • Right-click the moon → "Turn off / on for this site" to skip a site you'd rather see as designed.
   >
   > Private by design
-  > No accounts, no tracking, no analytics, no data collected. Settings stay on your device. Open source: https://github.com/ravikumar191191/night-reader
+  > No accounts, no tracking, no analytics, no data collected. Settings stay on your device. Open source: https://github.com/raviksng/night-reader
   >
   > Also available for Chrome and Brave, and for Safari on iPhone, iPad and Mac. Instructions are on the GitHub page.
 
 - **Categories:** Appearance
 - **Support email:** leave empty (anything entered here is public).
-- **Support website:** https://github.com/ravikumar191191/night-reader/issues
+- **Support website:** https://github.com/raviksng/night-reader/issues
 - **License:** MIT License
 - **Privacy policy:** tick *This add-on has a privacy policy* and paste the text of
   [PRIVACY.md](../PRIVACY.md). (Optional, since nothing is collected, but it answers the
@@ -69,7 +69,7 @@ Start at https://addons.mozilla.org/developers/addon/submit/distribution
 >
 > The only network requests: to tell whether an image is a black logo on a transparent background, or whether a picture behind a headline is opaque, background.js re-fetches some images the page is already showing (logo-sized images and pictures with text over them) with credentials: 'omit', reads their pixels on an OffscreenCanvas, and keeps the result in memory only. Nothing is sent anywhere else, and data_collection_permissions declares "none".
 >
-> Source: https://github.com/ravikumar191191/night-reader. The files are hand-written and unminified. tools/build.mjs builds this package from the same files the Chrome version uses; for Firefox it only writes a different manifest.json (background.scripts, gecko ID, data_collection_permissions, toolbar placement) and leaves out the night.css rule between "#region top-layer" and "#endregion", because Firefox already draws modal dialogs inside the page's filter.
+> Source: https://github.com/raviksng/night-reader. The files are hand-written and unminified. tools/build.mjs builds this package from the same files the Chrome version uses; for Firefox it only writes a different manifest.json (background.scripts, gecko ID, data_collection_permissions, toolbar placement) and leaves out the night.css rule between "#region top-layer" and "#endregion", because Firefox already draws modal dialogs inside the page's filter.
 >
 > To test: open any light page, such as en.wikipedia.org. It turns dark. Click the moon toolbar button to switch it off and on everywhere; right-click the button and choose "Turn off / on for this site" to skip one site.
 

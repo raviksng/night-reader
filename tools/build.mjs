@@ -12,7 +12,11 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-const REPO = 'ravikumar191191/night-reader';
+const REPO = 'raviksng/night-reader';
+// Two names that identify the script and the Firefox add-on, not links. Browsers and script
+// managers tell one install from another by them, so they keep the value they started with
+// (the GitHub account's earlier name).
+const NAMESPACE = 'https://github.com/ravikumar191191/night-reader';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/userscript`;
 
 const manifest = JSON.parse(read('manifest.json'));
@@ -44,7 +48,7 @@ const firefoxCss = css.replace(TOP_LAYER, '\n');
 
 const meta = `// ==UserScript==
 // @name         Night Reader
-// @namespace    https://github.com/${REPO}
+// @namespace    ${NAMESPACE}
 // @version      ${manifest.version}
 // @description  ${manifest.description}
 // @homepageURL  https://github.com/${REPO}

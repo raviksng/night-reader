@@ -21,7 +21,7 @@ with automatic updates.
 
 **From GitHub, in about a minute:**
 
-1. Download **[night-reader.zip](https://github.com/ravikumar191191/night-reader/releases/latest/download/night-reader.zip)** and double-click it to unzip.
+1. Download **[night-reader.zip](https://github.com/raviksng/night-reader/releases/latest/download/night-reader.zip)** and double-click it to unzip.
 2. Move the `night-reader` folder somewhere it can stay, such as Documents. The browser
    loads the extension from that folder.
 3. Open `chrome://extensions` (in Brave: `brave://extensions`) and turn on **Developer mode** (top right).
@@ -38,7 +38,7 @@ arrow on Night Reader's card in `chrome://extensions` (or `brave://extensions`).
 automatic updates. (Firefox only installs add-ons that Mozilla has signed, so there's no
 download-and-install route before then.)
 
-**To try it now:** download **[night-reader-firefox.zip](https://github.com/ravikumar191191/night-reader/releases/latest/download/night-reader-firefox.zip)**,
+**To try it now:** download **[night-reader-firefox.zip](https://github.com/raviksng/night-reader/releases/latest/download/night-reader-firefox.zip)**,
 open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on…** and choose the
 zip. It stays until you restart Firefox. Needs Firefox 140 or later.
 
@@ -50,7 +50,7 @@ Safari runs Night Reader through **Userscripts**, a free, open-source app.
 2. Turn it on for Safari: **Settings → Apps → Safari → Extensions → Userscripts**. Switch it on and set
    **All Websites** to **Allow**. (Before iOS 18 this is under **Settings → Safari → Extensions**.)
 3. In Safari, open this link:
-   **https://raw.githubusercontent.com/ravikumar191191/night-reader/main/userscript/night-reader.user.js**
+   **https://raw.githubusercontent.com/raviksng/night-reader/main/userscript/night-reader.user.js**
 4. Tap the **aA** button in the address bar (iPad: the puzzle-piece button), then **Userscripts**.
    Tap the install prompt, then **Install**.
 5. Reload the page. Night Reader now runs on every site.
@@ -141,7 +141,7 @@ Details: [PRIVACY.md](PRIVACY.md).
   Add-ons, the new-tab page) can't be changed by any extension.
 - Firefox for Android isn't supported yet.
 - The Safari version has no toolbar icon. A short note appears when you turn a site off or on.
-- Found a page that looks wrong? Please [open an issue](https://github.com/ravikumar191191/night-reader/issues)
+- Found a page that looks wrong? Please [open an issue](https://github.com/raviksng/night-reader/issues)
   with its address.
 
 ## Building

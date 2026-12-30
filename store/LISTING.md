@@ -49,7 +49,7 @@ Upload `dist/night-reader-webstore.zip` (manifest.json sits at the zip's root, a
 > • Right-click the moon → "Turn off / on for this site" to skip a site you'd rather see as designed.
 >
 > Private by design
-> No accounts, no tracking, no analytics, no data collected. Settings stay on your device. Open source: https://github.com/ravikumar191191/night-reader
+> No accounts, no tracking, no analytics, no data collected. Settings stay on your device. Open source: https://github.com/raviksng/night-reader
 >
 > The same code also runs in Safari on iPhone, iPad and Mac. Instructions are on the GitHub page.
 
@@ -59,8 +59,8 @@ Upload `dist/night-reader-webstore.zip` (manifest.json sits at the zip's root, a
 - **Screenshots (1280×800):** `store/slide-before-after.png`, `store/slide-controls.png`
 - **Small promo tile (440×280):** `store/tile-small.png`
 - Not uploaded: `store/slide-photo.png` and `store/tile-marquee.png` (optional). Both still say photos keep their real colours, which the colour chart in docs/EVALUATION.md contradicts. Reword them before adding them to the listing.
-- **Homepage URL:** https://github.com/ravikumar191191/night-reader
-- **Support URL:** https://github.com/ravikumar191191/night-reader/issues
+- **Homepage URL:** https://github.com/raviksng/night-reader
+- **Support URL:** https://github.com/raviksng/night-reader/issues
 
 ## Privacy practices tab
 **Single purpose:**
@@ -80,7 +80,7 @@ which is where the store's user-data rules ask for locally stored data to be exp
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose
 - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
-**Privacy policy URL:** https://github.com/ravikumar191191/night-reader/blob/main/PRIVACY.md
+**Privacy policy URL:** https://github.com/raviksng/night-reader/blob/main/PRIVACY.md
 
 ## Distribution tab
 Free, Public, all regions.

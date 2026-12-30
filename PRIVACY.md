@@ -48,6 +48,6 @@ A web page chooses which images it shows, so these requests are fenced in:
 In Firefox, Night Reader also declares in its manifest that it collects no data, as Mozilla
 requires, and Firefox shows that declaration when you install it.
 
-The code is open source: https://github.com/ravikumar191191/night-reader
+The code is open source: https://github.com/raviksng/night-reader
 
-Questions: open an issue at https://github.com/ravikumar191191/night-reader/issues
+Questions: open an issue at https://github.com/raviksng/night-reader/issues
