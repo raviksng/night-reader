@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Night Reader
 // @namespace    https://github.com/ravikumar191191/night-reader
-// @version      1.4.5
+// @version      1.4.6
 // @description  One-click dark mode for any webpage: warm charcoal background, soft off-white text, photos left looking normal.
 // @homepageURL  https://github.com/ravikumar191191/night-reader
 // @match        *://*/*
@@ -968,7 +968,7 @@
           // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
           // (A plain backdrop isn't kept either: it goes dark with the page.)
           if (inverted && photoSized && !ink && !seeThrough) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) ? null : 'flip';
-        } else if (bg[3] > 0.9 && box.width >= 24 && box.height >= 14) {
+        } else if (bg[3] > 0.9 && box.width >= 24 && box.height >= 14 && !isShape(style) && !isIconInWindow(el, box)) {
           // Anything from a button or code block up to a whole dark page wrapper.
           const lum = luminance(bg);
           if (!inverted) {
@@ -1102,6 +1102,22 @@
       // stays inverted; a video can be transparent too, so only light text is kept on one.
       // Over a plain light backdrop saved as a picture nothing is kept at all, and 'backdrop'
       // is returned so that the picture itself goes dark with the page.
+      // Some icons are a colour shown through a cut-out: a box filled with the icon's colour and
+      // a mask in the icon's shape. Only the shape is painted, so the box is ink, like text,
+      // however large it is. It is never a dark block to keep, and nothing is "laid over" it.
+      const isShape = (style) => /url\(/.test(style.maskImage || style.webkitMaskImage || '');
+      // Other icons are cut from one wide strip of icons: a box thousands of pixels across,
+      // seen through a parent that is a small window onto it. That is no block either.
+      const ICON_WINDOW_MAX = 64;
+      const isIconInWindow = (el, box) => {
+        const parent = composedParent(el);
+        if (!parent) return false;
+        const frame = parent.getBoundingClientRect();
+        if (frame.width > ICON_WINDOW_MAX || frame.height > ICON_WINDOW_MAX || box.width * box.height < frame.width * frame.height * 4) return false;
+        const style = getComputedStyle(parent);
+        return style.overflowX !== 'visible' || style.overflowY !== 'visible';
+      };
+
       function flipOverlays(media, pending, fixOf, behind) {
         const m = media.getBoundingClientRect();
         // Pictures must be photo-sized; a block kept dark can be a thin bar, like a promo strip

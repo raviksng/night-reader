@@ -1,0 +1,92 @@
+node tools/checks/run.mjs   (Night Reader 1.4.6, this repository)
+pass  addresses: 38 rules for which picture addresses may be fetched
+pass  behaviour: a light page goes dark
+pass  behaviour: a dark header stays dark
+pass  behaviour: a black logo on a clear background is kept visible
+pass  behaviour: a photo is turned back the right way round
+pass  behaviour: off for this site: the page returns to normal
+pass  behaviour: off for this site: remembered
+pass  behaviour: still off for this site after a reload
+pass  behaviour: back on for this site
+pass  behaviour: toolbar switch off: the page returns to normal
+pass  behaviour: toolbar switch on: the page is dark again
+pass  behaviour: a page that is already dark is left alone
+pass  behaviour: the already-dark page is remembered
+pass  behaviour: the remembered list is capped at 500 sites
+pass  pages: an open menu stays on top of the page below it
+pass  pages: a headline laid over a photo stays on top of it
+pass  pages: that headline keeps the colours it was designed with
+pass  pages: a pale, featureless backdrop picture goes dark with the page
+pass  pages: the text over that backdrop turns light with the page
+pass  pages: a dark band with a faint pattern over it stays dark
+pass  pages: a light band with the same pattern goes dark with the page
+pass  pages: a white icon button inside that dark band is darkened to match
+pass  pages: an icon drawn through a mask is not taken for a dark block
+pass  pages: nor is an icon cut from a wide strip and seen through a small window
+pass  pages: the title and menus beside such icons turn light with the page
+pass  pages: a banner with dark lettering beside coloured emblems turns light
+pass  pages: a banner with white lettering is left as designed
+pass  pages: a see-through header laid over a shaded banner from elsewhere in the page keeps its colours
+pass  pages: so does one laid over a plain photo
+pass  pages: a header with a background of its own over the same photo is judged by that background
+pass  pages: over a pale backdrop picture the header turns with the page, and the picture goes dark
+pass  pages: the first slide of a carousel keeps its dark shading
+pass  pages: a slide shown later keeps its dark shading too
+pass  pages: so does a slide that fades in later
+pass  safety: the extension asks for a logo once
+pass  safety: that request carries no cookie, no referrer and no origin
+pass  safety: a plain photo is not downloaded a second time
+pass  safety: a public page cannot make it fetch from this computer
+pass  safety: redirects are not followed
+pass  safety: a picture that never ends is abandoned
+pass  behaviour: no script errors on any test page
+pass  safety: a site visited in a private window is not written to storage
+pass  safari script: run as a plain script: light page dark, dark header kept, dark page left alone, no errors
+
+43 of 43 checks pass (Night Reader 1.4.6)
+
+node tools/checks/run.mjs <1.4.5>   (the version before, for comparison: it fails the three checks added for the fault 1.4.6 fixes)
+pass  addresses: 38 rules for which picture addresses may be fetched
+pass  behaviour: a light page goes dark
+pass  behaviour: a dark header stays dark
+pass  behaviour: a black logo on a clear background is kept visible
+pass  behaviour: a photo is turned back the right way round
+pass  behaviour: off for this site: the page returns to normal
+pass  behaviour: off for this site: remembered
+pass  behaviour: still off for this site after a reload
+pass  behaviour: back on for this site
+pass  behaviour: toolbar switch off: the page returns to normal
+pass  behaviour: toolbar switch on: the page is dark again
+pass  behaviour: a page that is already dark is left alone
+pass  behaviour: the already-dark page is remembered
+pass  behaviour: the remembered list is capped at 500 sites
+pass  pages: an open menu stays on top of the page below it
+pass  pages: a headline laid over a photo stays on top of it
+pass  pages: that headline keeps the colours it was designed with
+pass  pages: a pale, featureless backdrop picture goes dark with the page
+pass  pages: the text over that backdrop turns light with the page
+pass  pages: a dark band with a faint pattern over it stays dark
+pass  pages: a light band with the same pattern goes dark with the page
+pass  pages: a white icon button inside that dark band is darkened to match
+FAIL  pages: an icon drawn through a mask is not taken for a dark block  [flip, flip]
+FAIL  pages: nor is an icon cut from a wide strip and seen through a small window  [flip]
+FAIL  pages: the title and menus beside such icons turn light with the page  [flip, flip]
+pass  pages: a banner with dark lettering beside coloured emblems turns light
+pass  pages: a banner with white lettering is left as designed
+pass  pages: a see-through header laid over a shaded banner from elsewhere in the page keeps its colours
+pass  pages: so does one laid over a plain photo
+pass  pages: a header with a background of its own over the same photo is judged by that background
+pass  pages: over a pale backdrop picture the header turns with the page, and the picture goes dark
+pass  pages: the first slide of a carousel keeps its dark shading
+pass  pages: a slide shown later keeps its dark shading too
+pass  pages: so does a slide that fades in later
+pass  safety: the extension asks for a logo once
+pass  safety: that request carries no cookie, no referrer and no origin
+pass  safety: a plain photo is not downloaded a second time
+pass  safety: a public page cannot make it fetch from this computer
+pass  safety: redirects are not followed
+pass  safety: a picture that never ends is abandoned
+pass  behaviour: no script errors on any test page
+pass  safety: a site visited in a private window is not written to storage
+
+39 of 42 checks pass. Failed: an icon drawn through a mask is not taken for a dark block; nor is an icon cut from a wide strip and seen through a small window; the title and menus beside such icons turn light with the page (Night Reader 1.4.5)

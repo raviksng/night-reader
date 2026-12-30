@@ -1,0 +1,3396 @@
+{
+ "summary": {
+  "sitesInList": 49,
+  "sitesScored": 41,
+  "lightSites": 35,
+  "darkSites": [
+   "nationalgeographic.com",
+   "nasa.gov",
+   "netflix.com",
+   "open.spotify.com",
+   "nature.com",
+   "booking.com"
+  ],
+  "leftOut": [
+   {
+    "url": "https://apnews.com/",
+    "why": "did not load in: plain, old, old2, nr, dr, chrome"
+   },
+   {
+    "url": "https://www.rei.com/",
+    "why": "did not load in: plain, old, old2, nr, dr, chrome"
+   },
+   {
+    "url": "https://www.ebay.com/",
+    "why": "did not load in: plain, old, old2, nr, dr, chrome"
+   },
+   {
+    "url": "https://www.allrecipes.com/",
+    "why": "did not load in: plain, old, old2, nr, dr, chrome"
+   },
+   {
+    "url": "https://www.seattletimes.com/",
+    "why": "did not load in: plain, old, old2, nr, dr, chrome"
+   },
+   {
+    "url": "https://duckduckgo.com/?q=dark+mode+extension",
+    "why": "answered the test browser with a \"select all squares\" human check"
+   },
+   {
+    "url": "https://www.britannica.com/place/Seattle-Washington",
+    "why": "did not load in: plain, old, old2, nr, dr, chrome"
+   },
+   {
+    "url": "https://www.target.com/",
+    "why": "answered the test browser with a \"Quick verification\" human check instead of the site"
+   }
+  ],
+  "setups": {
+   "plain": {
+    "textSites": 35,
+    "readableMedian": 0.932,
+    "readableMean": 0.892,
+    "poorMean": 0.064,
+    "worstTextSite": {
+     "site": "news.ycombinator.com",
+     "readable": 0.1954
+    }
+   },
+   "old": {
+    "textSites": 35,
+    "readableMedian": 0.93,
+    "readableMean": 0.88,
+    "poorMean": 0.047,
+    "worstTextSite": {
+     "site": "news.ycombinator.com",
+     "readable": 0.1954
+    },
+    "endedDark": 27,
+    "notDark": [
+     {
+      "site": "apple.com",
+      "bright": 0.7527
+     },
+     {
+      "site": "developer.mozilla.org",
+      "bright": 0.1219
+     },
+     {
+      "site": "aws.amazon.com",
+      "bright": 0.1232
+     },
+     {
+      "site": "npr.org",
+      "bright": 0.1652
+     },
+     {
+      "site": "wired.com",
+      "bright": 0.3431
+     },
+     {
+      "site": "weather.gov",
+      "bright": 0.2734
+     },
+     {
+      "site": "ikea.com",
+      "bright": 0.1275
+     },
+     {
+      "site": "slack.com",
+      "bright": 0.2376
+     }
+    ],
+    "textWorseBy10Points": [
+     {
+      "site": "techcrunch.com",
+      "change": -0.25
+     },
+     {
+      "site": "bonobos.com",
+      "change": -0.179
+     }
+    ],
+    "textBetterBy10Points": [
+     {
+      "site": "stackoverflow.com",
+      "change": 0.112
+     },
+     {
+      "site": "kubernetes.io",
+      "change": 0.233
+     }
+    ],
+    "photos": 53,
+    "photoChangeMedian": 0.0341,
+    "photosOver5pct": 19,
+    "photosOver15pct": 11,
+    "lighterOver10pct": [
+     {
+      "site": "nature.com",
+      "lighter": 0.4204
+     },
+     {
+      "site": "wired.com",
+      "lighter": 0.3265
+     },
+     {
+      "site": "nationalgeographic.com",
+      "lighter": 0.2069
+     },
+     {
+      "site": "arstechnica.com",
+      "lighter": 0.185
+     }
+    ],
+    "darkSitesPageChange": {
+     "nationalgeographic.com": 0.3277,
+     "nasa.gov": 0.2063,
+     "netflix.com": 0.0,
+     "open.spotify.com": 0.001,
+     "nature.com": 0.5058,
+     "booking.com": 0.2785
+    }
+   },
+   "old2": {
+    "textSites": 35,
+    "readableMedian": 0.93,
+    "readableMean": 0.888,
+    "poorMean": 0.04,
+    "worstTextSite": {
+     "site": "news.ycombinator.com",
+     "readable": 0.1954
+    },
+    "endedDark": 30,
+    "notDark": [
+     {
+      "site": "apple.com",
+      "bright": 0.7566
+     },
+     {
+      "site": "aws.amazon.com",
+      "bright": 0.1232
+     },
+     {
+      "site": "npr.org",
+      "bright": 0.1652
+     },
+     {
+      "site": "weather.gov",
+      "bright": 0.2734
+     },
+     {
+      "site": "slack.com",
+      "bright": 0.2519
+     }
+    ],
+    "textWorseBy10Points": [
+     {
+      "site": "techcrunch.com",
+      "change": -0.25
+     }
+    ],
+    "textBetterBy10Points": [
+     {
+      "site": "kubernetes.io",
+      "change": 0.233
+     }
+    ],
+    "photos": 53,
+    "photoChangeMedian": 0.0341,
+    "photosOver5pct": 19,
+    "photosOver15pct": 11,
+    "lighterOver10pct": [
+     {
+      "site": "nature.com",
+      "lighter": 0.4204
+     },
+     {
+      "site": "nationalgeographic.com",
+      "lighter": 0.2069
+     },
+     {
+      "site": "wired.com",
+      "lighter": 0.1033
+     }
+    ],
+    "darkSitesPageChange": {
+     "nationalgeographic.com": 0.3277,
+     "nasa.gov": 0.2063,
+     "netflix.com": 0.0,
+     "open.spotify.com": 0.0,
+     "nature.com": 0.5058,
+     "booking.com": 0.2787
+    }
+   },
+   "nr": {
+    "textSites": 35,
+    "readableMedian": 0.93,
+    "readableMean": 0.887,
+    "poorMean": 0.04,
+    "worstTextSite": {
+     "site": "news.ycombinator.com",
+     "readable": 0.1954
+    },
+    "endedDark": 29,
+    "notDark": [
+     {
+      "site": "bonobos.com",
+      "bright": 0.4549
+     },
+     {
+      "site": "apple.com",
+      "bright": 0.7566
+     },
+     {
+      "site": "aws.amazon.com",
+      "bright": 0.1232
+     },
+     {
+      "site": "weather.gov",
+      "bright": 0.2734
+     },
+     {
+      "site": "ikea.com",
+      "bright": 0.1275
+     },
+     {
+      "site": "slack.com",
+      "bright": 0.2376
+     }
+    ],
+    "textWorseBy10Points": [
+     {
+      "site": "techcrunch.com",
+      "change": -0.25
+     }
+    ],
+    "textBetterBy10Points": [
+     {
+      "site": "stackoverflow.com",
+      "change": 0.112
+     },
+     {
+      "site": "kubernetes.io",
+      "change": 0.233
+     }
+    ],
+    "photos": 53,
+    "photoChangeMedian": 0.0341,
+    "photosOver5pct": 19,
+    "photosOver15pct": 11,
+    "lighterOver10pct": [
+     {
+      "site": "nature.com",
+      "lighter": 0.4204
+     },
+     {
+      "site": "bonobos.com",
+      "lighter": 0.4036
+     },
+     {
+      "site": "wired.com",
+      "lighter": 0.1434
+     },
+     {
+      "site": "arstechnica.com",
+      "lighter": 0.116
+     }
+    ],
+    "darkSitesPageChange": {
+     "nationalgeographic.com": 0.1732,
+     "nasa.gov": 0.2063,
+     "netflix.com": 0.0,
+     "open.spotify.com": 0.0,
+     "nature.com": 0.5058,
+     "booking.com": 0.2786
+    }
+   },
+   "dr": {
+    "textSites": 35,
+    "readableMedian": 0.958,
+    "readableMean": 0.879,
+    "poorMean": 0.06,
+    "worstTextSite": {
+     "site": "seattle.craigslist.org",
+     "readable": 0.1551
+    },
+    "endedDark": 27,
+    "notDark": [
+     {
+      "site": "bonobos.com",
+      "bright": 0.3427
+     },
+     {
+      "site": "apple.com",
+      "bright": 0.8125
+     },
+     {
+      "site": "developer.mozilla.org",
+      "bright": 0.8335
+     },
+     {
+      "site": "aws.amazon.com",
+      "bright": 0.1257
+     },
+     {
+      "site": "npr.org",
+      "bright": 0.1629
+     },
+     {
+      "site": "weather.gov",
+      "bright": 0.2689
+     },
+     {
+      "site": "notion.com",
+      "bright": 0.2136
+     },
+     {
+      "site": "slack.com",
+      "bright": 0.2512
+     }
+    ],
+    "textWorseBy10Points": [
+     {
+      "site": "seattle.craigslist.org",
+      "change": -0.84
+     },
+     {
+      "site": "notion.com",
+      "change": -0.2
+     },
+     {
+      "site": "apple.com",
+      "change": -0.158
+     },
+     {
+      "site": "stripe.com",
+      "change": -0.15
+     },
+     {
+      "site": "theguardian.com",
+      "change": -0.125
+     }
+    ],
+    "textBetterBy10Points": [
+     {
+      "site": "news.ycombinator.com",
+      "change": 0.115
+     },
+     {
+      "site": "slack.com",
+      "change": 0.133
+     },
+     {
+      "site": "react.dev",
+      "change": 0.143
+     },
+     {
+      "site": "cdc.gov",
+      "change": 0.154
+     },
+     {
+      "site": "stackoverflow.com",
+      "change": 0.159
+     },
+     {
+      "site": "kubernetes.io",
+      "change": 0.279
+     }
+    ],
+    "photos": 53,
+    "photoChangeMedian": 0.0019,
+    "photosOver5pct": 7,
+    "photosOver15pct": 6,
+    "lighterOver10pct": [
+     {
+      "site": "bonobos.com",
+      "lighter": 0.2461
+     },
+     {
+      "site": "nationalgeographic.com",
+      "lighter": 0.204
+     },
+     {
+      "site": "arstechnica.com",
+      "lighter": 0.1009
+     }
+    ],
+    "darkSitesPageChange": {
+     "nationalgeographic.com": 0.2989,
+     "nasa.gov": 0.1745,
+     "netflix.com": 0.0,
+     "open.spotify.com": 0.0,
+     "nature.com": 0.2199,
+     "booking.com": 0.2801
+    }
+   },
+   "chrome": {
+    "textSites": 35,
+    "readableMedian": 0.97,
+    "readableMean": 0.876,
+    "poorMean": 0.077,
+    "worstTextSite": {
+     "site": "weather.gov",
+     "readable": 0.0938
+    },
+    "endedDark": 28,
+    "notDark": [
+     {
+      "site": "apple.com",
+      "bright": 0.8685
+     },
+     {
+      "site": "aws.amazon.com",
+      "bright": 0.1302
+     },
+     {
+      "site": "npr.org",
+      "bright": 0.1666
+     },
+     {
+      "site": "weather.gov",
+      "bright": 0.8185
+     },
+     {
+      "site": "ikea.com",
+      "bright": 0.1204
+     },
+     {
+      "site": "microsoft.com",
+      "bright": 0.5797
+     },
+     {
+      "site": "slack.com",
+      "bright": 0.2393
+     }
+    ],
+    "textWorseBy10Points": [
+     {
+      "site": "weather.gov",
+      "change": -0.687
+     },
+     {
+      "site": "arstechnica.com",
+      "change": -0.462
+     },
+     {
+      "site": "theguardian.com",
+      "change": -0.15
+     },
+     {
+      "site": "stripe.com",
+      "change": -0.1
+     }
+    ],
+    "textBetterBy10Points": [
+     {
+      "site": "slack.com",
+      "change": 0.133
+     },
+     {
+      "site": "stackoverflow.com",
+      "change": 0.143
+     },
+     {
+      "site": "react.dev",
+      "change": 0.143
+     },
+     {
+      "site": "cdc.gov",
+      "change": 0.154
+     },
+     {
+      "site": "kubernetes.io",
+      "change": 0.302
+     }
+    ],
+    "photos": 53,
+    "photoChangeMedian": 0.0,
+    "photosOver5pct": 7,
+    "photosOver15pct": 5,
+    "lighterOver10pct": [],
+    "darkSitesPageChange": {
+     "nationalgeographic.com": 0.0895,
+     "nasa.gov": 0.1771,
+     "netflix.com": 0.0007,
+     "open.spotify.com": 0.0155,
+     "nature.com": 0.1419,
+     "booking.com": 0.265
+    }
+   }
+  }
+ },
+ "sites": [
+  {
+   "site": "en.wikipedia.org",
+   "url": "https://en.wikipedia.org/wiki/Seattle",
+   "plain": {
+    "meanBrightness": 0.7169,
+    "bright": 0.636,
+    "textBoxes": 101,
+    "readable": 0.9802,
+    "poor": 0.0099
+   },
+   "old": {
+    "meanBrightness": 0.1686,
+    "bright": 0.0145,
+    "textBoxes": 141,
+    "readable": 0.9858,
+    "poor": 0.0071,
+    "photoChange": [],
+    "pageChange": 0.5862,
+    "lighter": 0.0285
+   },
+   "old2": {
+    "meanBrightness": 0.1686,
+    "bright": 0.0145,
+    "textBoxes": 141,
+    "readable": 0.9858,
+    "poor": 0.0071,
+    "photoChange": [],
+    "pageChange": 0.5862,
+    "lighter": 0.0285
+   },
+   "nr": {
+    "meanBrightness": 0.1764,
+    "bright": 0.0189,
+    "textBoxes": 101,
+    "readable": 0.9802,
+    "poor": 0.0099,
+    "photoChange": [],
+    "pageChange": 0.5618,
+    "lighter": 0.0076
+   },
+   "dr": {
+    "meanBrightness": 0.1563,
+    "bright": 0.0155,
+    "textBoxes": 141,
+    "readable": 0.9929,
+    "poor": 0.0071,
+    "photoChange": [],
+    "pageChange": 0.5969,
+    "lighter": 0.0287
+   },
+   "chrome": {
+    "meanBrightness": 0.15,
+    "bright": 0.0213,
+    "textBoxes": 101,
+    "readable": 0.9703,
+    "poor": 0.0198,
+    "photoChange": [],
+    "pageChange": 0.5797,
+    "lighter": 0.0081
+   }
+  },
+  {
+   "site": "bbc.com",
+   "url": "https://www.bbc.com/news",
+   "plain": {
+    "meanBrightness": 0.7901,
+    "bright": 0.6708,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.2533,
+    "bright": 0.0419,
+    "textBoxes": 34,
+    "readable": 0.9706,
+    "poor": 0.0,
+    "photoChange": [
+     0.0102,
+     0.0193
+    ],
+    "pageChange": 0.5871,
+    "lighter": 0.0353
+   },
+   "old2": {
+    "meanBrightness": 0.255,
+    "bright": 0.0363,
+    "textBoxes": 34,
+    "readable": 0.9706,
+    "poor": 0.0,
+    "photoChange": [
+     0.0102,
+     0.0193
+    ],
+    "pageChange": 0.5896,
+    "lighter": 0.0391
+   },
+   "nr": {
+    "meanBrightness": 0.2686,
+    "bright": 0.0696,
+    "textBoxes": 34,
+    "readable": 0.9706,
+    "poor": 0.0,
+    "photoChange": [
+     0.0102,
+     0.0193
+    ],
+    "pageChange": 0.5913,
+    "lighter": 0.0518
+   },
+   "dr": {
+    "meanBrightness": 0.2393,
+    "bright": 0.0337,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0061,
+     0.0
+    ],
+    "pageChange": 0.5948,
+    "lighter": 0.0318
+   },
+   "chrome": {
+    "meanBrightness": 0.2332,
+    "bright": 0.0376,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0,
+     0.0
+    ],
+    "pageChange": 0.6034,
+    "lighter": 0.0318
+   }
+  },
+  {
+   "site": "theguardian.com",
+   "url": "https://www.theguardian.com/international",
+   "plain": {
+    "meanBrightness": 0.622,
+    "bright": 0.2744,
+    "textBoxes": 40,
+    "readable": 0.975,
+    "poor": 0.025
+   },
+   "old": {
+    "meanBrightness": 0.2817,
+    "bright": 0.1075,
+    "textBoxes": 40,
+    "readable": 0.95,
+    "poor": 0.05,
+    "photoChange": [
+     0.0318
+    ],
+    "pageChange": 0.383,
+    "lighter": 0.0071
+   },
+   "old2": {
+    "meanBrightness": 0.2817,
+    "bright": 0.1075,
+    "textBoxes": 40,
+    "readable": 0.95,
+    "poor": 0.05,
+    "photoChange": [
+     0.0318
+    ],
+    "pageChange": 0.383,
+    "lighter": 0.0071
+   },
+   "nr": {
+    "meanBrightness": 0.2817,
+    "bright": 0.1075,
+    "textBoxes": 40,
+    "readable": 0.95,
+    "poor": 0.05,
+    "photoChange": [
+     0.0318
+    ],
+    "pageChange": 0.383,
+    "lighter": 0.0071
+   },
+   "dr": {
+    "meanBrightness": 0.159,
+    "bright": 0.0048,
+    "textBoxes": 40,
+    "readable": 0.85,
+    "poor": 0.1,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.4851,
+    "lighter": 0.0151
+   },
+   "chrome": {
+    "meanBrightness": 0.1642,
+    "bright": 0.0222,
+    "textBoxes": 40,
+    "readable": 0.825,
+    "poor": 0.125,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.4797,
+    "lighter": 0.0155
+   }
+  },
+  {
+   "site": "espn.com",
+   "url": "https://www.espn.com/",
+   "plain": {
+    "meanBrightness": 0.7048,
+    "bright": 0.5507,
+    "textBoxes": 44,
+    "readable": 0.9318,
+    "poor": 0.0455
+   },
+   "old": {
+    "meanBrightness": 0.223,
+    "bright": 0.0458,
+    "textBoxes": 52,
+    "readable": 0.8654,
+    "poor": 0.0962,
+    "photoChange": [
+     0.0225,
+     0.0826
+    ],
+    "pageChange": 0.5398,
+    "lighter": 0.0477
+   },
+   "old2": {
+    "meanBrightness": 0.223,
+    "bright": 0.0458,
+    "textBoxes": 52,
+    "readable": 0.8654,
+    "poor": 0.0962,
+    "photoChange": [
+     0.0225,
+     0.0826
+    ],
+    "pageChange": 0.5398,
+    "lighter": 0.0477
+   },
+   "nr": {
+    "meanBrightness": 0.3019,
+    "bright": 0.0618,
+    "textBoxes": 44,
+    "readable": 0.9091,
+    "poor": 0.0455,
+    "photoChange": [
+     0.0225,
+     0.0826
+    ],
+    "pageChange": 0.4407,
+    "lighter": 0.0165
+   },
+   "dr": {
+    "meanBrightness": 0.2034,
+    "bright": 0.0442,
+    "textBoxes": 52,
+    "readable": 0.9423,
+    "poor": 0.0577,
+    "photoChange": [
+     0.0003,
+     0.0014
+    ],
+    "pageChange": 0.5551,
+    "lighter": 0.0437
+   },
+   "chrome": {
+    "meanBrightness": 0.2073,
+    "bright": 0.0494,
+    "textBoxes": 52,
+    "readable": 0.9231,
+    "poor": 0.0577,
+    "photoChange": [
+     0.0002,
+     0.0014
+    ],
+    "pageChange": 0.5559,
+    "lighter": 0.0493
+   }
+  },
+  {
+   "site": "nationalgeographic.com",
+   "url": "https://www.nationalgeographic.com/",
+   "plain": {
+    "meanBrightness": 0.2788,
+    "bright": 0.1289,
+    "textBoxes": 33,
+    "readable": 0.9394,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.2867,
+    "bright": 0.0815,
+    "textBoxes": 24,
+    "readable": 0.9583,
+    "poor": 0.0417,
+    "photoChange": [],
+    "pageChange": 0.3277,
+    "lighter": 0.2069
+   },
+   "old2": {
+    "meanBrightness": 0.2867,
+    "bright": 0.0815,
+    "textBoxes": 24,
+    "readable": 0.9583,
+    "poor": 0.0417,
+    "photoChange": [],
+    "pageChange": 0.3277,
+    "lighter": 0.2069
+   },
+   "nr": {
+    "meanBrightness": 0.2522,
+    "bright": 0.073,
+    "textBoxes": 33,
+    "readable": 0.9394,
+    "poor": 0.0606,
+    "photoChange": [],
+    "pageChange": 0.1732,
+    "lighter": 0.0024
+   },
+   "dr": {
+    "meanBrightness": 0.2435,
+    "bright": 0.0684,
+    "textBoxes": 24,
+    "readable": 0.9167,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.2989,
+    "lighter": 0.204
+   },
+   "chrome": {
+    "meanBrightness": 0.1926,
+    "bright": 0.0358,
+    "textBoxes": 33,
+    "readable": 0.9091,
+    "poor": 0.0303,
+    "photoChange": [],
+    "pageChange": 0.0895,
+    "lighter": 0.0021
+   }
+  },
+  {
+   "site": "nasa.gov",
+   "url": "https://www.nasa.gov/",
+   "plain": {
+    "meanBrightness": 0.2885,
+    "bright": 0.2046,
+    "textBoxes": 15,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.1614,
+    "bright": 0.0245,
+    "textBoxes": 15,
+    "readable": 0.9333,
+    "poor": 0.0,
+    "photoChange": [
+     0.0398
+    ],
+    "pageChange": 0.2063,
+    "lighter": 0.0052
+   },
+   "old2": {
+    "meanBrightness": 0.1614,
+    "bright": 0.0245,
+    "textBoxes": 15,
+    "readable": 0.9333,
+    "poor": 0.0,
+    "photoChange": [
+     0.0398
+    ],
+    "pageChange": 0.2063,
+    "lighter": 0.0052
+   },
+   "nr": {
+    "meanBrightness": 0.1614,
+    "bright": 0.0245,
+    "textBoxes": 15,
+    "readable": 0.9333,
+    "poor": 0.0,
+    "photoChange": [
+     0.0398
+    ],
+    "pageChange": 0.2063,
+    "lighter": 0.0052
+   },
+   "dr": {
+    "meanBrightness": 0.1242,
+    "bright": 0.0229,
+    "textBoxes": 15,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0044
+    ],
+    "pageChange": 0.1745,
+    "lighter": 0.0052
+   },
+   "chrome": {
+    "meanBrightness": 0.1218,
+    "bright": 0.0258,
+    "textBoxes": 15,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0002
+    ],
+    "pageChange": 0.1771,
+    "lighter": 0.0063
+   }
+  },
+  {
+   "site": "bonobos.com",
+   "url": "https://bonobos.com/",
+   "plain": {
+    "meanBrightness": 0.6508,
+    "bright": 0.2475,
+    "textBoxes": 27,
+    "readable": 0.6667,
+    "poor": 0.2593
+   },
+   "old": {
+    "meanBrightness": 0.3122,
+    "bright": 0.0153,
+    "textBoxes": 41,
+    "readable": 0.4878,
+    "poor": 0.2683,
+    "photoChange": [],
+    "pageChange": 0.3464,
+    "lighter": 0.0039
+   },
+   "old2": {
+    "meanBrightness": 0.4826,
+    "bright": 0.0311,
+    "textBoxes": 23,
+    "readable": 0.6957,
+    "poor": 0.0435,
+    "photoChange": [],
+    "pageChange": 0.2088,
+    "lighter": 0.0211
+   },
+   "nr": {
+    "meanBrightness": 0.5724,
+    "bright": 0.4549,
+    "textBoxes": 27,
+    "readable": 0.6667,
+    "poor": 0.0741,
+    "photoChange": [],
+    "pageChange": 0.3686,
+    "lighter": 0.4036
+   },
+   "dr": {
+    "meanBrightness": 0.5686,
+    "bright": 0.3427,
+    "textBoxes": 23,
+    "readable": 0.6087,
+    "poor": 0.1739,
+    "photoChange": [],
+    "pageChange": 0.2971,
+    "lighter": 0.2461
+   },
+   "chrome": {
+    "meanBrightness": 0.431,
+    "bright": 0.0163,
+    "textBoxes": 23,
+    "readable": 0.7391,
+    "poor": 0.2174,
+    "photoChange": [],
+    "pageChange": 0.2599,
+    "lighter": 0.0198
+   }
+  },
+  {
+   "site": "airbnb.com",
+   "url": "https://www.airbnb.com/",
+   "plain": {
+    "meanBrightness": 0.8941,
+    "bright": 0.8925,
+    "textBoxes": 77,
+    "readable": 0.961,
+    "poor": 0.026
+   },
+   "old": {
+    "meanBrightness": 0.1553,
+    "bright": 0.0154,
+    "textBoxes": 83,
+    "readable": 0.9759,
+    "poor": 0.0241,
+    "photoChange": [],
+    "pageChange": 0.7441,
+    "lighter": 0.0036
+   },
+   "old2": {
+    "meanBrightness": 0.156,
+    "bright": 0.0156,
+    "textBoxes": 79,
+    "readable": 0.9747,
+    "poor": 0.0253,
+    "photoChange": [],
+    "pageChange": 0.7504,
+    "lighter": 0.0078
+   },
+   "nr": {
+    "meanBrightness": 0.1553,
+    "bright": 0.0154,
+    "textBoxes": 83,
+    "readable": 0.9759,
+    "poor": 0.0241,
+    "photoChange": [],
+    "pageChange": 0.7441,
+    "lighter": 0.0036
+   },
+   "dr": {
+    "meanBrightness": 0.1308,
+    "bright": 0.0049,
+    "textBoxes": 83,
+    "readable": 0.9759,
+    "poor": 0.0241,
+    "photoChange": [],
+    "pageChange": 0.7688,
+    "lighter": 0.0038
+   },
+   "chrome": {
+    "meanBrightness": 0.1332,
+    "bright": 0.0087,
+    "textBoxes": 79,
+    "readable": 0.9747,
+    "poor": 0.0253,
+    "photoChange": [],
+    "pageChange": 0.7728,
+    "lighter": 0.008
+   }
+  },
+  {
+   "site": "apple.com",
+   "url": "https://www.apple.com/",
+   "plain": {
+    "meanBrightness": 0.8889,
+    "bright": 0.8685,
+    "textBoxes": 19,
+    "readable": 0.9474,
+    "poor": 0.0526
+   },
+   "old": {
+    "meanBrightness": 0.7496,
+    "bright": 0.7527,
+    "textBoxes": 19,
+    "readable": 0.8947,
+    "poor": 0.0526,
+    "photoChange": [
+     0.0542
+    ],
+    "pageChange": 0.1505,
+    "lighter": 0.0013
+   },
+   "old2": {
+    "meanBrightness": 0.7522,
+    "bright": 0.7566,
+    "textBoxes": 19,
+    "readable": 0.8947,
+    "poor": 0.0526,
+    "photoChange": [
+     0.0542
+    ],
+    "pageChange": 0.1531,
+    "lighter": 0.005
+   },
+   "nr": {
+    "meanBrightness": 0.7522,
+    "bright": 0.7566,
+    "textBoxes": 19,
+    "readable": 0.8947,
+    "poor": 0.0526,
+    "photoChange": [
+     0.0542
+    ],
+    "pageChange": 0.1531,
+    "lighter": 0.005
+   },
+   "dr": {
+    "meanBrightness": 0.8391,
+    "bright": 0.8125,
+    "textBoxes": 19,
+    "readable": 0.7895,
+    "poor": 0.2105,
+    "photoChange": [
+     0.0047
+    ],
+    "pageChange": 0.0573,
+    "lighter": 0.0057
+   },
+   "chrome": {
+    "meanBrightness": 0.8889,
+    "bright": 0.8685,
+    "textBoxes": 19,
+    "readable": 0.9474,
+    "poor": 0.0526,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   }
+  },
+  {
+   "site": "netflix.com",
+   "url": "https://www.netflix.com/",
+   "plain": {
+    "meanBrightness": 0.0906,
+    "bright": 0.0179,
+    "textBoxes": 9,
+    "readable": 0.8889,
+    "poor": 0.1111
+   },
+   "old": {
+    "meanBrightness": 0.0906,
+    "bright": 0.0179,
+    "textBoxes": 9,
+    "readable": 0.8889,
+    "poor": 0.1111,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   },
+   "old2": {
+    "meanBrightness": 0.0906,
+    "bright": 0.0179,
+    "textBoxes": 9,
+    "readable": 0.8889,
+    "poor": 0.1111,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   },
+   "nr": {
+    "meanBrightness": 0.0906,
+    "bright": 0.0179,
+    "textBoxes": 9,
+    "readable": 0.8889,
+    "poor": 0.1111,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   },
+   "dr": {
+    "meanBrightness": 0.0906,
+    "bright": 0.0179,
+    "textBoxes": 9,
+    "readable": 0.8889,
+    "poor": 0.1111,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   },
+   "chrome": {
+    "meanBrightness": 0.09,
+    "bright": 0.0174,
+    "textBoxes": 9,
+    "readable": 0.8889,
+    "poor": 0.1111,
+    "photoChange": [
+     0.0005
+    ],
+    "pageChange": 0.0007,
+    "lighter": 0.0
+   }
+  },
+  {
+   "site": "open.spotify.com",
+   "url": "https://open.spotify.com/",
+   "plain": {
+    "meanBrightness": 0.1948,
+    "bright": 0.0553,
+    "textBoxes": 57,
+    "readable": 0.9474,
+    "poor": 0.0175
+   },
+   "old": {
+    "meanBrightness": 0.1947,
+    "bright": 0.0553,
+    "textBoxes": 57,
+    "readable": 0.9474,
+    "poor": 0.0175,
+    "photoChange": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pageChange": 0.001,
+    "lighter": 0.0009
+   },
+   "old2": {
+    "meanBrightness": 0.1948,
+    "bright": 0.0553,
+    "textBoxes": 57,
+    "readable": 0.9474,
+    "poor": 0.0175,
+    "photoChange": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   },
+   "nr": {
+    "meanBrightness": 0.1948,
+    "bright": 0.0553,
+    "textBoxes": 57,
+    "readable": 0.9474,
+    "poor": 0.0175,
+    "photoChange": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   },
+   "dr": {
+    "meanBrightness": 0.1948,
+    "bright": 0.0553,
+    "textBoxes": 57,
+    "readable": 0.9474,
+    "poor": 0.0175,
+    "photoChange": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pageChange": 0.0,
+    "lighter": 0.0
+   },
+   "chrome": {
+    "meanBrightness": 0.1821,
+    "bright": 0.0418,
+    "textBoxes": 57,
+    "readable": 0.9474,
+    "poor": 0.0175,
+    "photoChange": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.1229
+    ],
+    "pageChange": 0.0155,
+    "lighter": 0.0019
+   }
+  },
+  {
+   "site": "github.com",
+   "url": "https://github.com/microsoft/vscode",
+   "plain": {
+    "meanBrightness": 0.8987,
+    "bright": 0.8867,
+    "textBoxes": 142,
+    "readable": 0.9296,
+    "poor": 0.0141
+   },
+   "old": {
+    "meanBrightness": 0.1364,
+    "bright": 0.0028,
+    "textBoxes": 142,
+    "readable": 0.9507,
+    "poor": 0.0141,
+    "photoChange": [],
+    "pageChange": 0.7881,
+    "lighter": 0.0046
+   },
+   "old2": {
+    "meanBrightness": 0.1364,
+    "bright": 0.0028,
+    "textBoxes": 142,
+    "readable": 0.9507,
+    "poor": 0.0141,
+    "photoChange": [],
+    "pageChange": 0.7881,
+    "lighter": 0.0046
+   },
+   "nr": {
+    "meanBrightness": 0.1364,
+    "bright": 0.0028,
+    "textBoxes": 142,
+    "readable": 0.9507,
+    "poor": 0.0141,
+    "photoChange": [],
+    "pageChange": 0.7881,
+    "lighter": 0.0046
+   },
+   "dr": {
+    "meanBrightness": 0.1191,
+    "bright": 0.003,
+    "textBoxes": 142,
+    "readable": 0.9718,
+    "poor": 0.0141,
+    "photoChange": [],
+    "pageChange": 0.7912,
+    "lighter": 0.0091
+   },
+   "chrome": {
+    "meanBrightness": 0.0995,
+    "bright": 0.0053,
+    "textBoxes": 142,
+    "readable": 0.9789,
+    "poor": 0.0141,
+    "photoChange": [],
+    "pageChange": 0.8115,
+    "lighter": 0.0093
+   }
+  },
+  {
+   "site": "stackoverflow.com",
+   "url": "https://stackoverflow.com/questions",
+   "plain": {
+    "meanBrightness": 0.9443,
+    "bright": 0.9143,
+    "textBoxes": 132,
+    "readable": 0.8333,
+    "poor": 0.0227
+   },
+   "old": {
+    "meanBrightness": 0.1528,
+    "bright": 0.005,
+    "textBoxes": 127,
+    "readable": 0.9449,
+    "poor": 0.0079,
+    "photoChange": [],
+    "pageChange": 0.8175,
+    "lighter": 0.0199
+   },
+   "old2": {
+    "meanBrightness": 0.1546,
+    "bright": 0.0062,
+    "textBoxes": 132,
+    "readable": 0.9318,
+    "poor": 0.0303,
+    "photoChange": [],
+    "pageChange": 0.8184,
+    "lighter": 0.0222
+   },
+   "nr": {
+    "meanBrightness": 0.1529,
+    "bright": 0.005,
+    "textBoxes": 127,
+    "readable": 0.9449,
+    "poor": 0.0079,
+    "photoChange": [],
+    "pageChange": 0.8175,
+    "lighter": 0.0199
+   },
+   "dr": {
+    "meanBrightness": 0.1441,
+    "bright": 0.0113,
+    "textBoxes": 127,
+    "readable": 0.9921,
+    "poor": 0.0079,
+    "photoChange": [],
+    "pageChange": 0.8317,
+    "lighter": 0.0255
+   },
+   "chrome": {
+    "meanBrightness": 0.1186,
+    "bright": 0.0131,
+    "textBoxes": 127,
+    "readable": 0.9764,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8531,
+    "lighter": 0.0217
+   }
+  },
+  {
+   "site": "news.ycombinator.com",
+   "url": "https://news.ycombinator.com/",
+   "plain": {
+    "meanBrightness": 0.9361,
+    "bright": 0.9365,
+    "textBoxes": 174,
+    "readable": 0.1954,
+    "poor": 0.6609
+   },
+   "old": {
+    "meanBrightness": 0.1621,
+    "bright": 0.006,
+    "textBoxes": 174,
+    "readable": 0.1954,
+    "poor": 0.0575,
+    "photoChange": [],
+    "pageChange": 0.7941,
+    "lighter": 0.013
+   },
+   "old2": {
+    "meanBrightness": 0.1621,
+    "bright": 0.006,
+    "textBoxes": 174,
+    "readable": 0.1954,
+    "poor": 0.0575,
+    "photoChange": [],
+    "pageChange": 0.7941,
+    "lighter": 0.013
+   },
+   "nr": {
+    "meanBrightness": 0.1621,
+    "bright": 0.006,
+    "textBoxes": 174,
+    "readable": 0.1954,
+    "poor": 0.0575,
+    "photoChange": [],
+    "pageChange": 0.7941,
+    "lighter": 0.013
+   },
+   "dr": {
+    "meanBrightness": 0.1296,
+    "bright": 0.0078,
+    "textBoxes": 174,
+    "readable": 0.3103,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.823,
+    "lighter": 0.0144
+   },
+   "chrome": {
+    "meanBrightness": 0.1495,
+    "bright": 0.0125,
+    "textBoxes": 174,
+    "readable": 0.1437,
+    "poor": 0.0632,
+    "photoChange": [],
+    "pageChange": 0.8074,
+    "lighter": 0.0163
+   }
+  },
+  {
+   "site": "developer.mozilla.org",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/filter",
+   "plain": {
+    "meanBrightness": 0.9186,
+    "bright": 0.8869,
+    "textBoxes": 87,
+    "readable": 0.931,
+    "poor": 0.0575
+   },
+   "old": {
+    "meanBrightness": 0.2381,
+    "bright": 0.1219,
+    "textBoxes": 87,
+    "readable": 0.931,
+    "poor": 0.0575,
+    "photoChange": [],
+    "pageChange": 0.7689,
+    "lighter": 0.057
+   },
+   "old2": {
+    "meanBrightness": 0.216,
+    "bright": 0.087,
+    "textBoxes": 87,
+    "readable": 0.931,
+    "poor": 0.0575,
+    "photoChange": [],
+    "pageChange": 0.74,
+    "lighter": 0.0206
+   },
+   "nr": {
+    "meanBrightness": 0.208,
+    "bright": 0.0853,
+    "textBoxes": 87,
+    "readable": 0.931,
+    "poor": 0.0575,
+    "photoChange": [],
+    "pageChange": 0.7483,
+    "lighter": 0.0205
+   },
+   "dr": {
+    "meanBrightness": 0.873,
+    "bright": 0.8335,
+    "textBoxes": 87,
+    "readable": 0.931,
+    "poor": 0.0575,
+    "photoChange": [],
+    "pageChange": 0.0527,
+    "lighter": 0.0047
+   },
+   "chrome": {
+    "meanBrightness": 0.1418,
+    "bright": 0.016,
+    "textBoxes": 87,
+    "readable": 0.9425,
+    "poor": 0.023,
+    "photoChange": [],
+    "pageChange": 0.8256,
+    "lighter": 0.0242
+   }
+  },
+  {
+   "site": "docs.python.org",
+   "url": "https://docs.python.org/3/tutorial/index.html",
+   "plain": {
+    "meanBrightness": 0.9364,
+    "bright": 0.9331,
+    "textBoxes": 41,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.1628,
+    "bright": 0.0186,
+    "textBoxes": 41,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8216,
+    "lighter": 0.036
+   },
+   "old2": {
+    "meanBrightness": 0.1628,
+    "bright": 0.0186,
+    "textBoxes": 41,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8216,
+    "lighter": 0.036
+   },
+   "nr": {
+    "meanBrightness": 0.1628,
+    "bright": 0.0186,
+    "textBoxes": 41,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8216,
+    "lighter": 0.036
+   },
+   "dr": {
+    "meanBrightness": 0.1575,
+    "bright": 0.0123,
+    "textBoxes": 41,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8224,
+    "lighter": 0.0343
+   },
+   "chrome": {
+    "meanBrightness": 0.142,
+    "bright": 0.0351,
+    "textBoxes": 41,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8497,
+    "lighter": 0.0363
+   }
+  },
+  {
+   "site": "anthropic.com",
+   "url": "https://www.anthropic.com/",
+   "plain": {
+    "meanBrightness": 0.508,
+    "bright": 0.4771,
+    "textBoxes": 13,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.1781,
+    "bright": 0.0457,
+    "textBoxes": 13,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.4366,
+    "lighter": 0.0249
+   },
+   "old2": {
+    "meanBrightness": 0.1781,
+    "bright": 0.0457,
+    "textBoxes": 13,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.4366,
+    "lighter": 0.0249
+   },
+   "nr": {
+    "meanBrightness": 0.1781,
+    "bright": 0.0457,
+    "textBoxes": 13,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.4366,
+    "lighter": 0.0249
+   },
+   "dr": {
+    "meanBrightness": 0.1191,
+    "bright": 0.0338,
+    "textBoxes": 13,
+    "readable": 0.9231,
+    "poor": 0.0769,
+    "photoChange": [],
+    "pageChange": 0.4275,
+    "lighter": 0.0242
+   },
+   "chrome": {
+    "meanBrightness": 0.1357,
+    "bright": 0.0375,
+    "textBoxes": 13,
+    "readable": 0.9231,
+    "poor": 0.0769,
+    "photoChange": [],
+    "pageChange": 0.4148,
+    "lighter": 0.0252
+   }
+  },
+  {
+   "site": "aws.amazon.com",
+   "url": "https://aws.amazon.com/bedrock/",
+   "plain": {
+    "meanBrightness": 0.8606,
+    "bright": 0.8662,
+    "textBoxes": 33,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.2649,
+    "bright": 0.1232,
+    "textBoxes": 33,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0591
+    ],
+    "pageChange": 0.623,
+    "lighter": 0.0185
+   },
+   "old2": {
+    "meanBrightness": 0.2649,
+    "bright": 0.1232,
+    "textBoxes": 33,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0591
+    ],
+    "pageChange": 0.623,
+    "lighter": 0.0185
+   },
+   "nr": {
+    "meanBrightness": 0.2649,
+    "bright": 0.1232,
+    "textBoxes": 33,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0591
+    ],
+    "pageChange": 0.623,
+    "lighter": 0.0185
+   },
+   "dr": {
+    "meanBrightness": 0.2611,
+    "bright": 0.1257,
+    "textBoxes": 33,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0092
+    ],
+    "pageChange": 0.6241,
+    "lighter": 0.0168
+   },
+   "chrome": {
+    "meanBrightness": 0.3065,
+    "bright": 0.1302,
+    "textBoxes": 33,
+    "readable": 0.9697,
+    "poor": 0.0,
+    "photoChange": [
+     0.0092
+    ],
+    "pageChange": 0.5825,
+    "lighter": 0.0201
+   }
+  },
+  {
+   "site": "stripe.com",
+   "url": "https://stripe.com/",
+   "plain": {
+    "meanBrightness": 0.8864,
+    "bright": 0.7254,
+    "textBoxes": 20,
+    "readable": 0.9,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.211,
+    "bright": 0.0098,
+    "textBoxes": 20,
+    "readable": 0.9,
+    "poor": 0.1,
+    "photoChange": [],
+    "pageChange": 0.7062,
+    "lighter": 0.014
+   },
+   "old2": {
+    "meanBrightness": 0.211,
+    "bright": 0.0098,
+    "textBoxes": 20,
+    "readable": 0.9,
+    "poor": 0.1,
+    "photoChange": [],
+    "pageChange": 0.7063,
+    "lighter": 0.0141
+   },
+   "nr": {
+    "meanBrightness": 0.211,
+    "bright": 0.0098,
+    "textBoxes": 20,
+    "readable": 0.9,
+    "poor": 0.1,
+    "photoChange": [],
+    "pageChange": 0.7062,
+    "lighter": 0.014
+   },
+   "dr": {
+    "meanBrightness": 0.2772,
+    "bright": 0.038,
+    "textBoxes": 20,
+    "readable": 0.75,
+    "poor": 0.2,
+    "photoChange": [],
+    "pageChange": 0.6447,
+    "lighter": 0.0274
+   },
+   "chrome": {
+    "meanBrightness": 0.2553,
+    "bright": 0.0411,
+    "textBoxes": 20,
+    "readable": 0.8,
+    "poor": 0.2,
+    "photoChange": [],
+    "pageChange": 0.6617,
+    "lighter": 0.0173
+   }
+  },
+  {
+   "site": "stratechery.com",
+   "url": "https://stratechery.com/",
+   "plain": {
+    "meanBrightness": 0.9499,
+    "bright": 0.9206,
+    "textBoxes": 46,
+    "readable": 0.8478,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.1629,
+    "bright": 0.003,
+    "textBoxes": 46,
+    "readable": 0.8696,
+    "poor": 0.0,
+    "photoChange": [
+     0.1013
+    ],
+    "pageChange": 0.8105,
+    "lighter": 0.0184
+   },
+   "old2": {
+    "meanBrightness": 0.1629,
+    "bright": 0.003,
+    "textBoxes": 46,
+    "readable": 0.8696,
+    "poor": 0.0,
+    "photoChange": [
+     0.1013
+    ],
+    "pageChange": 0.8105,
+    "lighter": 0.0184
+   },
+   "nr": {
+    "meanBrightness": 0.1629,
+    "bright": 0.003,
+    "textBoxes": 46,
+    "readable": 0.8696,
+    "poor": 0.0,
+    "photoChange": [
+     0.1013
+    ],
+    "pageChange": 0.8105,
+    "lighter": 0.0184
+   },
+   "dr": {
+    "meanBrightness": 0.1593,
+    "bright": 0.0069,
+    "textBoxes": 46,
+    "readable": 0.8913,
+    "poor": 0.0435,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.8133,
+    "lighter": 0.0161
+   },
+   "chrome": {
+    "meanBrightness": 0.1317,
+    "bright": 0.0191,
+    "textBoxes": 46,
+    "readable": 0.9348,
+    "poor": 0.0217,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.8392,
+    "lighter": 0.0178
+   }
+  },
+  {
+   "site": "w3.org",
+   "url": "https://www.w3.org/",
+   "plain": {
+    "meanBrightness": 0.9444,
+    "bright": 0.9337,
+    "textBoxes": 32,
+    "readable": 0.9062,
+    "poor": 0.0938
+   },
+   "old": {
+    "meanBrightness": 0.1665,
+    "bright": 0.0271,
+    "textBoxes": 32,
+    "readable": 0.9062,
+    "poor": 0.0938,
+    "photoChange": [],
+    "pageChange": 0.8259,
+    "lighter": 0.0389
+   },
+   "old2": {
+    "meanBrightness": 0.1665,
+    "bright": 0.0271,
+    "textBoxes": 32,
+    "readable": 0.9062,
+    "poor": 0.0938,
+    "photoChange": [],
+    "pageChange": 0.8259,
+    "lighter": 0.0389
+   },
+   "nr": {
+    "meanBrightness": 0.1665,
+    "bright": 0.0271,
+    "textBoxes": 32,
+    "readable": 0.9062,
+    "poor": 0.0938,
+    "photoChange": [],
+    "pageChange": 0.8259,
+    "lighter": 0.0389
+   },
+   "dr": {
+    "meanBrightness": 0.1403,
+    "bright": 0.0196,
+    "textBoxes": 32,
+    "readable": 0.875,
+    "poor": 0.0938,
+    "photoChange": [],
+    "pageChange": 0.8341,
+    "lighter": 0.0207
+   },
+   "chrome": {
+    "meanBrightness": 0.127,
+    "bright": 0.0193,
+    "textBoxes": 32,
+    "readable": 0.9062,
+    "poor": 0.0938,
+    "photoChange": [],
+    "pageChange": 0.8506,
+    "lighter": 0.0222
+   }
+  },
+  {
+   "site": "npr.org",
+   "url": "https://www.npr.org/",
+   "plain": {
+    "meanBrightness": 0.7355,
+    "bright": 0.6246,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.3499,
+    "bright": 0.1652,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0212,
+     0.0367
+    ],
+    "pageChange": 0.458,
+    "lighter": 0.0493
+   },
+   "old2": {
+    "meanBrightness": 0.3499,
+    "bright": 0.1652,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0212,
+     0.0367
+    ],
+    "pageChange": 0.458,
+    "lighter": 0.0493
+   },
+   "nr": {
+    "meanBrightness": 0.2364,
+    "bright": 0.0468,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0212,
+     0.0367
+    ],
+    "pageChange": 0.5399,
+    "lighter": 0.0153
+   },
+   "dr": {
+    "meanBrightness": 0.3176,
+    "bright": 0.1629,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0006,
+     0.0024
+    ],
+    "pageChange": 0.4334,
+    "lighter": 0.012
+   },
+   "chrome": {
+    "meanBrightness": 0.31,
+    "bright": 0.1666,
+    "textBoxes": 34,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0003,
+     0.0023
+    ],
+    "pageChange": 0.4438,
+    "lighter": 0.0131
+   }
+  },
+  {
+   "site": "aljazeera.com",
+   "url": "https://www.aljazeera.com/",
+   "plain": {
+    "meanBrightness": 0.6276,
+    "bright": 0.4881,
+    "textBoxes": 51,
+    "readable": 0.8824,
+    "poor": 0.1176
+   },
+   "old": {
+    "meanBrightness": 0.2729,
+    "bright": 0.0575,
+    "textBoxes": 51,
+    "readable": 0.8824,
+    "poor": 0.0784,
+    "photoChange": [
+     0.0383,
+     0.0242
+    ],
+    "pageChange": 0.4007,
+    "lighter": 0.0099
+   },
+   "old2": {
+    "meanBrightness": 0.2318,
+    "bright": 0.0434,
+    "textBoxes": 46,
+    "readable": 0.8913,
+    "poor": 0.0652,
+    "photoChange": [
+     0.0382,
+     0.0242
+    ],
+    "pageChange": 0.4558,
+    "lighter": 0.0206
+   },
+   "nr": {
+    "meanBrightness": 0.2729,
+    "bright": 0.0575,
+    "textBoxes": 51,
+    "readable": 0.8824,
+    "poor": 0.0784,
+    "photoChange": [
+     0.0383,
+     0.0242
+    ],
+    "pageChange": 0.4007,
+    "lighter": 0.0099
+   },
+   "dr": {
+    "meanBrightness": 0.2097,
+    "bright": 0.0413,
+    "textBoxes": 46,
+    "readable": 0.9348,
+    "poor": 0.0652,
+    "photoChange": [
+     0.0107,
+     0.0017
+    ],
+    "pageChange": 0.4607,
+    "lighter": 0.0209
+   },
+   "chrome": {
+    "meanBrightness": 0.2094,
+    "bright": 0.0441,
+    "textBoxes": 46,
+    "readable": 0.9348,
+    "poor": 0.0652,
+    "photoChange": [
+     0.0011,
+     0.0018
+    ],
+    "pageChange": 0.4679,
+    "lighter": 0.0217
+   }
+  },
+  {
+   "site": "techcrunch.com",
+   "url": "https://techcrunch.com/",
+   "plain": {
+    "meanBrightness": 0.4231,
+    "bright": 0.1823,
+    "textBoxes": 24,
+    "readable": 0.9167,
+    "poor": 0.0833
+   },
+   "old": {
+    "meanBrightness": 0.3452,
+    "bright": 0.0701,
+    "textBoxes": 24,
+    "readable": 0.6667,
+    "poor": 0.0833,
+    "photoChange": [
+     0.0123,
+     0.02,
+     0.0257
+    ],
+    "pageChange": 0.124,
+    "lighter": 0.0077
+   },
+   "old2": {
+    "meanBrightness": 0.3452,
+    "bright": 0.0701,
+    "textBoxes": 24,
+    "readable": 0.6667,
+    "poor": 0.0833,
+    "photoChange": [
+     0.0123,
+     0.02,
+     0.0257
+    ],
+    "pageChange": 0.124,
+    "lighter": 0.0077
+   },
+   "nr": {
+    "meanBrightness": 0.3452,
+    "bright": 0.0701,
+    "textBoxes": 24,
+    "readable": 0.6667,
+    "poor": 0.0833,
+    "photoChange": [
+     0.0123,
+     0.02,
+     0.0257
+    ],
+    "pageChange": 0.124,
+    "lighter": 0.0077
+   },
+   "dr": {
+    "meanBrightness": 0.3149,
+    "bright": 0.0666,
+    "textBoxes": 24,
+    "readable": 0.9167,
+    "poor": 0.0833,
+    "photoChange": [
+     0.0042,
+     0.0064,
+     0.0
+    ],
+    "pageChange": 0.1131,
+    "lighter": 0.0102
+   },
+   "chrome": {
+    "meanBrightness": 0.3375,
+    "bright": 0.0695,
+    "textBoxes": 24,
+    "readable": 0.9167,
+    "poor": 0.0833,
+    "photoChange": [
+     0.0,
+     0.0001,
+     0.0
+    ],
+    "pageChange": 0.0934,
+    "lighter": 0.0079
+   }
+  },
+  {
+   "site": "theverge.com",
+   "url": "https://www.theverge.com/",
+   "plain": {
+    "meanBrightness": 0.6287,
+    "bright": 0.4749,
+    "textBoxes": 24,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.2951,
+    "bright": 0.0919,
+    "textBoxes": 24,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0525
+    ],
+    "pageChange": 0.388,
+    "lighter": 0.0204
+   },
+   "old2": {
+    "meanBrightness": 0.2951,
+    "bright": 0.0919,
+    "textBoxes": 24,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0525
+    ],
+    "pageChange": 0.388,
+    "lighter": 0.0204
+   },
+   "nr": {
+    "meanBrightness": 0.3021,
+    "bright": 0.1005,
+    "textBoxes": 24,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0525
+    ],
+    "pageChange": 0.4004,
+    "lighter": 0.039
+   },
+   "dr": {
+    "meanBrightness": 0.2394,
+    "bright": 0.0507,
+    "textBoxes": 24,
+    "readable": 0.9583,
+    "poor": 0.0417,
+    "photoChange": [
+     0.0079
+    ],
+    "pageChange": 0.4206,
+    "lighter": 0.0187
+   },
+   "chrome": {
+    "meanBrightness": 0.2736,
+    "bright": 0.0785,
+    "textBoxes": 24,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0
+    ],
+    "pageChange": 0.3651,
+    "lighter": 0.0081
+   }
+  },
+  {
+   "site": "arstechnica.com",
+   "url": "https://arstechnica.com/",
+   "plain": {
+    "meanBrightness": 0.4126,
+    "bright": 0.279,
+    "textBoxes": 39,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.3057,
+    "bright": 0.0674,
+    "textBoxes": 33,
+    "readable": 0.9697,
+    "poor": 0.0,
+    "photoChange": [
+     0.0467
+    ],
+    "pageChange": 0.3263,
+    "lighter": 0.185
+   },
+   "old2": {
+    "meanBrightness": 0.2063,
+    "bright": 0.035,
+    "textBoxes": 39,
+    "readable": 0.9744,
+    "poor": 0.0,
+    "photoChange": [
+     0.0467
+    ],
+    "pageChange": 0.2442,
+    "lighter": 0.0088
+   },
+   "nr": {
+    "meanBrightness": 0.2728,
+    "bright": 0.0347,
+    "textBoxes": 39,
+    "readable": 0.9744,
+    "poor": 0.0,
+    "photoChange": [
+     0.0467
+    ],
+    "pageChange": 0.2678,
+    "lighter": 0.116
+   },
+   "dr": {
+    "meanBrightness": 0.2164,
+    "bright": 0.0435,
+    "textBoxes": 33,
+    "readable": 0.9697,
+    "poor": 0.0303,
+    "photoChange": [
+     0.0019
+    ],
+    "pageChange": 0.3271,
+    "lighter": 0.1009
+   },
+   "chrome": {
+    "meanBrightness": 0.2467,
+    "bright": 0.0637,
+    "textBoxes": 39,
+    "readable": 0.5385,
+    "poor": 0.0769,
+    "photoChange": [
+     0.0013
+    ],
+    "pageChange": 0.2343,
+    "lighter": 0.0351
+   }
+  },
+  {
+   "site": "wired.com",
+   "url": "https://www.wired.com/",
+   "plain": {
+    "meanBrightness": 0.6019,
+    "bright": 0.4627,
+    "textBoxes": 28,
+    "readable": 0.9643,
+    "poor": 0.0357
+   },
+   "old": {
+    "meanBrightness": 0.4518,
+    "bright": 0.3431,
+    "textBoxes": 28,
+    "readable": 0.9643,
+    "poor": 0.0357,
+    "photoChange": [],
+    "pageChange": 0.6188,
+    "lighter": 0.3265
+   },
+   "old2": {
+    "meanBrightness": 0.2718,
+    "bright": 0.072,
+    "textBoxes": 34,
+    "readable": 0.9706,
+    "poor": 0.0294,
+    "photoChange": [],
+    "pageChange": 0.4761,
+    "lighter": 0.1033
+   },
+   "nr": {
+    "meanBrightness": 0.2862,
+    "bright": 0.0759,
+    "textBoxes": 28,
+    "readable": 0.9643,
+    "poor": 0.0357,
+    "photoChange": [],
+    "pageChange": 0.519,
+    "lighter": 0.1434
+   },
+   "dr": {
+    "meanBrightness": 0.2284,
+    "bright": 0.0813,
+    "textBoxes": 34,
+    "readable": 0.9706,
+    "poor": 0.0294,
+    "photoChange": [],
+    "pageChange": 0.4748,
+    "lighter": 0.0584
+   },
+   "chrome": {
+    "meanBrightness": 0.1966,
+    "bright": 0.0615,
+    "textBoxes": 34,
+    "readable": 0.9706,
+    "poor": 0.0294,
+    "photoChange": [],
+    "pageChange": 0.4784,
+    "lighter": 0.0353
+   }
+  },
+  {
+   "site": "nature.com",
+   "url": "https://www.nature.com/",
+   "plain": {
+    "meanBrightness": 0.365,
+    "bright": 0.0232,
+    "textBoxes": 34,
+    "readable": 0.8529,
+    "poor": 0.1471
+   },
+   "old": {
+    "meanBrightness": 0.4913,
+    "bright": 0.4168,
+    "textBoxes": 34,
+    "readable": 0.8235,
+    "poor": 0.1471,
+    "photoChange": [
+     0.4211,
+     0.5538,
+     0.5329,
+     0.7366,
+     0.7373,
+     0.7373
+    ],
+    "pageChange": 0.5058,
+    "lighter": 0.4204
+   },
+   "old2": {
+    "meanBrightness": 0.4913,
+    "bright": 0.4168,
+    "textBoxes": 34,
+    "readable": 0.8235,
+    "poor": 0.1471,
+    "photoChange": [
+     0.4211,
+     0.5538,
+     0.5329,
+     0.7366,
+     0.7373,
+     0.7373
+    ],
+    "pageChange": 0.5058,
+    "lighter": 0.4204
+   },
+   "nr": {
+    "meanBrightness": 0.4913,
+    "bright": 0.4168,
+    "textBoxes": 34,
+    "readable": 0.8235,
+    "poor": 0.1471,
+    "photoChange": [
+     0.4211,
+     0.5538,
+     0.5329,
+     0.7366,
+     0.7373,
+     0.7373
+    ],
+    "pageChange": 0.5058,
+    "lighter": 0.4204
+   },
+   "dr": {
+    "meanBrightness": 0.1594,
+    "bright": 0.008,
+    "textBoxes": 34,
+    "readable": 0.8529,
+    "poor": 0.1471,
+    "photoChange": [
+     0.0188,
+     0.231,
+     0.2449,
+     0.0329,
+     0.0327,
+     0.0327
+    ],
+    "pageChange": 0.2199,
+    "lighter": 0.0143
+   },
+   "chrome": {
+    "meanBrightness": 0.233,
+    "bright": 0.0106,
+    "textBoxes": 34,
+    "readable": 0.8529,
+    "poor": 0.1471,
+    "photoChange": [
+     0.0,
+     0.2041,
+     0.2199,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pageChange": 0.1419,
+    "lighter": 0.0058
+   }
+  },
+  {
+   "site": "cdc.gov",
+   "url": "https://www.cdc.gov/",
+   "plain": {
+    "meanBrightness": 0.4782,
+    "bright": 0.2304,
+    "textBoxes": 13,
+    "readable": 0.8462,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.2997,
+    "bright": 0.008,
+    "textBoxes": 13,
+    "readable": 0.7692,
+    "poor": 0.0,
+    "photoChange": [
+     0.0477
+    ],
+    "pageChange": 0.2319,
+    "lighter": 0.0017
+   },
+   "old2": {
+    "meanBrightness": 0.2997,
+    "bright": 0.008,
+    "textBoxes": 13,
+    "readable": 0.7692,
+    "poor": 0.0,
+    "photoChange": [
+     0.0477
+    ],
+    "pageChange": 0.2319,
+    "lighter": 0.0017
+   },
+   "nr": {
+    "meanBrightness": 0.2997,
+    "bright": 0.008,
+    "textBoxes": 13,
+    "readable": 0.7692,
+    "poor": 0.0,
+    "photoChange": [
+     0.0477
+    ],
+    "pageChange": 0.2319,
+    "lighter": 0.0017
+   },
+   "dr": {
+    "meanBrightness": 0.2436,
+    "bright": 0.0064,
+    "textBoxes": 13,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0564
+    ],
+    "pageChange": 0.2429,
+    "lighter": 0.0012
+   },
+   "chrome": {
+    "meanBrightness": 0.2747,
+    "bright": 0.0077,
+    "textBoxes": 13,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.0005
+    ],
+    "pageChange": 0.2051,
+    "lighter": 0.0014
+   }
+  },
+  {
+   "site": "weather.gov",
+   "url": "https://www.weather.gov/",
+   "plain": {
+    "meanBrightness": 0.8756,
+    "bright": 0.8723,
+    "textBoxes": 32,
+    "readable": 0.7812,
+    "poor": 0.0312
+   },
+   "old": {
+    "meanBrightness": 0.4045,
+    "bright": 0.2734,
+    "textBoxes": 32,
+    "readable": 0.7812,
+    "poor": 0.0625,
+    "photoChange": [
+     0.0665
+    ],
+    "pageChange": 0.4994,
+    "lighter": 0.0131
+   },
+   "old2": {
+    "meanBrightness": 0.4045,
+    "bright": 0.2734,
+    "textBoxes": 32,
+    "readable": 0.7812,
+    "poor": 0.0625,
+    "photoChange": [
+     0.0665
+    ],
+    "pageChange": 0.4994,
+    "lighter": 0.0131
+   },
+   "nr": {
+    "meanBrightness": 0.4045,
+    "bright": 0.2734,
+    "textBoxes": 32,
+    "readable": 0.7812,
+    "poor": 0.0625,
+    "photoChange": [
+     0.0665
+    ],
+    "pageChange": 0.4994,
+    "lighter": 0.0131
+   },
+   "dr": {
+    "meanBrightness": 0.3837,
+    "bright": 0.2689,
+    "textBoxes": 32,
+    "readable": 0.75,
+    "poor": 0.1875,
+    "photoChange": [
+     0.0179
+    ],
+    "pageChange": 0.5126,
+    "lighter": 0.0149
+   },
+   "chrome": {
+    "meanBrightness": 0.8447,
+    "bright": 0.8185,
+    "textBoxes": 32,
+    "readable": 0.0938,
+    "poor": 0.8438,
+    "photoChange": [
+     0.0031
+    ],
+    "pageChange": 0.0459,
+    "lighter": 0.0126
+   }
+  },
+  {
+   "site": "khanacademy.org",
+   "url": "https://www.khanacademy.org/",
+   "plain": {
+    "meanBrightness": 0.4533,
+    "bright": 0.3303,
+    "textBoxes": 37,
+    "readable": 0.973,
+    "poor": 0.027
+   },
+   "old": {
+    "meanBrightness": 0.1935,
+    "bright": 0.0177,
+    "textBoxes": 37,
+    "readable": 0.9189,
+    "poor": 0.027,
+    "photoChange": [
+     0.2608
+    ],
+    "pageChange": 0.331,
+    "lighter": 0.0075
+   },
+   "old2": {
+    "meanBrightness": 0.1935,
+    "bright": 0.0177,
+    "textBoxes": 37,
+    "readable": 0.9189,
+    "poor": 0.027,
+    "photoChange": [
+     0.2608
+    ],
+    "pageChange": 0.331,
+    "lighter": 0.0075
+   },
+   "nr": {
+    "meanBrightness": 0.1935,
+    "bright": 0.0177,
+    "textBoxes": 37,
+    "readable": 0.9189,
+    "poor": 0.027,
+    "photoChange": [
+     0.2608
+    ],
+    "pageChange": 0.331,
+    "lighter": 0.0075
+   },
+   "dr": {
+    "meanBrightness": 0.1529,
+    "bright": 0.0152,
+    "textBoxes": 37,
+    "readable": 0.973,
+    "poor": 0.027,
+    "photoChange": [
+     0.2474
+    ],
+    "pageChange": 0.3195,
+    "lighter": 0.0077
+   },
+   "chrome": {
+    "meanBrightness": 0.1781,
+    "bright": 0.0195,
+    "textBoxes": 37,
+    "readable": 0.973,
+    "poor": 0.027,
+    "photoChange": [
+     0.2494
+    ],
+    "pageChange": 0.2851,
+    "lighter": 0.0072
+   }
+  },
+  {
+   "site": "ikea.com",
+   "url": "https://www.ikea.com/us/en/",
+   "plain": {
+    "meanBrightness": 0.5778,
+    "bright": 0.4016,
+    "textBoxes": 27,
+    "readable": 0.8519,
+    "poor": 0.1481
+   },
+   "old": {
+    "meanBrightness": 0.3613,
+    "bright": 0.1275,
+    "textBoxes": 27,
+    "readable": 0.8519,
+    "poor": 0.1481,
+    "photoChange": [
+     0.0408,
+     0.0388,
+     0.0341,
+     0.0291
+    ],
+    "pageChange": 0.3414,
+    "lighter": 0.0046
+   },
+   "old2": {
+    "meanBrightness": 0.3279,
+    "bright": 0.109,
+    "textBoxes": 37,
+    "readable": 0.8919,
+    "poor": 0.1081,
+    "photoChange": [
+     0.0408,
+     0.0388,
+     0.0341,
+     0.0291
+    ],
+    "pageChange": 0.3645,
+    "lighter": 0.0127
+   },
+   "nr": {
+    "meanBrightness": 0.3613,
+    "bright": 0.1275,
+    "textBoxes": 27,
+    "readable": 0.8519,
+    "poor": 0.1481,
+    "photoChange": [
+     0.0408,
+     0.0388,
+     0.0341,
+     0.0291
+    ],
+    "pageChange": 0.3414,
+    "lighter": 0.0046
+   },
+   "dr": {
+    "meanBrightness": 0.2953,
+    "bright": 0.099,
+    "textBoxes": 37,
+    "readable": 0.8919,
+    "poor": 0.0811,
+    "photoChange": [
+     0.0034,
+     0.0056,
+     0.0011,
+     0.0031
+    ],
+    "pageChange": 0.3454,
+    "lighter": 0.0123
+   },
+   "chrome": {
+    "meanBrightness": 0.3212,
+    "bright": 0.1204,
+    "textBoxes": 27,
+    "readable": 0.8148,
+    "poor": 0.1481,
+    "photoChange": [
+     0.0,
+     0.003,
+     0.0,
+     0.003
+    ],
+    "pageChange": 0.2614,
+    "lighter": 0.0034
+   }
+  },
+  {
+   "site": "seattle.craigslist.org",
+   "url": "https://seattle.craigslist.org/",
+   "plain": {
+    "meanBrightness": 0.9484,
+    "bright": 0.9512,
+    "textBoxes": 187,
+    "readable": 0.9947,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.1548,
+    "bright": 0.0052,
+    "textBoxes": 187,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8162,
+    "lighter": 0.0204
+   },
+   "old2": {
+    "meanBrightness": 0.1548,
+    "bright": 0.0052,
+    "textBoxes": 187,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8162,
+    "lighter": 0.0204
+   },
+   "nr": {
+    "meanBrightness": 0.1548,
+    "bright": 0.0052,
+    "textBoxes": 187,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8162,
+    "lighter": 0.0204
+   },
+   "dr": {
+    "meanBrightness": 0.1303,
+    "bright": 0.0005,
+    "textBoxes": 187,
+    "readable": 0.1551,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8293,
+    "lighter": 0.0099
+   },
+   "chrome": {
+    "meanBrightness": 0.1269,
+    "bright": 0.0006,
+    "textBoxes": 187,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8421,
+    "lighter": 0.019
+   }
+  },
+  {
+   "site": "docs.aws.amazon.com",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+   "plain": {
+    "meanBrightness": 0.9345,
+    "bright": 0.9115,
+    "textBoxes": 74,
+    "readable": 0.9865,
+    "poor": 0.0135
+   },
+   "old": {
+    "meanBrightness": 0.1407,
+    "bright": 0.0081,
+    "textBoxes": 74,
+    "readable": 0.9865,
+    "poor": 0.0135,
+    "photoChange": [],
+    "pageChange": 0.8204,
+    "lighter": 0.0166
+   },
+   "old2": {
+    "meanBrightness": 0.1407,
+    "bright": 0.0081,
+    "textBoxes": 74,
+    "readable": 0.9865,
+    "poor": 0.0135,
+    "photoChange": [],
+    "pageChange": 0.8204,
+    "lighter": 0.0166
+   },
+   "nr": {
+    "meanBrightness": 0.1407,
+    "bright": 0.0081,
+    "textBoxes": 74,
+    "readable": 0.9865,
+    "poor": 0.0135,
+    "photoChange": [],
+    "pageChange": 0.8204,
+    "lighter": 0.0166
+   },
+   "dr": {
+    "meanBrightness": 0.1285,
+    "bright": 0.0089,
+    "textBoxes": 74,
+    "readable": 0.973,
+    "poor": 0.027,
+    "photoChange": [],
+    "pageChange": 0.8293,
+    "lighter": 0.0175
+   },
+   "chrome": {
+    "meanBrightness": 0.1025,
+    "bright": 0.0118,
+    "textBoxes": 74,
+    "readable": 0.973,
+    "poor": 0.027,
+    "photoChange": [],
+    "pageChange": 0.8599,
+    "lighter": 0.0189
+   }
+  },
+  {
+   "site": "kubernetes.io",
+   "url": "https://kubernetes.io/docs/home/",
+   "plain": {
+    "meanBrightness": 0.7757,
+    "bright": 0.7381,
+    "textBoxes": 43,
+    "readable": 0.6977,
+    "poor": 0.0233
+   },
+   "old": {
+    "meanBrightness": 0.1707,
+    "bright": 0.0071,
+    "textBoxes": 43,
+    "readable": 0.9302,
+    "poor": 0.0233,
+    "photoChange": [],
+    "pageChange": 0.6197,
+    "lighter": 0.0075
+   },
+   "old2": {
+    "meanBrightness": 0.1707,
+    "bright": 0.0071,
+    "textBoxes": 43,
+    "readable": 0.9302,
+    "poor": 0.0233,
+    "photoChange": [],
+    "pageChange": 0.6197,
+    "lighter": 0.0075
+   },
+   "nr": {
+    "meanBrightness": 0.1707,
+    "bright": 0.0071,
+    "textBoxes": 43,
+    "readable": 0.9302,
+    "poor": 0.0233,
+    "photoChange": [],
+    "pageChange": 0.6197,
+    "lighter": 0.0075
+   },
+   "dr": {
+    "meanBrightness": 0.1446,
+    "bright": 0.0077,
+    "textBoxes": 43,
+    "readable": 0.9767,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.6422,
+    "lighter": 0.0079
+   },
+   "chrome": {
+    "meanBrightness": 0.1492,
+    "bright": 0.0104,
+    "textBoxes": 43,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.6394,
+    "lighter": 0.0092
+   }
+  },
+  {
+   "site": "react.dev",
+   "url": "https://react.dev/",
+   "plain": {
+    "meanBrightness": 0.9632,
+    "bright": 0.9689,
+    "textBoxes": 14,
+    "readable": 0.8571,
+    "poor": 0.1429
+   },
+   "old": {
+    "meanBrightness": 0.1413,
+    "bright": 0.0003,
+    "textBoxes": 14,
+    "readable": 0.7857,
+    "poor": 0.1429,
+    "photoChange": [],
+    "pageChange": 0.8423,
+    "lighter": 0.0158
+   },
+   "old2": {
+    "meanBrightness": 0.1413,
+    "bright": 0.0003,
+    "textBoxes": 14,
+    "readable": 0.7857,
+    "poor": 0.1429,
+    "photoChange": [],
+    "pageChange": 0.8423,
+    "lighter": 0.0158
+   },
+   "nr": {
+    "meanBrightness": 0.1413,
+    "bright": 0.0003,
+    "textBoxes": 14,
+    "readable": 0.7857,
+    "poor": 0.1429,
+    "photoChange": [],
+    "pageChange": 0.8423,
+    "lighter": 0.0158
+   },
+   "dr": {
+    "meanBrightness": 0.1258,
+    "bright": 0.01,
+    "textBoxes": 14,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8582,
+    "lighter": 0.019
+   },
+   "chrome": {
+    "meanBrightness": 0.1316,
+    "bright": 0.0112,
+    "textBoxes": 14,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.8543,
+    "lighter": 0.0166
+   }
+  },
+  {
+   "site": "python.org",
+   "url": "https://www.python.org/",
+   "plain": {
+    "meanBrightness": 0.4536,
+    "bright": 0.2792,
+    "textBoxes": 72,
+    "readable": 0.6389,
+    "poor": 0.2361
+   },
+   "old": {
+    "meanBrightness": 0.2222,
+    "bright": 0.0088,
+    "textBoxes": 57,
+    "readable": 0.6842,
+    "poor": 0.1579,
+    "photoChange": [],
+    "pageChange": 0.246,
+    "lighter": 0.0009
+   },
+   "old2": {
+    "meanBrightness": 0.2222,
+    "bright": 0.0088,
+    "textBoxes": 57,
+    "readable": 0.6842,
+    "poor": 0.1579,
+    "photoChange": [],
+    "pageChange": 0.246,
+    "lighter": 0.0009
+   },
+   "nr": {
+    "meanBrightness": 0.2222,
+    "bright": 0.0088,
+    "textBoxes": 57,
+    "readable": 0.6842,
+    "poor": 0.1579,
+    "photoChange": [],
+    "pageChange": 0.246,
+    "lighter": 0.0009
+   },
+   "dr": {
+    "meanBrightness": 0.1906,
+    "bright": 0.0129,
+    "textBoxes": 72,
+    "readable": 0.7222,
+    "poor": 0.2222,
+    "photoChange": [],
+    "pageChange": 0.2866,
+    "lighter": 0.0186
+   },
+   "chrome": {
+    "meanBrightness": 0.2166,
+    "bright": 0.0182,
+    "textBoxes": 72,
+    "readable": 0.625,
+    "poor": 0.2917,
+    "photoChange": [],
+    "pageChange": 0.2598,
+    "lighter": 0.016
+   }
+  },
+  {
+   "site": "microsoft.com",
+   "url": "https://www.microsoft.com/en-us/",
+   "plain": {
+    "meanBrightness": 0.7066,
+    "bright": 0.6953,
+    "textBoxes": 24,
+    "readable": 0.9583,
+    "poor": 0.0417
+   },
+   "old": {
+    "meanBrightness": 0.2753,
+    "bright": 0.0846,
+    "textBoxes": 24,
+    "readable": 0.875,
+    "poor": 0.0417,
+    "photoChange": [
+     0.5165,
+     0.0747,
+     0.262,
+     0.1359
+    ],
+    "pageChange": 0.5189,
+    "lighter": 0.0554
+   },
+   "old2": {
+    "meanBrightness": 0.2754,
+    "bright": 0.0846,
+    "textBoxes": 24,
+    "readable": 0.875,
+    "poor": 0.0417,
+    "photoChange": [
+     0.5165,
+     0.0747,
+     0.262,
+     0.1359
+    ],
+    "pageChange": 0.519,
+    "lighter": 0.0556
+   },
+   "nr": {
+    "meanBrightness": 0.2754,
+    "bright": 0.0846,
+    "textBoxes": 24,
+    "readable": 0.875,
+    "poor": 0.0417,
+    "photoChange": [
+     0.5165,
+     0.0747,
+     0.262,
+     0.1359
+    ],
+    "pageChange": 0.519,
+    "lighter": 0.0556
+   },
+   "dr": {
+    "meanBrightness": 0.2103,
+    "bright": 0.0499,
+    "textBoxes": 24,
+    "readable": 0.9583,
+    "poor": 0.0417,
+    "photoChange": [
+     0.5017,
+     0.0019,
+     0.0017,
+     0.0481
+    ],
+    "pageChange": 0.5058,
+    "lighter": 0.0064
+   },
+   "chrome": {
+    "meanBrightness": 0.6022,
+    "bright": 0.5797,
+    "textBoxes": 24,
+    "readable": 0.875,
+    "poor": 0.125,
+    "photoChange": [
+     0.0681,
+     0.0001,
+     0.0001,
+     0.039
+    ],
+    "pageChange": 0.1166,
+    "lighter": 0.0087
+   }
+  },
+  {
+   "site": "booking.com",
+   "url": "https://www.booking.com/",
+   "plain": {
+    "meanBrightness": 0.3871,
+    "bright": 0.1131,
+    "textBoxes": 38,
+    "readable": 0.1579,
+    "poor": 0.2895
+   },
+   "old": {
+    "meanBrightness": 0.1571,
+    "bright": 0.0015,
+    "textBoxes": 38,
+    "readable": 0.1316,
+    "poor": 0.8684,
+    "photoChange": [],
+    "pageChange": 0.2785,
+    "lighter": 0.0086
+   },
+   "old2": {
+    "meanBrightness": 0.1572,
+    "bright": 0.0015,
+    "textBoxes": 39,
+    "readable": 0.1282,
+    "poor": 0.8718,
+    "photoChange": [],
+    "pageChange": 0.2787,
+    "lighter": 0.0088
+   },
+   "nr": {
+    "meanBrightness": 0.1572,
+    "bright": 0.0015,
+    "textBoxes": 39,
+    "readable": 0.1282,
+    "poor": 0.8718,
+    "photoChange": [],
+    "pageChange": 0.2786,
+    "lighter": 0.0087
+   },
+   "dr": {
+    "meanBrightness": 0.1178,
+    "bright": 0.0018,
+    "textBoxes": 39,
+    "readable": 0.1282,
+    "poor": 0.8718,
+    "photoChange": [],
+    "pageChange": 0.2801,
+    "lighter": 0.0081
+   },
+   "chrome": {
+    "meanBrightness": 0.1326,
+    "bright": 0.0025,
+    "textBoxes": 39,
+    "readable": 0.1282,
+    "poor": 0.2821,
+    "photoChange": [],
+    "pageChange": 0.265,
+    "lighter": 0.0093
+   }
+  },
+  {
+   "site": "notion.com",
+   "url": "https://www.notion.com/",
+   "plain": {
+    "meanBrightness": 0.8954,
+    "bright": 0.8126,
+    "textBoxes": 20,
+    "readable": 1.0,
+    "poor": 0.0
+   },
+   "old": {
+    "meanBrightness": 0.2336,
+    "bright": 0.1076,
+    "textBoxes": 20,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.5594,
+     0.2866
+    ],
+    "pageChange": 0.7373,
+    "lighter": 0.0321
+   },
+   "old2": {
+    "meanBrightness": 0.2336,
+    "bright": 0.1075,
+    "textBoxes": 20,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.5593,
+     0.2866
+    ],
+    "pageChange": 0.7372,
+    "lighter": 0.0321
+   },
+   "nr": {
+    "meanBrightness": 0.2329,
+    "bright": 0.106,
+    "textBoxes": 20,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.5563,
+     0.2811
+    ],
+    "pageChange": 0.736,
+    "lighter": 0.0318
+   },
+   "dr": {
+    "meanBrightness": 0.338,
+    "bright": 0.2136,
+    "textBoxes": 25,
+    "readable": 0.8,
+    "poor": 0.2,
+    "photoChange": [
+     0.28,
+     0.2808
+    ],
+    "pageChange": 0.6246,
+    "lighter": 0.0587
+   },
+   "chrome": {
+    "meanBrightness": 0.1941,
+    "bright": 0.0521,
+    "textBoxes": 20,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [
+     0.5469,
+     0.2165
+    ],
+    "pageChange": 0.7556,
+    "lighter": 0.0333
+   }
+  },
+  {
+   "site": "slack.com",
+   "url": "https://slack.com/",
+   "plain": {
+    "meanBrightness": 0.9067,
+    "bright": 0.8961,
+    "textBoxes": 15,
+    "readable": 0.8667,
+    "poor": 0.0667
+   },
+   "old": {
+    "meanBrightness": 0.3235,
+    "bright": 0.2376,
+    "textBoxes": 13,
+    "readable": 0.9231,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.6162,
+    "lighter": 0.016
+   },
+   "old2": {
+    "meanBrightness": 0.3427,
+    "bright": 0.2519,
+    "textBoxes": 14,
+    "readable": 0.9286,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.6053,
+    "lighter": 0.0223
+   },
+   "nr": {
+    "meanBrightness": 0.3235,
+    "bright": 0.2376,
+    "textBoxes": 13,
+    "readable": 0.9231,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.6162,
+    "lighter": 0.016
+   },
+   "dr": {
+    "meanBrightness": 0.3443,
+    "bright": 0.2512,
+    "textBoxes": 14,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.5931,
+    "lighter": 0.0198
+   },
+   "chrome": {
+    "meanBrightness": 0.3178,
+    "bright": 0.2393,
+    "textBoxes": 13,
+    "readable": 1.0,
+    "poor": 0.0,
+    "photoChange": [],
+    "pageChange": 0.6161,
+    "lighter": 0.0167
+   }
+  }
+ ]
+}

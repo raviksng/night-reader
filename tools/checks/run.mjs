@@ -42,6 +42,15 @@ const PAGES = {
   '/far-header.html': (q) => page(`<header id=farheader style="position:relative;z-index:2;height:84px;${q === 'solid' ? 'background:#fff;color:#111' : 'color:#fff'}"><a style="color:inherit;line-height:84px;padding:0 40px">Health topics</a><a style="color:inherit">Outbreaks</a></header>
 <div style="position:relative;z-index:1;margin-top:-84px"><div class="${q === 'shaded' ? 'frame shaded' : 'frame'}"><img id=pic src="${B}/${q === 'pale' ? 'backdrop-soft.jpg' : 'photo.jpg'}"><h2>Headline on the banner</h2></div></div>${text(12)}`,
     'body{padding:0}.frame{position:relative;height:420px;overflow:hidden}.frame img{width:100%;height:420px;object-fit:cover;display:block}.frame h2{position:absolute;z-index:2;left:40px;top:200px;margin:0;color:#fff}.shaded::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(40,20,60,.5),rgba(0,60,140,.9))}'),
+  // Icons the way Google Docs draws them: a box thousands of pixels wide, filled with the icon's
+  // colour and masked to the icon's shape, seen through an 18-pixel window. The box reaches
+  // over the title and the menus beside it.
+  '/icon-strip.html': () => page(`<div id=chrome><div id=titlerow style="height:32px;line-height:32px"><span id=title>Name of the document</span>
+<span class=win><span id=strip class=strip style="background:rgb(11,87,208);-webkit-mask-image:url(/fixtures/icon-search.png);mask-image:url(/fixtures/icon-search.png)"></span></span>
+<span class=win><span id=plainstrip class=strip style="background:rgb(31,31,31)"></span></span></div>
+<div id=menus style="height:30px">File &nbsp; Edit &nbsp; View &nbsp; Insert</div></div>
+<div id=maskicon style="width:40px;height:40px;background:rgb(68,71,70);-webkit-mask:url(/fixtures/icon-search.png) center/contain no-repeat;mask:url(/fixtures/icon-search.png) center/contain no-repeat"></div>${text(14)}`,
+    '.win{display:inline-block;position:relative;width:18px;height:18px;overflow:hidden;vertical-align:middle}.strip{position:absolute;left:-3800px;top:-80px;width:9996px;height:286px}'),
   '/banner.html': () => page(`<img id=darkletters src="${B}/banner-dark-lettering.png" width=620 height=60>${text(10)}<div style="background:#1a2a44;padding:20px"><img id=whiteletters src="${B}/banner-white-lettering.png" width=620 height=60></div>${text(10)}`),
   '/local-probe.html': () => page(`<h1>A public page naming an address on this computer</h1>${text(20)}<img id=probe src="${B}/device/reboot.png" width=120 height=40>`),
   '/redirect.html': () => page(`<h1>Redirected pictures</h1>${text(20)}<img src="${B}/redirect-same.png" width=120 height=40><img src="${B}/redirect-other.png" width=120 height=40>`),
@@ -49,6 +58,7 @@ const PAGES = {
 };
 const serverA = http.createServer((req, res) => {
   const [path, q = ''] = req.url.split('?');
+  if (path.startsWith('/fixtures/') && existsSync(join(here, path.slice(1)))) { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(readFileSync(join(here, path.slice(1)))); }
   if (!PAGES[path]) { res.writeHead(404); return res.end('no such page'); }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(PAGES[path](q));
 });
@@ -159,6 +169,10 @@ await tab.goto(A + '/pattern.html'); await sleep(3500);
 check('pages', 'a dark band with a faint pattern over it stays dark', await fix('ondark') === 'flip', await fix('ondark'));
 check('pages', 'a light band with the same pattern goes dark with the page', await fix('onlight') === null, await fix('onlight'));
 check('pages', 'a white icon button inside that dark band is darkened to match', await fix('iconbutton') === 'flip', await fix('iconbutton'));
+await tab.goto(A + '/icon-strip.html'); await sleep(3500);
+check('pages', 'an icon drawn through a mask is not taken for a dark block', await fix('strip') === null && await fix('maskicon') === null, `${await fix('strip')}, ${await fix('maskicon')}`);
+check('pages', 'nor is an icon cut from a wide strip and seen through a small window', await fix('plainstrip') === null, await fix('plainstrip'));
+check('pages', 'the title and menus beside such icons turn light with the page', await fix('title') === null && await fix('menus') === null, `${await fix('title')}, ${await fix('menus')}`);
 await tab.goto(A + '/banner.html'); await sleep(3500);
 check('pages', 'a banner with dark lettering beside coloured emblems turns light', await fix('darkletters') === 'ink', await fix('darkletters'));
 check('pages', 'a banner with white lettering is left as designed', await fix('whiteletters') !== 'ink', await fix('whiteletters'));

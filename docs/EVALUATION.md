@@ -11,6 +11,10 @@ lists and every per-site number are in this repository ([tools/eval](../tools/ev
 plainly as the places where it wins. The earlier run, on version 1.4.4, is kept in
 [evaluation-data/2026-12-28](evaluation-data/2026-12-28).
 
+Version 1.4.6 (30 December 2026) changes one thing, how icons drawn the way Google Docs draws
+them are treated. Its comparison with 1.4.5 is [further down](#version-146-against-version-145);
+the other figures on this page are from the 1.4.5 run.
+
 ## The short version
 
 Night Reader makes as many sites dark as the other two and keeps text at least as readable,
@@ -100,6 +104,74 @@ banner from elsewhere in the page, which Night Reader did not look for. That is 
 build measured here, and a check for it was added to the
 [pass/fail checks](../tools/checks/README.md), which now number 40.
 
+## Version 1.4.6 against version 1.4.5
+
+Run on 30 December 2026, the same way: 1.4.5 twice, 1.4.6, Dark Reader and Chrome's built-in
+mode in one run ([the data](evaluation-data/2026-12-30)).
+
+**What 1.4.6 fixes.** In the Google Docs editor the document's title, the star, folder and
+cloud icons beside it, and the File / Edit / View menus were dark on a dark page, and two
+toolbar boxes stayed light. Google Docs draws many icons as a colour shown through a cut-out
+(a mask), inside a box 9,996 pixels wide that is seen through an 18-pixel window. Night
+Reader took those boxes for large dark blocks and kept everything lying over them "as
+designed", which is dark text on what is now a dark page. From 1.4.6 a box that is only
+painted through a mask, or that is seen through a small window, is treated as an icon. The
+fault was read from a signed-in Google Docs page in Brave, then reproduced in the test
+browser by adding one such icon next to the title of a public document. Three checks for it
+were added to the [pass/fail checks](../tools/checks/README.md), which now number 43.
+
+| Measure | Better is | 1.4.5 | 1.4.5, second run | 1.4.6 | Verdict |
+|---|---|---|---|---|---|
+| Live sites: light sites that ended dark (of 35) | higher | 27 | 30 | 29 | same |
+| Live sites: sites flagged for a dark section turned light | lower | 4 | 3 | 4 | same |
+| Live sites: text with 4.5 to 1 contrast or better, average site | higher | 0.880 | 0.888 | 0.887 | same |
+| Live sites: same, middle site | higher | 0.930 | 0.930 | 0.930 | same |
+| Live sites: text under 3 to 1 contrast, average site | lower | 0.047 | 0.040 | 0.040 | same |
+| Live sites: sites where text got worse by 10 points or more | lower | 2 | 1 | 1 | same |
+| Live sites: photo colour change, middle photo | lower | 3.4% | 3.4% | 3.4% | same |
+| Live sites: photos changed by more than 15% | lower | 11 | 11 | 11 | same |
+| Fixed tests: colour error on the colour chart (0 is exact) | lower | 17.2 | 17.2 | 17.2 | same |
+| Fixed tests: brightness of an embedded frame (0 is black) | lower | 0.84 | 0.84 | 0.84 | same |
+| Processor: seconds added per page, middle page | lower | 0.37 | 0.44 | 0.41 | same |
+| Processor: seconds added per page, average | lower | 0.32 | 0.33 | 0.34 | same |
+| Processor: script seconds added per page, average | lower | 0.33 | 0.33 | 0.31 | same |
+| Processor: delay of the load event, middle page, ms | lower | 233 | 109 | 122 | same |
+| Memory: MB added to the whole browser, middle page | lower | +74 | +68 | +75 | same |
+| Memory: MB added to the page's JavaScript, middle page | lower | +0.8 | +0.7 | +0.8 | same |
+| White flash: recorded pages that ended dark | higher | 11 | 11 | 11 | same |
+| White flash: pages light for 0.05 s or more on the way to dark | lower | 1 | 1 | 1 | same |
+
+No measure is worse, and none is better. The Google Docs editor is not among the 49 test
+sites, which is why the earlier runs did not find the fault and why the fix does not show
+in these totals. On the 12 recorded pages the two versions make the same choice for every
+element. The three sites the
+scorecard listed were looked at, and each is the page changing between loads: a promotion on
+National Geographic that some loads show, a different frame of the opening video on Bonobos,
+and no advert on one load of NPR.
+
+**Google's own pages.** Nineteen of them were loaded signed out, in Chrome's engine with
+1.4.5 and 1.4.6 and in Safari's engine (WebKit 26.6, on Linux) with the Safari script, and
+every first screen was looked at.
+
+| Pages | Chrome's engine, 1.4.6 | Safari's engine, Safari script 1.4.6 |
+|---|---|---|
+| Docs, Sheets, Slides (public files) | Title, menus and outline readable. Under 1.4.5 the title and menus of Sheets and Slides were dark on dark, and the outline in Docs. | Readable |
+| Slides | Photos placed on a slide show as negatives, in 1.4.5 and 1.4.6 alike | The same |
+| News, Translate, Play, Meet, the sign-in page, YouTube home | Dark and readable, photos the right way round | The same |
+| Google home | Dark and readable | Dark and readable, with two blemishes: the small "G" at the top left shows as a coloured square, and the microphone and camera icons in the search box sit on white squares |
+| Maps | The map is inverted with the page and shows dark | The map stays light |
+| Flights | Dark and readable (1.4.5 load; the 1.4.6 load was turned away) | Dark and readable |
+| Search, Finance, Scholar | Not tested: Google asked the test browser to prove it was human, which was not attempted | Not tested, same reason |
+| YouTube, a video page | Right under 1.4.5, video the right way round. The 1.4.6 load was not tested: YouTube asked it to sign in to show it was not a bot | Not tested, same reason |
+| Gmail, Calendar, Drive | Not tested: signed out they are only a sign-in or sales page | Not tested |
+
+The Safari script is the same code run without a background process. It was run in the
+WebKit engine on Linux, not in Safari on a Mac or an iPhone.
+
+**A fault this run found, in every version so far.** nature.com now shows a cookie notice in
+a pop-up dialog, dark blue with white text. Night Reader turns it pale blue with black text,
+42% of the screen. Dark Reader and Chrome leave it dark. It is point 8 below.
+
 ## Where Night Reader loses
 
 1. **Photo colours.** Night Reader darkens a page by passing all of it through one colour
@@ -131,6 +203,14 @@ build measured here, and a check for it was added to the
    Seattle page is kept as designed on some loads and inverted with the page on others,
    depending on whether the map picture has arrived when the page is looked at. Over six
    loads each, 1.4.4 kept it twice and 1.4.5 four times.
+8. **A dark pop-up dialog can turn light.** Found on 30 December on nature.com's cookie
+   notice. Browsers draw such dialogs outside the page, so the page's colour filter never
+   reaches them. Night Reader gives them a filter of their own, but when it then decides to
+   keep a dark one as designed it applies the "undo" on top of nothing, which inverts it.
+   Not fixed in 1.4.6.
+9. **Photos on a Google Slides slide show as negatives**, and so will any picture a page
+   draws itself instead of placing it as an ordinary image (Google Docs draws its pages this
+   way too). Found on 30 December; in every version so far.
 
 ## Results in detail
 

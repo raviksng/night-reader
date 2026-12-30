@@ -1,0 +1,18 @@
+node tools/eval/decisions.mjs <recordings> tools/eval/pages.txt <1.4.5> <1.4.6>
+
+old build 1.4.5, new build 1.4.6
+
+wikipedia    elements tagged: old 74, new 73 | differences that repeat: 0
+bbc          elements tagged: old 3, new 3 | differences that repeat: 0
+guardian     elements tagged: old 32, new 32 | differences that repeat: 0
+espn         elements tagged: old 45, new 45 | differences that repeat: 0
+github       elements tagged: old 4, new 4 | differences that repeat: 0
+mdn          elements tagged: old 5, new 5 | differences that repeat: 0
+stripe       elements tagged: old 39, new 39 | differences that repeat: 0
+stratechery  elements tagged: old 15, new 15 | differences that repeat: 0
+natgeo       elements tagged: old 65, new 65 | differences that repeat: 0
+bonobos      elements tagged: old 14, new 14 | differences that repeat: 0
+aws          elements tagged: old 22, new 22 | differences that repeat: 0
+apple        elements tagged: old 47, new 47 | differences that repeat: 0
+
+0 decisions differ between the builds on 12 pages.
