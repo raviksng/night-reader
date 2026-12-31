@@ -87,7 +87,12 @@
     const textSaysDark = text === null || text > 0.5;
     // Dark sites paint the page itself dark; light sites with a dark banner,
     // menu or footer don't.
-    if (isDark(pageBackground())) return textSaysDark && !lightWrapper();
+    if (isDark(pageBackground())) {
+      // A dark page can still be mostly a white panel (a bank's sign-in card): then that
+      // panel is what lights up the room, and it is what has to go dark.
+      const lit = lightArea();
+      return textSaysDark && lit < 0.3 && !(text === null && lit > 0.15) && !lightWrapper();
+    }
     // Mostly light text on a page that never sets a background colour, drawn instead on
     // a full-window picture (like a night sky the content scrolls over), is dark too.
     const setsBackground = [document.body, root].some((el) => paintedColour(getComputedStyle(el))[3] > 0.9);
@@ -151,6 +156,16 @@
       if ([...el.querySelectorAll('img, video')].some((m) => fillsWindow(m.getBoundingClientRect()))) return true;
     }
     return false;
+  }
+
+  // Share of the window covered by light backgrounds.
+  function lightArea() {
+    let lit = 0;
+    for (let i = 0; i < 48; i++) {
+      const owner = backgroundOwnerAt(innerWidth * ((i % 8) + 0.5) / 8, innerHeight * (Math.floor(i / 8) + 0.5) / 6);
+      if (owner && luminance(toRGBA(getComputedStyle(owner).backgroundColor)) > 0.7) lit++;
+    }
+    return lit / 48;
   }
 
   // A strong colour behind the page that hardly shows, because one light block holds nearly
@@ -453,6 +468,8 @@
     queue.clear();
     urgent.clear();
     parkedMedia.clear();
+    paused.length = 0;
+    popupStart = null;
     walker = null;
   }
 
@@ -462,8 +479,32 @@
     requestIdleCallback(work, { timeout: 300 });
   }
 
+  // Something fixed to the window that arrives while a long page is still being looked
+  // through (a cookie bar) is looked through first; the page is picked up again after it.
+  const paused = [];
+  function popupsFirst() {
+    if (!walker || !queue.size || paused.length > 20) return;
+    let n = 0;
+    for (const [el, deep] of queue) {
+      if (n++ > 40) return;
+      if (!deep || el.nodeType !== Node.ELEMENT_NODE || !el.isConnected || checked.has(el)) continue;
+      const popup = [el, ...el.children].slice(0, 6).some((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width >= 100 && r.height >= 30 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).position === 'fixed';
+      });
+      if (!popup) continue;
+      queue.delete(el);
+      paused.push(walker);
+      walker = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT);
+      popupStart = el;
+      return;
+    }
+  }
+  let popupStart = null;
+
   function work(deadline) {
     pumping = false;
+    popupsFirst();
     const stop = performance.now() + Math.max(deadline.timeRemaining(), 6);
     const pending = new Map(); // element -> new FIX value
     // Whether each element sits in an inverted part of the page, worked out once per pass
@@ -484,6 +525,9 @@
         urgent.delete(node);
         if (!node.isConnected) continue;
         alone.add(node);
+      } else if (popupStart) {
+        node = popupStart; // (a walker starts after its own root)
+        popupStart = null;
       } else if (walker) {
         node = walker.nextNode();
         // SVG drawings go dark with the page as they are, so each is stepped over whole.
@@ -491,7 +535,7 @@
         // every element on the page.)
         while (node instanceof SVGElement) node = afterSubtree(walker);
         if (!node) {
-          walker = null;
+          walker = paused.pop() || null;
           continue;
         }
       } else {
@@ -740,6 +784,29 @@
       return;
     }
 
+    // Icons: a small drawing directly inside el, or el itself.
+    const settleIcon = (icon, tone) => {
+      let keep = false;
+      if (insideInverted()) {
+        if (tone === 'light') {
+          sized?.add(el);
+          keep = onDarkPage(icon, fixOf) || overPicture(icon, fixOf, true);
+          if (!keep && lightText.size < 3000) lightText.add(el);
+        } else if (tone === 'dark') keep = overBigPicture(icon) && overPicture(icon, fixOf);
+      }
+      if ((keep ? 'flip' : null) !== fixOf(icon)) pending.set(icon, keep ? 'flip' : null);
+    };
+    for (let c = el.firstElementChild, n = 0; c && n < 4; c = c.nextElementSibling, n++) {
+      if (!(c instanceof SVGSVGElement)) continue;
+      const r = c.getBoundingClientRect();
+      if (r.width >= 6 && r.width <= MARK_MAX && r.height >= 6 && r.height <= MARK_MAX) settleIcon(c, drawingTone(c));
+    }
+    const ownTone = !overlays.has(el) && (style.backgroundImage !== 'none' || isShape(style)) ? iconTone(el, style) : null;
+    if (ownTone) {
+      settleIcon(el, ownTone);
+      return;
+    }
+
     // Light text sitting straight on a page whose own background is dark (a dark page
     // carrying light cards, like Airbnb in dark mode): that background stays dark
     // here, so the text keeps its own colour too instead of turning dark-on-dark.
@@ -754,7 +821,7 @@
         }
       }
       // (A child with `display: contents` has no box to put a filter on, so its text counts as el's.)
-      const text = (hasOwnText(el) || (bigPictures.size > 0 && el.childElementCount === 1 && getComputedStyle(el.firstElementChild).display === 'contents' && hasOwnText(el.firstElementChild))) && insideInverted();
+      const text = (hasOwnText(el) || holdsValue(el) || (bigPictures.size > 0 && el.childElementCount === 1 && getComputedStyle(el.firstElementChild).display === 'contents' && hasOwnText(el.firstElementChild))) && insideInverted();
       const light = text && isLight(style.color);
       if (light) sized?.add(el); // what lies behind it may still be loading
       // Dark text placed over a photo from elsewhere was as readable there as it will get, too.
@@ -819,6 +886,14 @@
         return;
       }
     }
+    // A see-through dark gradient behind a block of text (a score panel) stays as it is.
+    if (!photo && image.includes('gradient(') && style.position !== 'fixed' && drawsDarkLayer(style) && insideInverted() && !noFlip.has(el) && el.textContent.trim()) {
+      const b = el.getBoundingClientRect();
+      if (b.width >= 60 && b.height >= 20 && b.height <= innerHeight) {
+        if (fixOf(el) !== 'flip') pending.set(el, 'flip');
+        return;
+      }
+    }
     if (!photo && (bg[3] <= 0.1 || (bg[3] <= 0.3 && style.position !== 'fixed'))) return keepLightText();
     const inverted = insideInverted();
 
@@ -858,7 +933,7 @@
         // Already dark or darkish (a black hero, a dark-green header, a slate button, a
         // code block): keep it as designed, or it would turn into a light patch.
         fix = 'flip';
-      } else if (lum < 0.6 && box.height <= innerHeight * 3) {
+      } else if ((lum < 0.6 && box.height <= innerHeight * 3) || (lum < 0.85 && box.height <= 120 && Math.max(bg[0], bg[1], bg[2]) - Math.min(bg[0], bg[1], bg[2]) > 110)) {
         // Mid-tone colours, like a bright orange bar, can lose most of their contrast
         // inverted (it stays mid-orange while its black text turns white). Keep the
         // original only then; otherwise darker wins.
@@ -867,6 +942,10 @@
         const turned = contrastRatio(asInverted(bg), asInverted(text));
         if (turned < 4.5 && kept > turned) fix = 'flip';
       }
+    } else if (inverted && style.position !== 'fixed' && image === 'none' && bg[3] > 0.3 && bg[3] <= 0.9 && isDark(bg) && !isShape(style) &&
+      box.width >= 24 && box.height >= 14 && box.height <= innerHeight && (isLight(style.color) || !hasOwnText(el))) {
+      // A see-through dark bar or label with light lettering stays as it is.
+      fix = 'flip';
     } else if (inverted && style.position === 'fixed' && bg[3] < 0.95 && isDark(bg)) {
       if (box.width >= innerWidth * 0.9 && box.height >= innerHeight * 0.9) {
         fix = 'scrim';
@@ -877,14 +956,15 @@
       // It can't be kept as designed. Its picture inverts with the page, but a plain dark
       // colour needn't turn light: it is cleared to the page's charcoal instead.
       const tiled = style.backgroundRepeat === 'repeat' && style.backgroundSize === 'auto';
-      fix = (!photo || tiled) && bg[3] > 0.9 && luminance(bg) < 0.2 ? 'cleared' : null;
+      // (So is a dark picture: charcoal is nearer to it than its negative.)
+      fix = ((!photo || tiled) && bg[3] > 0.9 && luminance(bg) < 0.2) || (photo && imageInfo(imageUrl, el)?.gloom) ? 'cleared' : null;
       if (fix) scrimColour.set(el, bg);
     }
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
     if (fix === 'flip' && photo) noteBigPicture(el);
     if (fix === 'flip' && !photo && fixOf(el) !== 'flip') {
       if (inverted) rereadLightText(box);
-      else if (box.width >= innerWidth * 0.4 && box.height >= 100 && style.position === 'absolute') {
+      else if (box.width >= 200 && box.height >= 100 && style.position === 'absolute') {
         // A light layer behind the content of a block that is kept (ssa.gov's opening section):
         // it goes dark, so the text lying on it has to turn light.
         darkenedLayers.add(el);
@@ -983,6 +1063,31 @@
     const cssUndo = !svgSrc && !isPdf(el) && flips !== 1;
     return wantUndo === cssUndo ? null : wantUndo ? 'undo' : 'plain';
   }
+
+  // Icons laid over a picture were drawn against it, just like lettering (Gmail with a photo
+  // theme: a menu of white icons over a sunset). Returns 'light', 'dark' or null for an element
+  // that is nothing but a small icon: a drawing, a cut-out filled with colour, or a picture.
+  const MARK_MAX = 72;
+  function iconTone(el, style) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 6 || r.height < 6 || r.width > MARK_MAX || r.height > MARK_MAX || hasOwnText(el)) return null;
+    if (isShape(style)) return isLight(style.backgroundColor) ? 'light' : 'dark';
+    const url = /url\("?(.*?)"?\)/.exec(style.backgroundImage)?.[1];
+    if (url && toRGBA(style.backgroundColor)[3] < 0.1) {
+      const facts = imageInfo(url, el);
+      return facts?.chalk ? 'light' : facts?.ink ? 'dark' : null;
+    }
+    return null;
+  }
+  function drawingTone(svg) {
+    const mark = svg.querySelector('path,circle,rect,line,polyline,polygon,use,ellipse');
+    if (!mark) return null;
+    const s = getComputedStyle(mark);
+    const paint = s.fill !== 'none' && toRGBA(s.fill)[3] > 0.1 ? s.fill : s.stroke;
+    return !paint || paint === 'none' || paint.startsWith('url(') ? null : isLight(paint) ? 'light' : 'dark';
+  }
+  // What a text box holds is drawn in its own colour too.
+  const holdsValue = (el) => (el.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|image|hidden)$/.test(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
 
   const coversBox = (style) => /^(auto|auto auto|cover|contain|100%|100% auto|auto 100%|100% 100%)$/.test(style.backgroundSize);
   const hasOwnText = (el) => {
@@ -1102,7 +1207,10 @@
     const y = t.top + t.height / 2;
     if (!t.width || !t.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
     let under = false;
-    for (const e of document.elementsFromPoint(x, y)) {
+    // (Inside a web component, its own layers come first; the document doesn't list them.)
+    const home = el.getRootNode();
+    const stack = home instanceof ShadowRoot ? new Set([...home.elementsFromPoint(x, y), ...document.elementsFromPoint(x, y)]) : document.elementsFromPoint(x, y);
+    for (const e of stack) {
       if (e === el || e.contains(el) || (e.shadowRoot && e.shadowRoot === el.getRootNode())) {
         under = true;
         if (e === el) continue;
@@ -1110,7 +1218,10 @@
       if (e === root) break;
       if (e === document.body) {
         // A backdrop placed behind everything (z-index: -1) comes after <body>.
-        if (paintedColour(getComputedStyle(e))[3] > 0.1) break;
+        // Its own colour hides that only if <html> has one as well; otherwise it is the
+        // window's backdrop and lies behind everything.
+        const page = getComputedStyle(root);
+        if (paintedColour(getComputedStyle(e))[3] > 0.1 && (toRGBA(page.backgroundColor)[3] > 0.1 || page.backgroundImage !== 'none')) break;
         continue;
       }
       if (/^(VIDEO|IMG)$/.test(e.tagName) && isFaint(e)) continue;
@@ -1136,6 +1247,8 @@
         }
         continue;
       }
+      // A see-through light panel that went dark, holding el: el goes with it.
+      if (e !== el && fixOf(e) === 'flip' && e.contains(el) && toRGBA(getComputedStyle(e).backgroundColor)[3] > 0.4) return false;
       if (fixOf(e) === 'flip' && (!overlays.has(e) || bigPictures.has(e))) return !e.contains(el); // (its colour may be a ::before's)
       const s = getComputedStyle(e);
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;

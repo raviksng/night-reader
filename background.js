@@ -201,6 +201,8 @@ function isLocalHost(hostname) {
 // light all over with next to nothing in it, like the pale gradient behind a page's
 // opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
 // sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
+// chalk = the opposite of ink: mostly white marks on a clear background (a white icon);
+// gloom = dark all over;
 // glare = the share of it that is close to white.
 // lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
 // coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
@@ -248,6 +250,8 @@ function pixelFacts(data) {
     flat: rowsSame || columnsSame,
     soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
     glare: white / total,
+    gloom: solid >= total * 0.5 && light / total < 0.1,
+    chalk: clear >= total * 0.15 && solid > 0 && white >= solid * 0.6,
   };
 }
 
