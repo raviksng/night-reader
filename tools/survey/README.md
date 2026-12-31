@@ -13,7 +13,8 @@ compares the two pictures. A site fails when:
 - text became harder to read, or went missing.
 
 A fail has to show up in two separate tries. Sites that ask for proof of being human, refuse, or
-show nothing are "could not test". Nobody signs in, so pages behind a sign-in are not covered.
+show nothing are "could not test". So is a site that ends on Chrome's own "This page isn't
+working" (until 31 December 2026 that was judged as if it were the site: login.ny.gov). Nobody signs in, so pages behind a sign-in are not covered.
 
 ## Files
 - `results.jsonl`: every test, one line each. It only grows; the last line for a site counts.
@@ -50,5 +51,23 @@ claim about one version.
 - stripe.com: on a busy computer, a section that starts dark and turns white while the page loads
   can stay bright for several seconds.
 - krillion.io: a dark page with a light sky at the top.
-- patch.com, wordunscrambler.me: small grey or orange text just under the line for good contrast.
+- Text just under the line for good contrast, mostly white words on a coloured button or band and
+  coloured links: patch.com, wordunscrambler.me, noredink.com, track.amazon.com,
+  pharmacy.amazon.com, lending.sba.gov, meetup.com and about twenty more. This is now the most
+  common reason for a fail, and the next thing to work on.
+- Text that really is lost: the title on garmin.com's first card, and the menu of narto-drama.com,
+  whose dark header turns light.
+- www.mtb.com and other heavy pages: on a busy computer, parts of the page stay unhandled for
+  several seconds after it opens.
+- forms.cloud.microsoft, link.me, my.equifax.com and jetblue.com pass one time and fail the next.
+- Dark pages with a large white card or cookie notice (login.fiu.edu, audacy.com) are left as they
+  are, white part included.
+- stardewvalleywiki.com: a dark picture reached through a redirect can't be read (redirects are not
+  followed, for safety), so it shows as a negative.
+- fitgirl-repacks.site: a dark column drawn by the page wrapper's ::before (an old WordPress theme
+  does this) turns light.
+- y2mate.gs passes, but the white half of its logo, an SVG file on a dark band, can't be seen.
+- bustime.mta.info: a map made of picture tiles stays light.
+- dasher.doordash.com, store.taylorswift.com, musiclab.chromeexperiments.com: light pictures fill
+  most of the first screen, and pictures keep their own look.
 - Gmail with a photo theme is covered by a check (`mail-theme`), not yet confirmed in a real inbox.

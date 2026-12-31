@@ -25,6 +25,8 @@ const endless = { open: 0, byPage: 0, byExtension: 0, extensionRequests: 0 };
 let A, B;
 const text = (n, s = 'Plain dark text on a white page. ') => `<p>${s.repeat(n)}</p>`;
 const page = (body, css = '') => `<!doctype html><html><head><meta charset=utf-8><title>check</title><style>body{font:16px sans-serif;margin:0;padding:24px;background:#fff;color:#111}${css}</style></head><body>${body}</body></html>`;
+// A dark drawing, as an SVG file.
+const ART = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40" preserveAspectRatio="none"><rect width="100" height="40" fill="#0b1a33"/></svg>');
 const PAGES = {
   '/light.html': (q) => page(`<h1>A light page</h1>${text(30)}<header style="background:#111;color:#fff;padding:20px" id=darkhdr>Dark header with white text</header><img id=photo src="${B}/photo.jpg?${q}" width=320 height=200><img id=logo src="${B}/logo-ink.png?${q}" width=120 height=40>`),
   '/dark.html': () => page(`<h1>An already dark page</h1>${text(40, 'Light text on a dark page. ')}`, 'body{background:#101014;color:#eee}'),
@@ -72,6 +74,23 @@ const PAGES = {
   '/far-stop.html': () => page(`<div id=navy style="height:400px;background:linear-gradient(#0f3d70 97%,#f0f8ff 3%)"><h1 style="margin:0;padding:80px;color:#fff">White on navy</h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
   '/unlabelled.html': () => page(`<div id=unl style="position:fixed;inset:0;background:url(${B}/unlabelled/drawing-on-white.png) center/cover"></div><div style="position:relative;width:420px;margin:150px auto"><h2 id=unlwords>Sign in</h2><input><input></div>`, 'body{margin:0;background:#000}'),
   '/band.html': () => page(`<header id=band style="background:linear-gradient(90deg,#1e6aa8,#3f86c9);padding:30px"><b style="color:#fff;font-size:28px">White name on a blue band</b></header>${text(20)}`, 'body{margin:0}'),
+  // Colours written the newer way (oklab), as a dark layer over a photo and as a solid band; a
+  // faint tint over solid blue; and fine grid lines over a dark band.
+  '/modern-colours.html': () => page(`<div style="position:relative;height:300px"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:300px"><div id=oklayer style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(oklab(0 0 0 / .5),oklab(0 0 0 / .3))"></div></div><div id=okband style="height:100px;color:#fff;background:linear-gradient(90deg,oklch(.3 .1 260),oklch(.35 .1 260))">White on navy</div><section id=tinted style="height:200px;color:#fff;background:linear-gradient(78deg,rgba(0,87,194,.2) 17%,rgba(200,245,70,.2) 79%),linear-gradient(283deg,#026df1 38%,#004b9b 127%)"><h1 style="margin:0;padding:40px">White on blue</h1></section><section id=gridded style="height:120px;color:#fff;background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(#0b1a33,#14284d);background-size:20px 20px,100% 100%">White on a grid</section>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/icon-rows.html': () => page(`<ul style="list-style:none;padding:0">${[1, 2, 3].map((n) => `<li id=irow${n} style="width:420px;height:64px;padding:12px 0 12px 76px;background:url(/fixtures/drawing-on-white.png) 0 50%/64px 64px no-repeat"><b id=iword${n}>Find care when you need it</b></li>`).join('')}</ul>${text(20)}`),
+  // A framed photo with a pale placeholder behind it, inside a section that is kept dark.
+  '/frame-in-kept.html': () => page(`<section style="background:#0b1a33;height:420px;padding:20px;color:#fff"><div id=frame style="position:relative;width:560px;height:320px"><div style="position:absolute;inset:0;background:#eaeaea"><img id=framed src=/fixtures/photo.jpg style="display:block;width:560px;height:320px"></div></div></section><img id=ref src=/fixtures/photo.jpg style="display:block;width:560px;height:320px">${text(10)}`, 'body{margin:0;padding:0}#frame::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,0) 10%)}'),
+  '/dark-loading.html': () => page(`<div id=stage style="height:100%;background:#454243"></div><script>addEventListener('load',()=>setTimeout(()=>{stage.style.background='#efefef';stage.innerHTML='<h1>Sign in</h1><p>Dark words on a light page, once it has loaded.</p>'},2500))</script>`, 'html,body{height:100%;overflow:hidden}body{margin:0;padding:0}'),
+  '/behind-page.html': () => page(`<header style="background:#006639;color:#fff;height:60px"><img src=/fixtures/bright.jpg style="position:absolute;top:0;left:0;width:100%;height:600px;z-index:-1;pointer-events:none"><b>Menu</b><div style="position:absolute;top:20px;left:300px;z-index:4;height:70px">Open an account</div></header><main id=booking style="background:#f3f3f3;height:500px;padding:40px"><h1>Reserve a vehicle</h1></main>${text(10)}`, 'body{margin:0;padding:0}'),
+  '/popup-strength.html': () => page(`${text(20)}<div id=veil style="position:fixed;inset:0;background:rgba(0,0,0,.25)"><div style="width:300px;height:200px;margin:200px auto;background:#fff">Popup</div></div>`),
+  '/late-popup.html': () => page(`${text(20)}<div id=waiting style="display:none;position:absolute;top:0;left:0;width:100%;height:3000px;background:#000;opacity:.7"></div>`),
+  '/pulled-up.html': () => page(`<div style="background:#0b1a33;height:300px;color:#fff"><h1 style="margin:0;padding:40px">White on navy</h1></div><div><div id=pulled style="margin:-120px auto 0;width:600px;height:240px;background:#fff;color:#111"><b>A card pulled up over the band before it</b></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // What <body> itself draws over the window with ::before: a popup's dimming, or the page's backdrop.
+  '/body-layers.html': (q) => page(q === 'dims' ? `<p id=spot>${'Dark words on a white page. '.repeat(20)}</p>` : `<div id=spot style="height:60px;padding-left:200px"><b id=oncurtain style="color:#fff">Light words on the backdrop</b></div><div style="width:760px;height:560px;margin:auto;background:#fff;color:#111;position:relative">${text(12)}</div>`,
+    q === 'dims' ? 'body::before{content:"";position:fixed;inset:0;background:#000;opacity:.6}' : 'body{background:none;padding:0}body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(290deg,#004b70,#009ace)}'),
+  '/dark-art.html': () => page(`<div style="position:relative;height:300px"><img id=art src="${ART}" style="display:block;width:100%;height:300px"><h1 style="position:absolute;top:60px;left:140px;color:#fff;margin:0">White words on a dark drawing</h1></div><a id=artband style="display:block;height:100px;padding:20px 140px;color:#fff;background:url('${ART}') center/cover"><span><b>Win your week</b></span></a>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/through-section.html': () => page(`<section style="position:relative;background:#fcfbf8;height:420px"><img src="${ART}" style="position:absolute;inset:0;width:100%;height:420px;pointer-events:none"><div style="position:relative"><div><h1 id=thr2 style="color:#fff;margin:0;padding:120px 60px">Light words, picture the pointer ignores</h1></div></div></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/top-band.html': () => page(`<div style="height:200px"><a id=onband style="color:#c4c4c4">Home</a></div>${text(20)}`, 'body{background:#fafafa linear-gradient(#121212 224px,transparent 224px)}'),
   '/white-panel.html': () => page(`<div id=login style="width:560px;height:660px;margin:60px auto;background:#fff;color:#0b2b26"><h2>Sign in</h2><input><input></div>`, 'body{margin:0;background:#04302a;color:#fff}'),
   '/see-through.html': () => page(`<section style="position:relative;height:420px"><img src=/fixtures/photo.jpg style="position:absolute;inset:0;width:100%;height:420px"><div id=pane style="position:absolute;left:80px;top:120px;width:700px;height:120px;background:rgba(255,255,255,.7);color:#111"><b id=label>Find a cruise by destination</b></div></section><div id=bar style="background:rgba(0,0,0,.6);color:#fff;padding:10px">Score bar</div>${text(20)}`, 'body{margin:0}'),
   '/card-first.html': () => page(`<div style="position:relative;height:420px"><div id=card style="position:absolute;top:40px;left:60px;width:300px;height:200px;background:#ffdb00;color:#111">A card that comes first</div><img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px"></div>${text(20)}`, 'body{margin:0}'),
@@ -367,6 +386,56 @@ check('pages', 'the first slide of a carousel keeps its dark shading', await fix
 await sleep(6500); // the page changes slides 7.5 seconds after it loads
 check('pages', 'a slide shown later keeps its dark shading too', await fix('s2') === 'flip', await fix('s2'));
 check('pages', 'so does a slide that fades in later', await fix('f2') === 'flip', await fix('f2'));
+
+await tab.goto(A + '/modern-colours.html'); await sleep(3500);
+check('pages', 'a dark layer over a photo is recognised in the newer colour notation', await fix('oklayer') === 'flip', await fix('oklayer'));
+check('pages', 'and so is a dark band', await fix('okband') === 'flip', await fix('okband'));
+check('pages', 'a blue band with a faint tint over it stays blue', await fix('tinted') === 'flip', await fix('tinted'));
+check('pages', 'a dark band with fine grid lines over it stays dark', await fix('gridded') === 'flip', await fix('gridded'));
+await tab.goto(A + '/icon-rows.html'); await sleep(3500);
+check('pages', 'a row of text with an icon as its background goes dark with the page, text and all', await fix('irow1') === null && await fix('iword1') === null, `${await fix('irow1')}, ${await fix('iword1')}`);
+await tab.goto(A + '/frame-in-kept.html'); await sleep(6500);
+const framed = [await shade('framed'), await shade('ref')];
+check('pages', 'a framed photo inside a dark section is not shown as a negative', Math.abs(framed[0] - framed[1]) < 0.1, framed.map((v) => v.toFixed(2)).join(' against '));
+const cdp = await ctx.newCDPSession(tab); await cdp.send('Performance.enable');
+const scriptTime = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'ScriptDuration').value;
+const before = await scriptTime(); await sleep(2000);
+const spent = await scriptTime() - before; await cdp.detach();
+check('pages', 'and it is decided once, not over and over', spent < 0.1, `${spent.toFixed(2)} s of script in 2 idle seconds`);
+await tab.goto(A + '/dark-loading.html'); await sleep(7000);
+check('pages', 'a light page with a dark loading screen goes dark in the end', await on());
+await tab.goto(A + '/behind-page.html'); await sleep(3500);
+const booking = await shade('booking');
+check('pages', 'a picture placed behind the whole page stays behind it', booking < 0.3, `brightness ${booking.toFixed(2)}`);
+await tab.goto(A + '/popup-strength.html'); await sleep(3500);
+const veil = await tab.evaluate(() => +(/([\d.]+)\)$/.exec(getComputedStyle(document.getElementById('veil')).backgroundColor) || [0, 1])[1]);
+check('pages', 'a light dimming behind a popup stays light', await fix('veil') === 'scrim' && veil <= 0.4, `strength ${veil}, asked for 0.25`);
+// The page adds a great deal at once, and a popup's dimming after it; a second one is only shown then.
+await tab.goto(A + '/late-popup.html'); await sleep(8000);
+const early = await tab.evaluate(() => new Promise((done) => {
+  const more = document.createElement('div'); more.innerHTML = '<div><p><a>word</a> <b>word</b></p></div>'.repeat(20000); document.body.append(more);
+  const veil = document.createElement('div'); veil.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:3000px;background:#000;opacity:.7'; document.body.append(veil);
+  const waiting = document.getElementById('waiting'); waiting.style.display = 'block';
+  requestAnimationFrame(() => requestAnimationFrame(() => done([veil, waiting].map((e) => e.getAttribute('data-nightread-fix')))));
+}));
+check('pages', "a popup's dimming on a busy page is dealt with at once, not when its turn comes", early.every((f) => f === 'scrim'), early.join(', '));
+await tab.goto(A + '/pulled-up.html'); await sleep(3500);
+const front = await tab.evaluate(() => { const r = document.getElementById('pulled').getBoundingClientRect(); return !!document.elementFromPoint(r.left + 300, r.top + 60)?.closest('#pulled'); });
+check('pages', 'a card pulled up over a dark band is not hidden by it', front);
+await tab.goto(A + '/body-layers.html?dims'); await sleep(3500);
+const hazy = await shade('spot');
+check('pages', "a popup's dimming drawn by the page itself is no white haze", hazy < 0.3, `brightness ${hazy.toFixed(2)}`);
+await tab.goto(A + '/body-layers.html?backdrop'); await sleep(3500);
+const drape = [await on(), await shade('spot'), await fix('oncurtain')];
+check('pages', 'a dark backdrop drawn by the page itself stays dark, and light words on it light', drape[0] && drape[1] < 0.3 && drape[2] === 'flip', `${drape[0]}, brightness ${drape[1].toFixed(2)}, ${drape[2]}`);
+await tab.goto(A + '/dark-art.html'); await sleep(3500);
+const art = [await shade('art'), await shade('artband')];
+check('pages', 'a dark drawing (an SVG file) with white words on it stays dark', art[0] < 0.3, `brightness ${art[0].toFixed(2)}`);
+check('pages', 'and so does one set as a background', art[1] < 0.3, `brightness ${art[1].toFixed(2)}`);
+await tab.goto(A + '/through-section.html'); await sleep(3500);
+check('pages', 'light words on such a picture stay light in a section with a colour of its own', await fix('thr2') === 'flip', await fix('thr2'));
+await tab.goto(A + '/top-band.html'); await sleep(3500);
+check('pages', "light words on a dark band in the page's own background stay light", await fix('onband') === 'flip', await fix('onband'));
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

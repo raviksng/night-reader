@@ -138,16 +138,23 @@
   }
 
   /* A dark see-through backdrop behind a popup would invert into a white haze;
-     a white one inverts back to a dark dimming layer. (The :not() outranks a page that
+     a white one inverts back to a dark dimming layer, as strong as the page's own
+     (content.js, dimAsMuch). (The :not() outranks a page that
      sets its own backdrop by id with !important.) */
   html[data-nightread] [data-nightread-fix="scrim"]:not(#nr#nr) {
-    background: rgb(255 255 255 / 0.6) !important;
+    background: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important;
   }
 
   /* The same, where ::before or ::after draws that backdrop. */
   html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::before,
   html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::after {
-    background-color: rgb(255 255 255 / 0.6) !important;
+    background-color: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important;
+  }
+
+  /* A page whose <body> draws its dark backdrop with ::before or ::after: charcoal instead. */
+  html[data-nightread] > body[data-nightread-fix="curtain"]:not(#nr#nr)::before,
+  html[data-nightread] > body[data-nightread-fix="curtain"]:not(#nr#nr)::after {
+    background: #fff !important;
   }
 
   /* A dark block that can't be kept as designed, because it holds something fixed to the
@@ -170,5 +177,17 @@
   }
   html[data-nightread] [data-nightread-fix="flip"][data-nightread-lift="still"] {
     position: relative !important;
+  }
+
+  /* Something the page put behind everything from inside a flipped block, which now holds it in:
+     cut off where the block ends (content.js, keepBehind). */
+  html[data-nightread] [data-nightread-behind] {
+    clip-path: var(--nightread-cut) !important;
+  }
+
+  /* A card that reaches into the flipped block before it, held above that block's filter
+     (content.js, keepNextAbove). Unlike a position, this moves nothing inside the card. */
+  html[data-nightread] [data-nightread-above] {
+    isolation: isolate !important;
   }
 }
