@@ -341,7 +341,7 @@
       backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
-    [${DIM}="undo"]:not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
+    [${DIM}="undo"]:is(img, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
     [${DIM}="kept"]:not(#nr#nr) { filter: brightness(0.74) !important; }
     [${FIX}="cleared"]:not(#nr#nr) { background: #fff !important; }
     [${FIX}="dims"]:not(#nr#nr)::before, [${FIX}="dims"]:not(#nr#nr)::after { background-color: rgb(255 255 255 / 0.6) !important; }
@@ -653,6 +653,7 @@
       }
       const dim = !fix && !backdrop && !asPage && el.tagName === 'IMG' && glares(url, el, el.getBoundingClientRect()) ? (inverted ? 'undo' : 'kept') : null;
       if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
+      if (dim) dimAlong(el, [...(keptOver.get(el) || []), ...againstPicture], fixOf);
       fix ||= mediaFix(el, inverted && !asPage && !backdrop, fixOf);
       if (fix !== fixOf(el)) pending.set(el, fix);
     }
@@ -743,6 +744,8 @@
       const keep = light ? onDarkPage(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf);
       if (light && !keep && lightText.size < 3000) lightText.add(el);
       if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
+      if (keep && !light && !el.hasAttribute(DIM)) for (const p of bigPictures) if (p.hasAttribute(DIM)) dimAlong(p, [el], fixOf);
+      if (!keep && el.hasAttribute(DIM)) dimPending.set(el, null);
     };
     // Most elements on most pages paint nothing behind their content. Those are settled
     // here, before any of the slower questions below.
@@ -821,7 +824,7 @@
       // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
       // (A plain backdrop isn't kept either: it goes dark with the page.)
       if (inverted && photoSized && !ink && !seeThrough) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) ? null : 'flip';
-    } else if (bg[3] > 0.9 && box.width >= 24 && box.height >= 14 && !isShape(style) && !isIconInWindow(el, box)) {
+    } else if (bg[3] > (inverted || isLight(style.color) ? 0.9 : 0.55) && box.width >= 24 && box.height >= 14 && !isShape(style) && !isIconInWindow(el, box)) {
       // Anything from a button or code block up to a whole dark page wrapper.
       const lum = luminance(bg);
       if (inverted && image === 'none' && lum < 0.2 && +style.opacity < 0.95 && /^(fixed|absolute)$/.test(style.position) && fillsWindow(box)) {
@@ -830,7 +833,10 @@
         scrimColour.set(el, bg);
       } else if (!inverted) {
         // A light card or button inside a block kept dark: darken it as well.
-        if (lum > 0.5) fix = 'flip';
+        // Except a strong colour (hulu.com's green buttons) whose lettering would suffer.
+        const text = toRGBA(style.color);
+        const turned = contrastRatio(asInverted(bg), asInverted(text));
+        if (lum > 0.75 || (lum > 0.5 && !(turned < 5.5 && contrastRatio(bg, text) > turned))) fix = 'flip';
       } else if (lum < 0.2) {
         // Already dark or darkish (a black hero, a dark-green header, a slate button, a
         // code block): keep it as designed, or it would turn into a light patch.
@@ -877,6 +883,7 @@
     if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
     const dim = photo && fix === 'flip' && glares(imageUrl, el, box) ? 'undo' : null;
     if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
+    if (dim) dimAlong(el, againstPicture, fixOf);
     if (fix !== fixOf(el)) pending.set(el, fix);
   }
 
@@ -1371,6 +1378,20 @@
   // ground, a hazy sky) lights up the room however well the rest of the page is darkened, so
   // it is taken down by a quarter. Smaller pictures, and darker ones, are left alone.
   const glares = (url, el, box) => box.width >= innerWidth * 0.6 && box.height >= 300 && imageInfo(url, el, true)?.glare >= 0.45;
+
+  // Dark lettering and links kept as designed on such a picture go down with it, or a blue link
+  // would lose its contrast (apple.com). Light lettering stays as it is.
+  function dimAlong(picture, things, fixOf) {
+    const m = picture.getBoundingClientRect();
+    for (const el of things) {
+      if (!el.isConnected || el.hasAttribute(DIM) || fixOf(el) !== 'flip' || picture.contains(el)) continue;
+      const t = el.getBoundingClientRect();
+      const x = t.left + t.width / 2;
+      const y = t.top + t.height / 2;
+      if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom || isLight(getComputedStyle(el).color)) continue;
+      dimPending.set(el, 'undo');
+    }
+  }
 
   function onImageLoad(e) {
     if (active && e.target instanceof HTMLLinkElement) newStyles();

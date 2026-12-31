@@ -103,7 +103,7 @@
 
   /* A picture that fills most of the window and is mostly white is taken down by a quarter
      (content.js, glares): "undo" straight on the page, "kept" inside a flipped block. */
-  html[data-nightread] [data-nightread-dim="undo"]:not(#nr#nr, :fullscreen) {
+  html[data-nightread] [data-nightread-dim="undo"]:is(img, [data-nightread-fix="flip"]):not(#nr#nr, :fullscreen) {
     filter: brightness(0.74) var(--nightread-undo) !important;
   }
   html[data-nightread] [data-nightread-dim="kept"]:not(#nr#nr, :fullscreen) {
