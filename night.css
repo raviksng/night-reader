@@ -101,6 +101,15 @@
     filter: none !important;
   }
 
+  /* A picture that fills most of the window and is mostly white is taken down by a quarter
+     (content.js, glares): "undo" straight on the page, "kept" inside a flipped block. */
+  html[data-nightread] [data-nightread-dim="undo"]:not(#nr#nr, :fullscreen) {
+    filter: brightness(0.74) var(--nightread-undo) !important;
+  }
+  html[data-nightread] [data-nightread-dim="kept"]:not(#nr#nr, :fullscreen) {
+    filter: brightness(0.74) !important;
+  }
+
   /* A flipped block that blurs what's behind it (a frosted caption, a see-through header)
      sees the page through its own filter as well, which would show it as a negative; so
      what it sees is turned back first. content.js copies the block's own blur into the
@@ -127,6 +136,12 @@
      window that a filter would trap: its colour gives way to the page's charcoal. */
   html[data-nightread] [data-nightread-fix="cleared"]:not(#nr#nr) {
     background: #fff !important;
+  }
+
+  /* A picture's own filter raises it over placed things that come before it in the page;
+     those are raised a step too (content.js, keepAbove). */
+  html[data-nightread] [data-nightread-over]:not([data-nightread-lift]) {
+    z-index: 1 !important;
   }
 
   /* A flipped block is drawn as one flat layer. Where something inside it was raised above

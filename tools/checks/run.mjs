@@ -52,6 +52,10 @@ const PAGES = {
   '/canvas-table.html': () => page(`<div id=table style="background:#245324;height:700px;position:relative"><canvas width=900 height=650 style="position:absolute;left:100px;top:20px"></canvas></div>${text(20)}`, 'body{margin:0}'),
   '/light-over-purple.html': () => page(`<main style="background:#fcfcfc;min-height:1500px"><div style="background:#855cd6;color:#fff;padding:40px">${'<p>Light words on the purple opening section of the page.</p>'.repeat(8)}</div><p id=onmain>Words on white</p></main>`, 'html,body{margin:0;background:#855cd6;color:#575e75}'),
   '/anchored.html': () => page(`<section style="position:relative;height:500px;margin-top:80px"><div id=mid style="height:200px;background:#101040;color:#fff"><h2>Title</h2><div id=foot style="position:absolute;bottom:0;left:0;color:#fff;background:#222">Placed from the section's foot</div></div></section>${text(20)}`),
+  '/bright-photo.html': () => page(`<img id=glare src=/fixtures/bright.jpg style="display:block;width:100%;height:420px"><img id=mild src=/fixtures/photo.jpg style="display:block;width:100%;height:420px">${text(20)}`, 'body{margin:0}'),
+  '/card-first.html': () => page(`<div style="position:relative;height:420px"><div id=card style="position:absolute;top:40px;left:60px;width:300px;height:200px;background:#ffdb00;color:#111">A card that comes first</div><img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px"></div>${text(20)}`, 'body{margin:0}'),
+  '/panel-photo.html': () => page(`<div style="position:relative;height:700px"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:700px"><div id=panel style="position:absolute;top:0;right:0;width:420px;height:700px;background:#fff">Sign in with your account <input></div></div>${text(20)}`, 'body{margin:0}'),
+  '/light-layer.html': () => page(`<section style="position:relative;background:#005ea2;height:500px"><div style="position:absolute;inset:0;background:linear-gradient(#fff,#e8f5ff)"></div><div style="position:relative"><h2 id=onlayer style="color:#112f4e;margin:0;padding:80px 20px">Dark headline on a light layer</h2></div></section>${text(20)}`, 'body{margin:0}'),
   '/late-photo.html': () => page(`<header style="position:fixed;top:0;left:0;right:0;z-index:5"><a id=menu style="color:#fff;padding:20px;display:inline-block">Menu over a late photo</a></header><div id=slot style="height:420px"></div>${text(20)}<script>setTimeout(()=>{slot.innerHTML='<img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px">'},1800)</script>`, 'body{margin:0}'),
   '/through-photo.html': () => page(`<div style="position:relative;height:420px"><div style="position:absolute;inset:0;z-index:-1;pointer-events:none"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px"></div><h1 id=through style="color:#fff;margin:0;padding:150px 60px">Light text, picture the pointer ignores</h1></div>${text(20)}`, 'body{margin:0}'),
   '/faint-photo.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px;opacity:.15"></div></div><div><div style="position:absolute;top:100px;left:60px"><div><span id=onfaint style="color:#111">Dark text over a faint tint</span></div></div></div>${text(20)}`, 'body{margin:0}'),
@@ -233,6 +237,14 @@ await tab.goto(A + '/light-over-purple.html'); await sleep(3500);
 check('pages', 'a light page over a strong page colour goes dark', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread')));
 await tab.goto(A + '/anchored.html'); await sleep(3500);
 check('pages', 'a child placed from an outer block stays where it was', await tab.evaluate(() => Math.abs(document.getElementById('foot').getBoundingClientRect().bottom - document.querySelector('section').getBoundingClientRect().bottom) < 2));
+await tab.goto(A + '/bright-photo.html'); await sleep(3500);
+check('pages', 'a huge white picture is dimmed, an ordinary one is not', await tab.evaluate(() => document.getElementById('glare').dataset.nightreadDim === 'undo' && !document.getElementById('mild').dataset.nightreadDim));
+await tab.goto(A + '/card-first.html'); await sleep(3500);
+check('pages', 'a card that comes before a picture stays in front of it', await tab.evaluate(() => document.elementFromPoint(200, 120)?.id === 'card'));
+await tab.goto(A + '/panel-photo.html'); await sleep(3500);
+check('pages', 'a solid light panel over a picture goes dark', (await fix('panel')) !== 'flip');
+await tab.goto(A + '/light-layer.html'); await sleep(3500);
+check('pages', 'a headline on a darkened light layer turns light', await tab.evaluate(() => { let n = 0; for (let a = document.getElementById('onlayer'); a; a = a.parentElement) if (a.dataset.nightreadFix === 'flip') n++; return n % 2 === 0; }));
 await tab.goto(A + '/late-photo.html'); await sleep(5000);
 check('pages', 'light menu text stays light over a photo that arrives late', await tab.evaluate(() => !!document.getElementById('menu').closest('[data-nightread-fix="flip"]')));
 await tab.goto(A + '/through-photo.html'); await sleep(3500);

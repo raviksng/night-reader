@@ -194,13 +194,14 @@ function isLocalHost(hostname) {
 // #endregion
 
 // #region pixel-facts (shared with the Safari script, which tools/build.mjs builds)
-// { ink, clear, flat, soft } from a square sample of an image's RGBA pixels: ink = mostly
+// { ink, clear, flat, soft, glare } from a square sample of an image's RGBA pixels: ink = mostly
 // dark marks on a largely clear background; clear = the transparent share; flat = a strip
 // of colour rather than a picture (every row the same, or every column), the kind of image
 // old sites tile down a page as its column background or across it as a gradient; soft =
 // light all over with next to nothing in it, like the pale gradient behind a page's
 // opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
 // sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
+// glare = the share of it that is close to white.
 // lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
 // coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
 // recorded pages: banners with dark lettering had 47% to 57% dark pixels, banners with
@@ -223,10 +224,12 @@ function pixelFacts(data) {
   let solid = 0;
   let dark = 0;
   let light = 0; // summed brightness
+  let white = 0; // samples close to white
   let change = 0; // summed difference between each sample and the ones right of and below it
   for (let i = 0; i < data.length; i += 4) {
     const brightness = 0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]];
     light += brightness;
+    if (brightness > 0.58 && data[i + 3] >= 128) white++;
     const right = (i / 4 + 1) % side ? i + 4 : i;
     const below = i + side * 4 < data.length ? i + side * 4 : i;
     for (let c = 0; c < 3; c++) change += Math.abs(data[i + c] - data[right + c]) + Math.abs(data[i + c] - data[below + c]);
@@ -244,6 +247,7 @@ function pixelFacts(data) {
     clear: clear / total,
     flat: rowsSame || columnsSame,
     soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
+    glare: white / total,
   };
 }
 

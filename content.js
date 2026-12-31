@@ -7,6 +7,8 @@
   const BACKDROP = 'data-nightread-backdrop';
   const LIFT = 'data-nightread-lift';
   const DEEP = 'data-nightread-deep';
+  const OVER = 'data-nightread-over';
+  const DIM = 'data-nightread-dim';
   const BASE = 'data-nightread-base';
   const host = location.hostname;
   // A private (Incognito) window leaves nothing behind: nothing is saved from one.
@@ -289,6 +291,7 @@
   const parkedMedia = new Set(); // pictures that were hidden when looked at (the next slide of a carousel), watched in case they are shown
   const MAX_PARKED_MEDIA = 400;
   const MAX_FAR_CHILDREN = 200; // a parent with more children than this isn't searched for a header laid over a picture
+  const dimPending = new Map(); // big white pictures to mark, or unmark (DIM)
   const deepPending = new Map(); // blocks to mark, or unmark, as coloured mid-tone (DEEP)
   const scrimColour = new WeakMap(); // backdrop -> its own colour (night.css overrides it once tagged)
   const shadowInverted = new WeakMap(); // shadow root -> whether its contents sat in an inverted page when last scanned
@@ -338,9 +341,12 @@
       backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
+    [${DIM}="undo"]:not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
+    [${DIM}="kept"]:not(#nr#nr) { filter: brightness(0.74) !important; }
     [${FIX}="cleared"]:not(#nr#nr) { background: #fff !important; }
     [${FIX}="dims"]:not(#nr#nr)::before, [${FIX}="dims"]:not(#nr#nr)::after { background-color: rgb(255 255 255 / 0.6) !important; }
     [${FIX}="scrim"]:not(#nr#nr) { background: rgb(255 255 255 / 0.6) !important; }
+    [${OVER}]:not([${LIFT}]) { z-index: 1 !important; }
     [${FIX}="flip"][${LIFT}] { z-index: var(--nightread-z) !important; }
     [${FIX}="flip"][${LIFT}="still"] { position: relative !important; }
   }`);
@@ -529,6 +535,8 @@
     }
     for (const [el, deep] of deepPending) if (el.hasAttribute(DEEP) !== deep) el.toggleAttribute(DEEP, deep);
     deepPending.clear();
+    for (const [el, dim] of dimPending) dim ? el.setAttribute(DIM, dim) : el.removeAttribute(DIM);
+    dimPending.clear();
     for (const el of liftPending) {
       const lift = liftTo.get(el);
       if (!lift || !el.isConnected || el.getAttribute(FIX) !== 'flip') continue;
@@ -643,6 +651,8 @@
           if ((small && isInk(url, el)) || (isBanner(r) && isLettering(url, el))) fix = 'ink';
         }
       }
+      const dim = !fix && !backdrop && !asPage && el.tagName === 'IMG' && glares(url, el, el.getBoundingClientRect()) ? (inverted ? 'undo' : 'kept') : null;
+      if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
       fix ||= mediaFix(el, inverted && !asPage && !backdrop, fixOf);
       if (fix !== fixOf(el)) pending.set(el, fix);
     }
@@ -718,6 +728,13 @@
     // On a page whose own background is light, which is most pages, the question never
     // arises, so the text colour isn't even read.
     const keepLightText = () => {
+      if (darkenedLayers.size && hasOwnText(el) && !insideInverted()) {
+        if (!isLight(style.color)) {
+          const turn = overDarkened(el, fixOf);
+          if ((turn ? 'flip' : null) !== fixOf(el)) pending.set(el, turn ? 'flip' : null);
+          return;
+        }
+      }
       // (A child with `display: contents` has no box to put a filter on, so its text counts as el's.)
       const text = (hasOwnText(el) || (bigPictures.size > 0 && el.childElementCount === 1 && getComputedStyle(el.firstElementChild).display === 'contents' && hasOwnText(el.firstElementChild))) && insideInverted();
       const light = text && isLight(style.color);
@@ -842,12 +859,24 @@
     }
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
     if (fix === 'flip' && photo) noteBigPicture(el);
+    if (fix === 'flip' && !photo && fixOf(el) !== 'flip') {
+      if (inverted) rereadLightText(box);
+      else if (box.width >= innerWidth * 0.4 && box.height >= 100 && style.position === 'absolute') {
+        // A light layer behind the content of a block that is kept (ssa.gov's opening section):
+        // it goes dark, so the text lying on it has to turn light.
+        darkenedLayers.add(el);
+        const around = composedParent(el);
+        if (around) recheckInside(around.contains(el) && around.parentElement ? around.parentElement : around);
+      }
+    }
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
     // The softer white costs white lettering on a strong colour (a blue button) some contrast
     // it can't spare; the colour is taken down a little to give it back.
     const tone = fix === 'flip' && inverted && !photo && image === 'none' ? luminance(bg) : 0;
     const deep = tone > 0.08 && tone < 0.32 && (isLight(style.color) || !hasOwnText(el));
     if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
+    const dim = photo && fix === 'flip' && glares(imageUrl, el, box) ? 'undo' : null;
+    if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
     if (fix !== fixOf(el)) pending.set(el, fix);
   }
 
@@ -886,8 +915,33 @@
         (e.bottom > b.bottom + 4 || e.right > b.right + 4 || e.top < b.top - 4 || e.left < b.left - 4);
       if (!reachesOut) return;
     }
+    z = Math.min(z, layerOver(block) - 1);
+    if (z < 1 || (liftTo.get(block)?.z || 0) >= z) return;
     liftTo.set(block, { z, still });
     liftPending.add(block);
+  }
+
+  // The lowest raised layer from elsewhere in the page that lies over part of this block (a card
+  // on a photo): the block mustn't be raised past it.
+  function layerOver(block) {
+    const b = block.getBoundingClientRect();
+    let lowest = Infinity;
+    for (const fx of [0.15, 0.5, 0.85]) {
+      for (const fy of [0.2, 0.5, 0.8]) {
+        const x = b.left + b.width * fx;
+        const y = b.top + b.height * fy;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        for (const e of document.elementsFromPoint(x, y).slice(0, 12)) {
+          if (e === block || e.contains(block)) break;
+          if (block.contains(e)) continue;
+          for (let a = e; a && !a.contains(block); a = composedParent(a)) {
+            const s = getComputedStyle(a);
+            if (s.position !== 'static' && +s.zIndex > 0) lowest = Math.min(lowest, +s.zIndex);
+          }
+        }
+      }
+    }
+    return lowest;
   }
 
   const MEDIA_TAGS = /^(IMG|VIDEO|IFRAME|EMBED|OBJECT)$/;
@@ -948,6 +1002,7 @@
   // separate layer)? Then it was designed against that. The browser says what is underneath.
   const pictureShows = new WeakMap(); // each of those -> what it showed when last noted
   const lightText = new Set(); // light text turned dark with the page, having found no picture under it
+  const darkenedLayers = new Set(); // light layers inside a kept block, darkened again
   const bigPictures = new Set(); // photos and videos wide enough to have a headline laid over them
   function noteBigPicture(media) {
     const m = media.getBoundingClientRect();
@@ -956,7 +1011,10 @@
     const shows = media.currentSrc || media.src || 'block';
     if (pictureShows.get(media) === shows) return;
     pictureShows.set(media, shows);
-    // Text looked at before this picture came along is read again.
+    rereadLightText(m);
+  }
+  // Text looked at before what is behind it came along, or was kept as designed, is read again.
+  function rereadLightText(m) {
     for (const el of lightText) {
       const t = el.getBoundingClientRect();
       if (el.isConnected && (t.left >= m.right || t.right <= m.left || t.top >= m.bottom || t.bottom <= m.top)) continue;
@@ -1056,6 +1114,27 @@
         againstPicture.add(el);
         return true;
       }
+    }
+    return false;
+  }
+  // Does el, inside a block kept as designed, lie on one of its light layers that went dark?
+  function overDarkened(el, fixOf) {
+    const t = el.getBoundingClientRect();
+    const x = t.left + t.width / 2;
+    const y = t.top + t.height / 2;
+    for (const layer of darkenedLayers) {
+      if (!layer.isConnected) {
+        darkenedLayers.delete(layer);
+        continue;
+      }
+      if (fixOf(layer) !== 'flip' || layer.contains(el) || !(isBehind(layer) || layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      const m = layer.getBoundingClientRect();
+      if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom) continue;
+      for (let a = el; a && !a.contains(layer); a = composedParent(a)) {
+        if (a !== el && fixOf(a) === 'flip') return false;
+        if (paintedColour(getComputedStyle(a))[3] > 0.6) return false;
+      }
+      return true;
     }
     return false;
   }
@@ -1169,6 +1248,15 @@
       }
       return far;
     };
+    // The filter that shows the picture as designed also raises it into the layer of placed
+    // things, over any that come before it in the page (ikea.com's yellow card, which sank
+    // under the video behind it). One of those is raised a step to stay in front.
+    const keepAbove = (child, style) => {
+      if (style.position === 'static' || (+style.zIndex || 0) !== 0 || child.hasAttribute(OVER)) return;
+      if (!(child.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+      for (let b = media; b && !b.contains(child); b = composedParent(b)) if (getComputedStyle(b).position !== 'static') return; // on top by design
+      child.setAttribute(OVER, '');
+    };
     const found = [];
     let prev = media;
     let a = composedParent(media);
@@ -1196,7 +1284,15 @@
         const wanted = child.textContent.trim()
           ? behind !== 'video' || luminance(toRGBA(style.color)) > 0.4
           : drawsDarkLayer(style);
+        // A solid light panel (the sign-in form beside a school's picture) needs nothing from
+        // the picture it covers: it goes dark like any other.
+        const panel = wanted && style.backgroundImage === 'none' ? toRGBA(style.backgroundColor) : null;
+        if (panel && panel[3] > 0.9 && luminance(panel) > 0.5) {
+          keepAbove(child, style);
+          continue;
+        }
         if (wanted) found.push(child);
+        else keepAbove(child, style);
       }
     }
     found.push(...laidOverFromAfar(prev, a));
@@ -1270,6 +1366,11 @@
   // dark with the page, and the text over it turns light like any other text. Asked only
   // of pictures wide enough to be one; a photo is never this smooth.
   const isBackdrop = (url, el, box) => box.width >= innerWidth * 0.6 && box.height >= 300 && !!imageInfo(url, el, true)?.soft;
+
+  // A picture filling most of the window's width that is mostly white (a phone on a white
+  // ground, a hazy sky) lights up the room however well the rest of the page is darkened, so
+  // it is taken down by a quarter. Smaller pictures, and darker ones, are left alone.
+  const glares = (url, el, box) => box.width >= innerWidth * 0.6 && box.height >= 300 && imageInfo(url, el, true)?.glare >= 0.45;
 
   function onImageLoad(e) {
     if (active && e.target instanceof HTMLLinkElement) newStyles();
