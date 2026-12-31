@@ -74,9 +74,17 @@
   // are what's read. Its own dark background must not turn light in exchange. night.css lays
   // charcoal over the background of <html>, but where <html> and <body> both have one,
   // <body>'s is painted above that, so it is cleared.
+  let bodyPhoto = false;
   function clearDarkBase(dark) {
-    const base = !dark && !!document.body && isDark(paintedColour(getComputedStyle(root))) && isDark(pageBackground()) &&
-      !getComputedStyle(document.body).backgroundImage.includes('url(');
+    // The same goes for a photo set on <body> where <html> has a colour of its own: painted by
+    // <body> itself, it would show as a negative (crm.redtailtechnology.com's sign-in).
+    if (!bodyPhoto && document.body && !root.hasAttribute(BASE)) {
+      const own = getComputedStyle(document.body);
+      const url = /url\("?(.*?)"?\)/.exec(own.backgroundImage)?.[1];
+      bodyPhoto = !!url && !looksSvg(url) && coversBox(own) && toRGBA(getComputedStyle(root).backgroundColor)[3] > 0.1;
+    }
+    const base = !dark && !!document.body && (bodyPhoto || (isDark(paintedColour(getComputedStyle(root))) && isDark(pageBackground()) &&
+      !getComputedStyle(document.body).backgroundImage.includes('url(')));
     if (base !== root.hasAttribute(BASE)) root.toggleAttribute(BASE, base);
   }
 
@@ -91,7 +99,7 @@
       // A dark page can still be mostly a white panel (a bank's sign-in card): then that
       // panel is what lights up the room, and it is what has to go dark.
       const lit = lightArea();
-      return textSaysDark && lit < 0.3 && !(text === null && lit > 0.15) && !lightWrapper();
+      return textSaysDark && lit < 0.15 && !(text === null && lit > 0.1) && !lightWrapper();
     }
     // Mostly light text on a page that never sets a background colour, drawn instead on
     // a full-window picture (like a night sky the content scrolls over), is dark too.
@@ -976,7 +984,7 @@
     // The softer white costs white lettering on a strong colour (a blue button) some contrast
     // it can't spare; the colour is taken down a little to give it back.
     const tone = fix === 'flip' && inverted && !photo && image === 'none' ? luminance(bg) : 0;
-    const deep = tone > 0.08 && tone < 0.32 && (isLight(style.color) || !hasOwnText(el));
+    const deep = tone > 0.08 && tone < 0.32 && (isLight(style.color) || !(hasOwnText(el) || el.tagName === 'INPUT'));
     if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
     const dim = photo && fix === 'flip' && glares(imageUrl, el, box) ? 'undo' : null;
     if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
@@ -1109,6 +1117,7 @@
   // it must stay light wherever it was light by design: on a dark background, and on a picture
   // set as <body>'s background (dictionary.com's blue band), which that charcoal hides.
   function baseCarriesLightText() {
+    if (bodyPhoto) return true;
     if (isDark(pageBackground())) return true;
     if (!document.body || !getComputedStyle(document.body).backgroundImage.includes('url(')) return false;
     const own = getComputedStyle(root);
@@ -1330,6 +1339,7 @@
     if (bg[3] > 0.1 && bg[3] < 0.95 && isDark(bg)) return true;
     if (!style.backgroundImage.includes('gradient(') || !coversBox(style)) return false;
     const stops = (style.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(toRGBA);
+    if (toRGBA(style.backgroundColor)[3] >= 0.95 || stops.every((c) => c[3] >= 0.95)) return false; // solid: a block, not a layer
     return stops.some((c) => c[3] >= 0.2 && isDark(c)) && stops.every((c) => c[3] < 0.1 || isDark(c));
   }
 
@@ -1399,7 +1409,7 @@
             if (!c.width || !c.height || overlapWith(c) < c.width * c.height * 0.5) continue;
             const style = getComputedStyle(child);
             const onTop = style.position !== 'static' || !!(prev.compareDocumentPosition(child) & Node.DOCUMENT_POSITION_FOLLOWING);
-            if (onTop && style.backgroundImage === 'none' && toRGBA(style.backgroundColor)[3] <= 0.1 && child.textContent.trim()) far.push(child);
+            if (onTop && style.backgroundImage === 'none' && toRGBA(style.backgroundColor)[3] <= 0.1 && child.textContent.trim() && !shielded(child)) far.push(child);
           }
         }
         if (a === document.body) break;
@@ -1414,6 +1424,21 @@
       if (!(child.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
       for (let b = media; b && !b.contains(child); b = composedParent(b)) if (getComputedStyle(b).position !== 'static') return; // on top by design
       child.setAttribute(OVER, '');
+    };
+    // Is there something solid between the picture and what lies over it (eleadcrm.com's footer,
+    // on a grey band that covers the lower half of a pattern)? Then the picture doesn't matter to it.
+    const shielded = (child) => {
+      const c = child.getBoundingClientRect();
+      const x = c.left + c.width / 2;
+      const y = c.top + c.height / 2;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+      let under = false;
+      for (const e of document.elementsFromPoint(x, y)) {
+        if (e === media) return false;
+        if (e === child) under = true;
+        else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && paintedColour(getComputedStyle(e))[3] > 0.9) return true;
+      }
+      return false;
     };
     const found = [];
     let prev = media;
@@ -1449,7 +1474,7 @@
           keepAbove(child, style);
           continue;
         }
-        if (wanted) found.push(child);
+        if (wanted && !shielded(child)) found.push(child);
         else keepAbove(child, style);
       }
     }
