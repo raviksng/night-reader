@@ -1213,6 +1213,13 @@
         }
         return false;
       }
+      // A picture shown as a faint tint (Facebook's sign-in pages) lets the page's own background
+      // through, so what's on it reads against that.
+      function isFaint(media) {
+        let shown = 1;
+        for (let a = media, n = 0; a && a !== document.body && n < 5; a = composedParent(a), n++) shown *= +getComputedStyle(a).opacity;
+        return shown < 0.7;
+      }
       function overPicture(el, fixOf) {
         const t = el.getBoundingClientRect();
         const x = t.left + t.width / 2;
@@ -1225,6 +1232,7 @@
             if (e === el) continue;
           } else if (!under) continue;
           if (e === document.body || e === root) return false;
+          if (/^(VIDEO|IMG)$/.test(e.tagName) && isFaint(e)) continue;
           if (e.tagName === 'VIDEO') return true;
           if (e.tagName === 'IMG') {
             const url = e.currentSrc || e.src || '';

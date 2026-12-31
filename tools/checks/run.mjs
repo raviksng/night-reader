@@ -50,6 +50,11 @@ const PAGES = {
   '/shell.html': () => page(`${text(20)}<dialog id=shell style="filter:none !important;border:0;padding:0;margin:auto"><div id=inner style="background:#fff;color:#111;width:400px;height:200px;padding:60px">Cookies</div></dialog><script>document.querySelector('dialog').showModal()</script>`),
   '/hidden-dim.html': () => page(`${text(20)}<div id=hid style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5)"></div>`),
   '/canvas-table.html': () => page(`<div id=table style="background:#245324;height:700px;position:relative"><canvas width=900 height=650 style="position:absolute;left:100px;top:20px"></canvas></div>${text(20)}`, 'body{margin:0}'),
+  '/light-over-purple.html': () => page(`<main style="background:#fcfcfc;min-height:1500px"><div style="background:#855cd6;color:#fff;padding:40px">${'<p>Light words on the purple opening section of the page.</p>'.repeat(8)}</div><p id=onmain>Words on white</p></main>`, 'html,body{margin:0;background:#855cd6;color:#575e75}'),
+  '/anchored.html': () => page(`<section style="position:relative;height:500px;margin-top:80px"><div id=mid style="height:200px;background:#101040;color:#fff"><h2>Title</h2><div id=foot style="position:absolute;bottom:0;left:0;color:#fff;background:#222">Placed from the section's foot</div></div></section>${text(20)}`),
+  '/late-photo.html': () => page(`<header style="position:fixed;top:0;left:0;right:0;z-index:5"><a id=menu style="color:#fff;padding:20px;display:inline-block">Menu over a late photo</a></header><div id=slot style="height:420px"></div>${text(20)}<script>setTimeout(()=>{slot.innerHTML='<img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px">'},1800)</script>`, 'body{margin:0}'),
+  '/through-photo.html': () => page(`<div style="position:relative;height:420px"><div style="position:absolute;inset:0;z-index:-1;pointer-events:none"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px"></div><h1 id=through style="color:#fff;margin:0;padding:150px 60px">Light text, picture the pointer ignores</h1></div>${text(20)}`, 'body{margin:0}'),
+  '/faint-photo.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px;opacity:.15"></div></div><div><div style="position:absolute;top:100px;left:60px"><div><span id=onfaint style="color:#111">Dark text over a faint tint</span></div></div></div>${text(20)}`, 'body{margin:0}'),
   '/dark-text-photo.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px"></div></div><div><div style="position:absolute;top:100px;left:60px"><div><span id=ontop style="color:#111">Dark text over the photo</span></div></div></div>${text(20)}`, 'body{margin:0}'),
   '/empty-layer.html': () => page(`<div style="height:300px;background:#fff"></div><div id=mask style="position:absolute;top:0;left:0;width:1200px;height:300px;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.1))"></div>${text(20)}`),
   '/pseudo-dark.html': () => page(`<div id=pdark style="position:relative;z-index:0;height:400px;color:#fff"><h1>White on black</h1></div>${text(20)}`, 'body{margin:0}#pdark::after{content:"";position:absolute;inset:0;z-index:-1;background:#000}'),
@@ -224,6 +229,16 @@ check('pages', 'a dimming layer that holds its popup does not turn into a white 
 await tab.goto(A + '/shell.html'); await sleep(3500);
 const shell = await shade('inner');
 check('pages', 'a light pop-up that forbids filters on itself goes dark too', shell < 0.3, `brightness ${shell.toFixed(2)}`);
+await tab.goto(A + '/light-over-purple.html'); await sleep(3500);
+check('pages', 'a light page over a strong page colour goes dark', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread')));
+await tab.goto(A + '/anchored.html'); await sleep(3500);
+check('pages', 'a child placed from an outer block stays where it was', await tab.evaluate(() => Math.abs(document.getElementById('foot').getBoundingClientRect().bottom - document.querySelector('section').getBoundingClientRect().bottom) < 2));
+await tab.goto(A + '/late-photo.html'); await sleep(5000);
+check('pages', 'light menu text stays light over a photo that arrives late', await tab.evaluate(() => !!document.getElementById('menu').closest('[data-nightread-fix="flip"]')));
+await tab.goto(A + '/through-photo.html'); await sleep(3500);
+check('pages', 'light text stays light over a picture the pointer ignores', (await fix('through')) === 'flip');
+await tab.goto(A + '/faint-photo.html'); await sleep(3500);
+check('pages', 'dark text over a faint picture turns light with the page', (await fix('onfaint')) !== 'flip');
 await tab.goto(A + '/dark-text-photo.html'); await sleep(3500);
 check('pages', 'dark text over a photo from elsewhere stays dark', (await fix('ontop')) === 'flip');
 await tab.goto(A + '/hidden-dim.html'); await sleep(3500);
@@ -241,7 +256,7 @@ const wrapped = await shade('onwrap');
 check('pages', 'a dark wrapper holding a fixed header does not turn light', wrapped < 0.3, `brightness ${wrapped.toFixed(2)}`);
 check('pages', 'and light text on it stays light', (await fix('onwrap')) === 'flip');
 await tab.goto(A + '/over-photo.html'); await sleep(3500);
-check('pages', 'a light menu over a photo from elsewhere in the page stays light', (await fix('menu')) === 'flip');
+check('pages', 'a light menu over a photo from elsewhere in the page stays light', await tab.evaluate(() => !!document.getElementById('menu').closest('[data-nightread-fix="flip"]')));
 await tab.goto(A + '/pseudo-photo.html'); await sleep(3500);
 check('pages', 'a photo a section draws behind its text stays as designed', (await fix('pseudo')) === 'flip');
 check('pages', 'a dark gradient sized to the full width stays dark', (await fix('sized')) === 'flip');

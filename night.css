@@ -63,6 +63,12 @@
     filter: var(--nightread-undo) !important;
   }
 
+  /* White lettering on a strong mid-tone colour (a blue button) loses contrast to the softer
+     white; the colour is taken down a little to make up for it. */
+  html[data-nightread] [data-nightread-fix="flip"][data-nightread-deep]:not(:modal, :popover-open) {
+    filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important;
+  }
+
   /* Inside a flipped block, media is already the right way round... */
   html[data-nightread] [data-nightread-fix="flip"] :is(img, video, iframe, embed, object),
   /* ...and so is full-screen video, which is also drawn outside the page's filter. */

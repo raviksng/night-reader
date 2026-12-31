@@ -6,6 +6,7 @@
   const FIX = 'data-nightread-fix';
   const BACKDROP = 'data-nightread-backdrop';
   const LIFT = 'data-nightread-lift';
+  const DEEP = 'data-nightread-deep';
   const BASE = 'data-nightread-base';
   const host = location.hostname;
   // A private (Incognito) window leaves nothing behind: nothing is saved from one.
@@ -84,7 +85,7 @@
     const textSaysDark = text === null || text > 0.5;
     // Dark sites paint the page itself dark; light sites with a dark banner,
     // menu or footer don't.
-    if (isDark(pageBackground())) return textSaysDark;
+    if (isDark(pageBackground())) return textSaysDark && !lightWrapper();
     // Mostly light text on a page that never sets a background colour, drawn instead on
     // a full-window picture (like a night sky the content scrolls over), is dark too.
     const setsBackground = [document.body, root].some((el) => paintedColour(getComputedStyle(el))[3] > 0.9);
@@ -146,6 +147,30 @@
       if (style.position !== 'fixed') continue;
       if (style.backgroundImage.includes('url(')) return true;
       if ([...el.querySelectorAll('img, video')].some((m) => fillsWindow(m.getBoundingClientRect()))) return true;
+    }
+    return false;
+  }
+
+  // A strong colour behind the page that hardly shows, because one light block holds nearly
+  // everything (scratch.mit.edu: purple behind a white page).
+  function lightWrapper() {
+    const page = innerWidth * Math.max(root.scrollHeight, innerHeight);
+    let level = [document.body];
+    for (let depth = 0; level.length && depth < 8; depth++) {
+      const next = [];
+      for (const parent of level) {
+        for (const el of parent.children) {
+          const r = el.getBoundingClientRect();
+          if (r.width < innerWidth * 0.9 || r.width * r.height < page * 0.6) continue;
+          const c = paintedColour(getComputedStyle(el));
+          if (c[3] > 0.9) {
+            if (luminance(c) > 0.7) return true;
+            continue;
+          }
+          next.push(el);
+        }
+      }
+      level = next;
     }
     return false;
   }
@@ -264,6 +289,7 @@
   const parkedMedia = new Set(); // pictures that were hidden when looked at (the next slide of a carousel), watched in case they are shown
   const MAX_PARKED_MEDIA = 400;
   const MAX_FAR_CHILDREN = 200; // a parent with more children than this isn't searched for a header laid over a picture
+  const deepPending = new Map(); // blocks to mark, or unmark, as coloured mid-tone (DEEP)
   const scrimColour = new WeakMap(); // backdrop -> its own colour (night.css overrides it once tagged)
   const shadowInverted = new WeakMap(); // shadow root -> whether its contents sat in an inverted page when last scanned
   const comesFirst = new WeakSet(); // blocks laid over a picture that comes after them in the page
@@ -300,6 +326,7 @@
   shadowSheet.replaceSync(`@media screen {
     :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object),
     [${FIX}="flip"] { filter: var(--nightread-undo) !important; }
+    [${FIX}="flip"][${DEEP}] { filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important; }
     [${FIX}="flip"] :is(img, video, iframe, embed, object) { filter: none !important; }
     [${FIX}="flip"] [${FIX}="flip"] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object) {
       filter: var(--nightread-undo) !important;
@@ -500,6 +527,8 @@
         wroteStyle = true;
       }
     }
+    for (const [el, deep] of deepPending) if (el.hasAttribute(DEEP) !== deep) el.toggleAttribute(DEEP, deep);
+    deepPending.clear();
     for (const el of liftPending) {
       const lift = liftTo.get(el);
       if (!lift || !el.isConnected || el.getAttribute(FIX) !== 'flip') continue;
@@ -603,7 +632,10 @@
       if ((el.tagName === 'IMG' || el.tagName === 'VIDEO') && inverted) {
         // Only pictures shown as designed carry what's laid over them.
         if (!asPage) noteBigPicture(el);
-        if (!asPage) backdrop = flipOverlays(el, pending, fixOf, el.tagName === 'VIDEO' ? 'video' : url) === 'backdrop';
+        if (!asPage) backdrop = flipOverlays(el, pending, fixOf, el.tagName === 'VIDEO' ? 'video' : url) === 'backdrop' ||
+          (el.tagName === 'IMG' && isOpaque(url, el) && isBackdrop(url, el, el.getBoundingClientRect()));
+        if (backdrop && fixOf(el) !== 'plain') recheckAgainst(el);
+        else if (backdrop) bigPictures.delete(el);
         if (el.tagName === 'IMG') {
           // Logo- and icon-sized images only: photos are never dark ink on a clear background.
           const r = el.getBoundingClientRect();
@@ -648,6 +680,29 @@
       }
     }
 
+    // A filter also becomes what an absolutely placed child is measured from. Where that
+    // moves one (mail.yahoo.com's buttons, placed from the foot of the section around), the
+    // blocks in between can't have it.
+    if (style.position === 'absolute' && el.computedStyleMap) {
+      let between = null;
+      let a = composedParent(el);
+      for (; a && a !== root && a !== document.body; a = composedParent(a)) {
+        const s = getComputedStyle(a);
+        if (s.position !== 'static' || s.transform !== 'none') break;
+        if (fixOf(a) === 'flip') (between ||= []).push(a);
+      }
+      if (between) {
+        const from = a && a !== root && a !== document.body ? a.getBoundingClientRect() : { left: -scrollX, top: -scrollY, right: innerWidth - scrollX, bottom: innerHeight - scrollY };
+        const own = el.computedStyleMap();
+        const set = ['left', 'top', 'right', 'bottom'].filter((side) => own.get(side)?.value !== 'auto');
+        const moves = (b) => {
+          const m = b.getBoundingClientRect();
+          return set.some((side) => Math.abs(m[side] - from[side]) > 8);
+        };
+        if (set.length && between.some(moves)) unflipAround((b) => !between.includes(b) || !moves(b));
+      }
+    }
+
     // Laid over a photo: shown as designed along with it, whatever its own background.
     // If a block around it has since been kept as designed too (a whole carousel slide),
     // it already is, and flipping it again would turn it back.
@@ -663,11 +718,13 @@
     // On a page whose own background is light, which is most pages, the question never
     // arises, so the text colour isn't even read.
     const keepLightText = () => {
-      const text = hasOwnText(el) && insideInverted();
+      // (A child with `display: contents` has no box to put a filter on, so its text counts as el's.)
+      const text = (hasOwnText(el) || (bigPictures.size > 0 && el.childElementCount === 1 && getComputedStyle(el.firstElementChild).display === 'contents' && hasOwnText(el.firstElementChild))) && insideInverted();
       const light = text && isLight(style.color);
       if (light) sized?.add(el); // what lies behind it may still be loading
       // Dark text placed over a photo from elsewhere was as readable there as it will get, too.
-      const keep = light ? onDarkPage(el, fixOf) || overPicture(el, fixOf) : text && overBigPicture(el) && overPicture(el, fixOf);
+      const keep = light ? onDarkPage(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf);
+      if (light && !keep && lightText.size < 3000) lightText.add(el);
       if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
     };
     // Most elements on most pages paint nothing behind their content. Those are settled
@@ -786,6 +843,11 @@
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
     if (fix === 'flip' && photo) noteBigPicture(el);
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
+    // The softer white costs white lettering on a strong colour (a blue button) some contrast
+    // it can't spare; the colour is taken down a little to give it back.
+    const tone = fix === 'flip' && inverted && !photo && image === 'none' ? luminance(bg) : 0;
+    const deep = tone > 0.08 && tone < 0.32 && (isLight(style.color) || !hasOwnText(el));
+    if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
     if (fix !== fixOf(el)) pending.set(el, fix);
   }
 
@@ -884,10 +946,25 @@
   // Is light text lying on a picture, a video or a block kept as designed that sits elsewhere
   // in the page (a site header over a full-window video, a headline placed over a photo from a
   // separate layer)? Then it was designed against that. The browser says what is underneath.
+  const pictureShows = new WeakMap(); // each of those -> what it showed when last noted
+  const lightText = new Set(); // light text turned dark with the page, having found no picture under it
   const bigPictures = new Set(); // photos and videos wide enough to have a headline laid over them
   function noteBigPicture(media) {
     const m = media.getBoundingClientRect();
-    if (m.width >= innerWidth * 0.4 && m.height >= 200) bigPictures.add(media);
+    if (m.width < innerWidth * 0.4 || m.height < 200) return;
+    bigPictures.add(media);
+    const shows = media.currentSrc || media.src || 'block';
+    if (pictureShows.get(media) === shows) return;
+    pictureShows.set(media, shows);
+    // Text looked at before this picture came along is read again.
+    for (const el of lightText) {
+      const t = el.getBoundingClientRect();
+      if (el.isConnected && (t.left >= m.right || t.right <= m.left || t.top >= m.bottom || t.bottom <= m.top)) continue;
+      lightText.delete(el);
+      if (!el.isConnected) continue;
+      checked.delete(el);
+      queue.set(el, false);
+    }
   }
   function overBigPicture(el) {
     if (!bigPictures.size) return false;
@@ -905,7 +982,34 @@
     }
     return false;
   }
-  function overPicture(el, fixOf) {
+  // Text kept as designed because of a picture under it: read again if that picture turns out
+  // to be a plain light backdrop, which goes dark with the page.
+  const againstPicture = new Set();
+  function recheckAgainst(media) {
+    bigPictures.delete(media);
+    const m = media.getBoundingClientRect();
+    for (const el of againstPicture) {
+      const t = el.getBoundingClientRect();
+      if (el.isConnected && (t.left >= m.right || t.right <= m.left || t.top >= m.bottom || t.bottom <= m.top)) continue;
+      againstPicture.delete(el);
+      if (el.isConnected) recheckInside(el);
+    }
+  }
+  // A picture shown as a faint tint (Facebook's sign-in pages) lets the page's own background
+  // through, so what's on it reads against that.
+  function isFaint(media) {
+    let shown = 1;
+    for (let a = media, n = 0; a && a !== document.body && n < 5; a = composedParent(a), n++) shown *= +getComputedStyle(a).opacity;
+    return shown < 0.7;
+  }
+  // Light text was never meant for a light page, so for it a picture that is partly see-through
+  // (a gradient fading out at its foot), or one that couldn't be measured, will do as well.
+  const carries = (url, el, light) => {
+    if (isOpaque(url, el)) return true;
+    const facts = light && imageInfo(url, el);
+    return !!facts && !facts.ink && (facts.clear < 0.9 || facts.flat === undefined);
+  };
+  function overPicture(el, fixOf, light = false) {
     const t = el.getBoundingClientRect();
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
@@ -916,21 +1020,47 @@
         under = true;
         if (e === el) continue;
       } else if (!under) continue;
-      if (e === document.body || e === root) return false;
+      if (e === root) break;
+      if (e === document.body) {
+        // A backdrop placed behind everything (z-index: -1) comes after <body>.
+        if (paintedColour(getComputedStyle(e))[3] > 0.1) break;
+        continue;
+      }
+      if (/^(VIDEO|IMG)$/.test(e.tagName) && isFaint(e)) continue;
       if (e.tagName === 'VIDEO') return true;
       if (e.tagName === 'IMG') {
         const url = e.currentSrc || e.src || '';
         const m = e.getBoundingClientRect();
         if (m.width < 150 || m.height < 100 || looksSvg(url)) continue;
-        if (fixOf(e) !== 'ink' && isOpaque(url, el)) return true;
+        if (!/^(ink|plain)$/.test(fixOf(e)) && carries(url, el, light)) return (againstPicture.add(el), true);
         continue;
       }
       if (/^(CANVAS|IFRAME|EMBED|OBJECT)$/.test(e.tagName)) return false;
-      if (fixOf(e) === 'flip' && !overlays.has(e)) return !e.contains(el); // (its colour may be a ::before's)
+      if (fixOf(e) === 'flip' && (!overlays.has(e) || bigPictures.has(e))) return !e.contains(el); // (its colour may be a ::before's)
       const s = getComputedStyle(e);
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
-      if (paintedColour(s)[3] > 0.6) return false;
+      if (paintedColour(s)[3] > 0.6) {
+        // Part of a block kept as designed that el isn't in (tradingview.com's black opening section)?
+        for (let a = e; a && a !== root; a = composedParent(a)) if (fixOf(a) === 'flip') return !a.contains(el);
+        return false;
+      }
     }
+    // The browser leaves out what the pointer passes through, as many backdrops are set to be
+    // (zoom.us). Nothing solid was found in front of the page itself, so look for one of those.
+    for (const p of bigPictures) {
+      if (p.contains(el) || !p.isConnected || getComputedStyle(p).pointerEvents !== 'none') continue;
+      const m = p.getBoundingClientRect();
+      if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom || isFaint(p)) continue;
+      if (!(p.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !isBehind(p)) continue;
+      if (p.tagName === 'IMG' ? !/^(ink|plain)$/.test(fixOf(p)) && carries(p.currentSrc || p.src, el, light) : p.tagName === 'VIDEO' || fixOf(p) === 'flip') {
+        againstPicture.add(el);
+        return true;
+      }
+    }
+    return false;
+  }
+  function isBehind(p) {
+    for (let a = p; a && a !== document.body; a = composedParent(a)) if (+getComputedStyle(a).zIndex < 0) return true;
     return false;
   }
 
