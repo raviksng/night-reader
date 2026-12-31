@@ -38,6 +38,24 @@ const PAGES = {
 <div class="car fade"><div class="slide active" id=f1><img src="${B}/photo-light.jpg?f1"><h2>First slide</h2></div><div class=slide id=f2><img src="${B}/photo-light.jpg?f2"><h2>Second slide, fades in later</h2></div></div>
 <script>setTimeout(() => { for (const [a, b] of [['s1', 's2'], ['f1', 'f2']]) { document.getElementById(a).classList.remove('active'); document.getElementById(b).classList.add('active'); } }, 7500);</script>`,
     '.car{position:relative;height:260px;overflow:hidden;margin-bottom:16px}.slide{position:relative;height:260px;display:none}.slide.active{display:block}.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,20,60,.5),rgba(0,60,140,.9));z-index:1}.slide img{width:100%;height:260px;object-fit:cover;display:block}.slide h2{position:absolute;z-index:2;left:40px;top:100px;color:#fff;margin:0}.fade .slide{display:block;position:absolute;inset:0;opacity:0;transition:opacity .5s}.fade .slide.active{opacity:1}'),
+  // A dark page (both <html> and <body> dark) with one light card of dark text; and a dark
+  // header painted as a gradient under a see-through pattern.
+  '/dark-base.html': () => page(`<div id=pagebg style="height:60px"></div><div id=card style="background:#fff;color:#111;width:600px;margin:auto;padding:30px">${text(20)}</div>`, 'html,body{background:#212529!important;margin:0}'),
+  // A photo a section draws behind its text with ::after, and a header gradient sized "100% auto".
+  '/pseudo-photo.html': () => page(`<section id=pseudo style="position:relative;height:400px;color:#fff"><h1>Text over the photo</h1></section><div id=sized style="height:100px;color:#fff;background:linear-gradient(90deg,#1e427c,#0060a9) 0 0/100% auto">Panel</div>${text(20)}`, 'body{margin:0}#pseudo::after{content:"";position:absolute;inset:0;z-index:-1;background:url(/fixtures/photo.jpg) center/cover}'),
+  // A cookie notice's dimming drawn by ::before on a fixed layer; a dark wrapper that holds a
+  // fixed header; and a header that lies over a photo from another part of the page.
+  '/dims.html': () => page(`${text(20)}<div id=dimmer style="position:fixed;inset:0"></div>`, '#dimmer::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42)}'),
+  '/fixed-inside.html': () => page(`<div id=wrap style="background:#001935;min-height:1500px"><p id=onwrap style="color:#fff;margin:0;padding:80px 20px 20px">Light text on the wrapper</p><div style="position:fixed;top:0;left:0;right:0;height:50px;background:#001935;color:#fff">Header</div><div style="background:#fff;margin:20px">${text(20)}</div></div>`, 'body{margin:0}'),
+  '/over-photo.html': () => page(`<div><div style="height:50px;position:relative"><div style="position:absolute;z-index:3;top:60px;left:0;right:0"><div><span id=menu style="color:#fff">Menu over the photo</span></div></div></div></div><div><div><img src=/fixtures/photo.jpg style="display:block;width:1300px;height:400px"></div></div>${text(20)}`, 'body{margin:0}'),
+  // Light text on a dark picture that is <body>'s own background.
+  '/body-picture.html': () => page(`<h1 id=onpic style="color:#fff;height:80px;margin:0">Heading on the picture</h1><a id=chip style="display:inline-block;padding:10px;color:#fff;background:rgba(255,255,255,.12)">Button</a><div style="background:#fff">${text(20)}</div>`, 'body{margin:0;background:#fff url(/fixtures/photo.jpg) 0 0/1300px 300px no-repeat}'),
+  '/gradient-header.html': () => page(`<div id=hdr style="height:100px;background:url(/fixtures/pattern-see-through.png),linear-gradient(90deg,#0057a2,#0f2d52);color:#fff">Bank name</div><div id=grad style="height:100px;background:linear-gradient(90deg,#0057a2,#0f2d52);color:#fff">Plain gradient</div>${text(20)}`),
+  // Two pop-up dialogs, opened the way a cookie notice is: one dark with white text, one light.
+  // The browser draws both above the page, outside the page's filter.
+  '/dialog.html': () => page(`${text(20)}<dialog id=darkdlg style="margin:40px auto auto;background:#01324b;color:#fff">We use cookies to make this site work. <button>Accept</button></dialog>
+<dialog id=lightdlg style="margin:auto auto 40px">A light dialog with dark text.</dialog><script>for (const d of document.querySelectorAll('dialog')) d.showModal();</script>`,
+    'dialog{box-sizing:border-box;width:640px;height:220px;border:0;padding:120px 32px 32px}#lightdlg{background:#fff;color:#111}'),
   // A see-through site header that is a separate child of <body>, pulled down over the banner below it.
   '/far-header.html': (q) => page(`<header id=farheader style="position:relative;z-index:2;height:84px;${q === 'solid' ? 'background:#fff;color:#111' : 'color:#fff'}"><a style="color:inherit;line-height:84px;padding:0 40px">Health topics</a><a style="color:inherit">Outbreaks</a></header>
 <div style="position:relative;z-index:1;margin-top:-84px"><div class="${q === 'shaded' ? 'frame shaded' : 'frame'}"><img id=pic src="${B}/${q === 'pale' ? 'backdrop-soft.jpg' : 'photo.jpg'}"><h2>Headline on the banner</h2></div></div>${text(12)}`,
@@ -128,6 +146,19 @@ const on = () => tab.evaluate(() => document.documentElement.hasAttribute('data-
 const stored = () => sw.evaluate(() => chrome.storage.local.get(null));
 const toggleSite = () => sw.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); await chrome.tabs.sendMessage(t.id, { type: 'toggle-site' }); });
 const fix = (id) => tab.evaluate((id) => document.getElementById(id).getAttribute('data-nightread-fix'), id);
+// How bright a spot just inside an element's top left corner really is on screen, from 0 (black)
+// to 1 (white): a screenshot of 8 by 8 pixels, read back in the page.
+const shade = async (id) => {
+  const box = await tab.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + 12, y: r.top + 12, width: 8, height: 8 }; }, id);
+  const png = (await tab.screenshot({ clip: box })).toString('base64');
+  return tab.evaluate(async (png) => {
+    const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob());
+    const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d'); c.drawImage(bitmap, 0, 0);
+    const d = c.getImageData(0, 0, bitmap.width, bitmap.height).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+    return sum / (d.length / 4);
+  }, png);
+};
 
 // ---------------------------------------------------------------- 2. everyday behaviour
 await tab.goto(A + '/light.html?first'); await sleep(3000);
@@ -173,6 +204,33 @@ await tab.goto(A + '/icon-strip.html'); await sleep(3500);
 check('pages', 'an icon drawn through a mask is not taken for a dark block', await fix('strip') === null && await fix('maskicon') === null, `${await fix('strip')}, ${await fix('maskicon')}`);
 check('pages', 'nor is an icon cut from a wide strip and seen through a small window', await fix('plainstrip') === null, await fix('plainstrip'));
 check('pages', 'the title and menus beside such icons turn light with the page', await fix('title') === null && await fix('menus') === null, `${await fix('title')}, ${await fix('menus')}`);
+await tab.goto(A + '/dark-base.html'); await sleep(3500);
+const base = { page: await shade('pagebg'), card: await shade('card') };
+check('pages', 'a dark page with a light card keeps its dark background', base.page < 0.3, `brightness ${base.page.toFixed(2)}`);
+check('pages', 'and the light card on it goes dark', base.card < 0.3, `brightness ${base.card.toFixed(2)}`);
+await tab.goto(A + '/dims.html'); await sleep(3500);
+const dimmed = await shade('dimmer');
+check('pages', 'dimming drawn by ::before does not turn into a white haze', dimmed < 0.3, `brightness ${dimmed.toFixed(2)}`);
+await tab.goto(A + '/fixed-inside.html'); await sleep(3500);
+const wrapped = await shade('onwrap');
+check('pages', 'a dark wrapper holding a fixed header does not turn light', wrapped < 0.3, `brightness ${wrapped.toFixed(2)}`);
+check('pages', 'and light text on it stays light', (await fix('onwrap')) === 'flip');
+await tab.goto(A + '/over-photo.html'); await sleep(3500);
+check('pages', 'a light menu over a photo from elsewhere in the page stays light', (await fix('menu')) === 'flip');
+await tab.goto(A + '/pseudo-photo.html'); await sleep(3500);
+check('pages', 'a photo a section draws behind its text stays as designed', (await fix('pseudo')) === 'flip');
+check('pages', 'a dark gradient sized to the full width stays dark', (await fix('sized')) === 'flip');
+await tab.goto(A + '/body-picture.html'); await sleep(3500);
+check('pages', 'so does light text in a faint see-through button there', (await fix('chip')) === 'flip');
+check('pages', "light text on a picture behind the whole page stays light", (await fix('onpic')) === 'flip');
+await tab.goto(A + '/gradient-header.html'); await sleep(3500);
+const hdr = await fix('hdr'); // (the pattern itself is pale, so a brightness reading would depend on the spot)
+check('pages', 'a dark gradient under a see-through pattern stays dark', hdr === 'flip', `treated as ${hdr}`);
+check('pages', 'and so does a dark gradient with nothing over it', (await fix('grad')) === 'flip');
+await tab.goto(A + '/dialog.html'); await sleep(3500);
+const dlg = { dark: await shade('darkdlg'), light: await shade('lightdlg') };
+check('pages', 'a dark pop-up dialog stays dark', dlg.dark < 0.3, `brightness ${dlg.dark.toFixed(2)}`);
+check('pages', 'a light pop-up dialog goes dark with the page', dlg.light < 0.3, `brightness ${dlg.light.toFixed(2)}`);
 await tab.goto(A + '/banner.html'); await sleep(3500);
 check('pages', 'a banner with dark lettering beside coloured emblems turns light', await fix('darkletters') === 'ink', await fix('darkletters'));
 check('pages', 'a banner with white lettering is left as designed', await fix('whiteletters') !== 'ink', await fix('whiteletters'));

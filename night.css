@@ -25,12 +25,27 @@
     pointer-events: none !important;
   }
 
+  /* Where a dark page's <body> paints its own background over that layer (BASE, set by
+     content.js), it is cleared, or it would come out light. */
+  html[data-nightread][data-nightread-base] > body {
+    background: transparent !important;
+  }
+
   /* #region top-layer: left out of the Firefox build (tools/build.mjs), because Firefox
      draws these inside the page's filter already and they would be inverted twice.
      Modal dialogs and popovers are drawn in the browser's top layer, outside the
      page's filter, so they need their own. */
   html[data-nightread] :is(:modal, :popover-open) {
     filter: var(--nightread-dark) !important;
+  }
+  /* One that is dark already and kept as designed (FIX="flip") needs no filter at all:
+     there is no page filter above it to undo. The same goes for what it sees behind it. */
+  html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"] {
+    filter: none !important;
+  }
+  html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"][data-nightread-backdrop] {
+    backdrop-filter: var(--nightread-backdrop) !important;
+    -webkit-backdrop-filter: var(--nightread-backdrop) !important;
   }
   /* #endregion */
 
@@ -86,6 +101,18 @@
      a white one inverts back to a dark dimming layer. */
   html[data-nightread] [data-nightread-fix="scrim"] {
     background-color: rgb(255 255 255 / 0.6) !important;
+  }
+
+  /* The same, where ::before or ::after draws that backdrop. */
+  html[data-nightread] [data-nightread-fix="dims"]::before,
+  html[data-nightread] [data-nightread-fix="dims"]::after {
+    background-color: rgb(255 255 255 / 0.6) !important;
+  }
+
+  /* A dark block that can't be kept as designed, because it holds something fixed to the
+     window that a filter would trap: its colour gives way to the page's charcoal. */
+  html[data-nightread] [data-nightread-fix="cleared"] {
+    background: #fff !important;
   }
 
   /* A flipped block is drawn as one flat layer. Where something inside it was raised above

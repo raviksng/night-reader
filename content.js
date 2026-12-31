@@ -6,6 +6,7 @@
   const FIX = 'data-nightread-fix';
   const BACKDROP = 'data-nightread-backdrop';
   const LIFT = 'data-nightread-lift';
+  const BASE = 'data-nightread-base';
   const host = location.hostname;
   // A private (Incognito) window leaves nothing behind: nothing is saved from one.
   const privateWindow = !!chrome.extension?.inIncognitoContext;
@@ -51,6 +52,7 @@
     }
     judged = true;
     const dark = pageLooksDark();
+    clearDarkBase(dark);
     if (dark === nativeDark) return;
     nativeDark = dark;
     refresh();
@@ -63,6 +65,16 @@
       else delete darkSites[host];
       chrome.storage.local.set({ darkSites });
     });
+  }
+
+  // A dark page carrying light cards full of dark text goes dark like a light one: the cards
+  // are what's read. Its own dark background must not turn light in exchange. night.css lays
+  // charcoal over the background of <html>, but where <html> and <body> both have one,
+  // <body>'s is painted above that, so it is cleared.
+  function clearDarkBase(dark) {
+    const base = !dark && !!document.body && isDark(paintedColour(getComputedStyle(root))) && isDark(pageBackground()) &&
+      !getComputedStyle(document.body).backgroundImage.includes('url(');
+    if (base !== root.hasAttribute(BASE)) root.toggleAttribute(BASE, base);
   }
 
   function pageLooksDark() {
@@ -160,10 +172,13 @@
 
   // The colour an element paints behind its content: a solid gradient covering it counts
   // as its average colour (Amazon's dark-green header, Meow Wolf's purple page); a thin
-  // one sized as an underline doesn't.
+  // one sized as an underline doesn't. So does a solid gradient underneath a picture (a
+  // faint pattern across a bank's blue header): whether the picture hides it is asked later.
   function paintedColour(style) {
-    const image = style.backgroundImage;
-    if (!image.includes('url(') && image.includes('gradient(') && coversBox(style)) {
+    const layers = style.backgroundImage;
+    const image = layers.slice(Math.max(0, layers.lastIndexOf('url(')));
+    const size = layers.includes('url(') ? { backgroundSize: style.backgroundSize.split(', ').pop() } : style;
+    if (image.includes('gradient(') && coversBox(size)) {
       const stops = (image.match(/rgba?\([^)]*\)/g) || []).map(toRGBA);
       if (stops.length && stops.every((c) => c[3] > 0.9)) return [0, 1, 2].map((i) => stops.reduce((sum, c) => sum + c[i], 0) / stops.length).concat(1);
     }
@@ -296,6 +311,8 @@
       backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
+    [${FIX}="cleared"] { background: #fff !important; }
+    [${FIX}="dims"]::before, [${FIX}="dims"]::after { background-color: rgb(255 255 255 / 0.6) !important; }
     [${FIX}="scrim"] { background-color: rgb(255 255 255 / 0.6) !important; }
     [${FIX}="flip"][${LIFT}] { z-index: var(--nightread-z) !important; }
     [${FIX}="flip"][${LIFT}="still"] { position: relative !important; }
@@ -603,6 +620,16 @@
     if (style.position === 'fixed') {
       if (onScreen(el)) unflipAround(() => false);
       else parkedFixed.add(el);
+      // A see-through dark layer over the whole window drawn by ::before or ::after (a cookie
+      // notice's dimming) would invert into a white haze.
+      if (style.backgroundColor === 'rgba(0, 0, 0, 0)' && fillsWindow(el.getBoundingClientRect())) {
+        sized?.add(el);
+        const dims = insideInverted() && ['::before', '::after'].some((p) => drawsDarkLayer(getComputedStyle(el, p), true));
+        if (dims || fixOf(el) === 'dims') {
+          if (fixOf(el) !== 'dims') pending.set(el, 'dims');
+          return;
+        }
+      }
     }
 
     // Laid over a photo: shown as designed along with it, whatever its own background.
@@ -620,14 +647,22 @@
     // On a page whose own background is light, which is most pages, the question never
     // arises, so the text colour isn't even read.
     const keepLightText = () => {
-      darkPage ??= isDark(pageBackground());
-      const keep = darkPage && isLight(style.color) && hasOwnText(el) && insideInverted() && onDarkPage(el, fixOf);
+      const light = isLight(style.color) && hasOwnText(el) && insideInverted();
+      if (light) sized?.add(el); // what lies behind it may still be loading
+      const keep = light && (onDarkPage(el, fixOf) || overPicture(el, fixOf));
       if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
     };
     // Most elements on most pages paint nothing behind their content. Those are settled
     // here, before any of the slower questions below.
     const image = style.backgroundImage;
-    if (image === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)') return keepLightText();
+    if (image === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)') {
+      const drawn = pseudoPhoto(el);
+      if (!drawn) return keepLightText();
+      sized?.add(el);
+      const fix = insideInverted() && !noFlip.has(el) && isOpaque(drawn, el) && !imageInfo(drawn, el)?.flat ? 'flip' : null;
+      if (fix !== fixOf(el)) pending.set(el, fix);
+      return;
+    }
     sized?.add(el);
 
     // The first layer that's a picture rather than SVG (a play button can sit on top of it).
@@ -637,13 +672,13 @@
     // texture or a column background: it goes dark with the page like any other background.
     const texture = !!imageUrl && (/^repeat-[xy]$/.test(style.backgroundRepeat) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
     // Once tagged as a backdrop its computed colour is night.css's override, not its own.
-    const bg = (el.getAttribute(FIX) === 'scrim' && scrimColour.get(el)) || paintedColour(style);
+    const bg = (/^(scrim|cleared)$/.test(el.getAttribute(FIX)) && scrimColour.get(el)) || paintedColour(style);
     // Nor is a mostly see-through picture laid over a solid colour of the element's own
     // (a faint pattern across a dark header): there the colour is the background, and it
     // decides, exactly as if the pattern weren't there.
     const pattern = !!imageUrl && !texture && bg[3] > 0.9 && !isJpeg(imageUrl) && (imageInfo(imageUrl, el)?.clear ?? 0) > 0.1;
     const photo = !!imageUrl && !texture && !pattern;
-    if (!photo && bg[3] <= 0.1) return keepLightText();
+    if (!photo && (bg[3] <= 0.1 || (bg[3] <= 0.3 && style.position !== 'fixed'))) return keepLightText();
     const inverted = insideInverted();
 
     const box = el.getBoundingClientRect();
@@ -656,14 +691,22 @@
       // A mostly see-through picture (decorative stripes, a cut-out) isn't a backdrop:
       // kept as designed, its text would sit over the page's own background, which is
       // dark here. JPEGs can't be see-through; anything else is measured.
-      const seeThrough = !isJpeg(imageUrl) && (imageInfo(imageUrl, el)?.clear ?? 0) > 0.1;
+      // One that couldn't be measured (too big, or served through a redirect) is taken for a
+      // photo when it fills a wide block: a real photo shown as a negative is the worse mistake.
+      const facts = imageInfo(imageUrl, el);
+      const unread = facts?.clear === 1 && facts.flat === undefined && box.width >= innerWidth * 0.6 && box.height >= 200 && !/\.(png|gif)([?#]|$)/i.test(imageUrl);
+      const seeThrough = !isJpeg(imageUrl) && !unread && (facts?.clear ?? 0) > 0.1;
       // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
       // (A plain backdrop isn't kept either: it goes dark with the page.)
       if (inverted && photoSized && !ink && !seeThrough) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) ? null : 'flip';
     } else if (bg[3] > 0.9 && box.width >= 24 && box.height >= 14 && !isShape(style) && !isIconInWindow(el, box)) {
       // Anything from a button or code block up to a whole dark page wrapper.
       const lum = luminance(bg);
-      if (!inverted) {
+      if (inverted && image === 'none' && lum < 0.2 && +style.opacity < 0.95 && /^(fixed|absolute)$/.test(style.position) && fillsWindow(box)) {
+        // A dark layer dimming the whole window by its opacity: a backdrop, not a block.
+        fix = 'scrim';
+        scrimColour.set(el, bg);
+      } else if (!inverted) {
         // A light card or button inside a block kept dark: darken it as well.
         if (lum > 0.5) fix = 'flip';
       } else if (lum < 0.2) {
@@ -685,7 +728,12 @@
         scrimColour.set(el, bg);
       }
     }
-    if (fix === 'flip' && noFlip.has(el)) fix = null;
+    if (fix === 'flip' && noFlip.has(el)) {
+      // It can't be kept as designed. Its picture inverts with the page, but a plain dark
+      // colour needn't turn light: it is cleared to the page's charcoal instead.
+      fix = !photo && luminance(bg) < 0.2 ? 'cleared' : null;
+      if (fix) scrimColour.set(el, bg);
+    }
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
     if (fix !== fixOf(el)) pending.set(el, fix);
@@ -746,7 +794,7 @@
     return wantUndo === cssUndo ? null : wantUndo ? 'undo' : 'plain';
   }
 
-  const coversBox = (style) => /^(auto|auto auto|cover|100% 100%)$/.test(style.backgroundSize);
+  const coversBox = (style) => /^(auto|auto auto|cover|contain|100%|100% auto|auto 100%|100% 100%)$/.test(style.backgroundSize);
   const hasOwnText = (el) => {
     for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === Node.TEXT_NODE && n.data.trim()) return true;
     return false;
@@ -762,15 +810,73 @@
     return light;
   };
 
-  // Does el sit straight on the page's own background, and is that background dark?
+  // night.css lays charcoal over the page's own background, so light text sitting straight on
+  // it must stay light wherever it was light by design: on a dark background, and on a picture
+  // set as <body>'s background (dictionary.com's blue band), which that charcoal hides.
+  function baseCarriesLightText() {
+    if (isDark(pageBackground())) return true;
+    if (!document.body || !getComputedStyle(document.body).backgroundImage.includes('url(')) return false;
+    const own = getComputedStyle(root);
+    return own.backgroundImage === 'none' && toRGBA(own.backgroundColor)[3] <= 0.1;
+  }
+
+  // Does el sit straight on the page's own background, and was light text at home there?
   function onDarkPage(el, fixOf) {
-    if (!isDark(pageBackground())) return false;
     for (let a = composedParent(el); a && a !== document.body && a !== root; a = composedParent(a)) {
       if (fixOf(a) === 'flip') return false;
+      if (fixOf(a) === 'cleared') return true;
       const s = getComputedStyle(a);
       if (toRGBA(s.backgroundColor)[3] > 0.1 || s.backgroundImage !== 'none') return false;
     }
-    return true;
+    return (darkPage ??= baseCarriesLightText());
+  }
+
+  // Is light text lying on a picture, a video or a block kept as designed that sits elsewhere
+  // in the page (a site header over a full-window video, a headline placed over a photo from a
+  // separate layer)? Then it was designed against that. The browser says what is underneath.
+  function overPicture(el, fixOf) {
+    const t = el.getBoundingClientRect();
+    const x = t.left + t.width / 2;
+    const y = t.top + t.height / 2;
+    if (!t.width || !t.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+    let under = false;
+    for (const e of document.elementsFromPoint(x, y)) {
+      if (e === el || e.contains(el) || (e.shadowRoot && e.shadowRoot === el.getRootNode())) {
+        under = true;
+        if (e === el) continue;
+      } else if (!under) continue;
+      if (e === document.body || e === root) return false;
+      if (e.tagName === 'VIDEO') return true;
+      if (e.tagName === 'IMG') {
+        const url = e.currentSrc || e.src || '';
+        const m = e.getBoundingClientRect();
+        if (m.width < 150 || m.height < 100 || looksSvg(url)) continue;
+        if (fixOf(e) !== 'ink' && isOpaque(url, el)) return true;
+        continue;
+      }
+      if (/^(CANVAS|IFRAME|EMBED|OBJECT)$/.test(e.tagName)) return false;
+      const s = getComputedStyle(e);
+      if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
+      if (fixOf(e) === 'flip') return !e.contains(el);
+      if (paintedColour(s)[3] > 0.6) return false;
+    }
+    return false;
+  }
+
+  // The photo a wide block draws behind its content with ::before or ::after (deltamath.com's
+  // opening section). Such a picture can't be handled by itself, so the block is. Asked only
+  // of blocks big enough to be one, because it takes two more looks at the styles.
+  function pseudoPhoto(el) {
+    const box = el.getBoundingClientRect();
+    if (box.width < innerWidth * 0.6 || box.height < 200 || box.height > innerHeight * 1.5) return null;
+    for (const p of ['::before', '::after']) {
+      const s = getComputedStyle(el, p);
+      if (s.content === 'none' || s.position !== 'absolute' || !s.backgroundImage.includes('url(') || +s.opacity < 0.9) continue;
+      if (parseFloat(s.width) < box.width * 0.9 || parseFloat(s.height) < box.height * 0.9) continue;
+      const url = [...s.backgroundImage.matchAll(/url\("?(.*?)"?\)/g)].map((m) => m[1]).find((u) => !looksSvg(u));
+      if (url) return url;
+    }
+    return null;
   }
 
   // A see-through dark layer: a dimming colour or a dark-to-clear gradient, the kind
@@ -825,7 +931,7 @@
       overlays.add(el);
       if (!keptOver.has(media)) keptOver.set(media, new Set());
       keptOver.get(media).add(el);
-      if (el.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING) comesFirst.add(el);
+      if (el.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING || +getComputedStyle(media).zIndex > 0 || +getComputedStyle(composedParent(media) || media).zIndex > 0) comesFirst.add(el);
       if (fixOf(el) !== 'flip') pending.set(el, 'flip');
       recheckInside(el); // what's inside is now shown as designed
     };
