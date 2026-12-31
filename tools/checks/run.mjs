@@ -62,6 +62,9 @@ const PAGES = {
   '/body-photo.html': () => page(`<div style="padding:60px;color:#fff"><h1 id=onbody>Light words on a photo set on the page itself</h1></div>${text(10)}`, 'html{background:#fff}body{margin:0;background:url(/fixtures/photo.jpg) center/cover;min-height:900px}'),
   '/solid-wrap.html': () => page(`<div id=wrap style="position:absolute;inset:0;background:#3f2a56 linear-gradient(287deg,#7a4183,#3f2a56)"><div style="position:absolute;top:220px;left:0;right:0;bottom:0;background:#f2f5f6"></div></div><div style="position:relative;color:#fff;padding:60px"><h1 id=onwrap>Title on the purple band</h1></div>`, 'body{margin:0}'),
   '/shielded.html': () => page(`<img src=/fixtures/photo.jpg style="position:absolute;top:0;left:0;width:100%;height:800px"><div style="position:absolute;top:380px;left:0;right:0;height:520px;background:#f5f5f5"></div><div style="height:700px"></div><footer id=foot2 style="position:relative;color:#000;padding:10px">Small print on the grey band</footer>`, 'body{margin:0}'),
+  '/text-first.html': () => page(`<div style="height:360px;position:relative"><div style="position:absolute;top:60px;left:40px"><h1 id=first style="color:#000;margin:0">Dark headline that comes first</h1></div><div style="height:360px;background:url(/fixtures/bright.jpg) center/cover"></div></div>${text(20)}`, 'body{margin:0}'),
+  '/dark-cookies.html': () => page(`${text(40, 'Light text on a dark page. ')}<div style="position:fixed;left:0;right:0;bottom:0;height:160px;background:#fff;color:#111">We use cookies</div>`, 'body{background:#101014;color:#eee}'),
+  '/nested.html': () => page(`<div style="position:relative;height:500px;background:url(/fixtures/bright.jpg) center/cover"><div id=ncard style="position:relative;background:#fff;width:400px;margin:0 80px;padding:40px"><button id=nred style="background:#c00;color:#fff;width:200px;height:46px;border:0">Sign in</button></div></div>${text(20)}`, 'body{margin:0}'),
   '/white-panel.html': () => page(`<div id=login style="width:560px;height:660px;margin:60px auto;background:#fff;color:#0b2b26"><h2>Sign in</h2><input><input></div>`, 'body{margin:0;background:#04302a;color:#fff}'),
   '/see-through.html': () => page(`<section style="position:relative;height:420px"><img src=/fixtures/photo.jpg style="position:absolute;inset:0;width:100%;height:420px"><div id=pane style="position:absolute;left:80px;top:120px;width:700px;height:120px;background:rgba(255,255,255,.7);color:#111"><b id=label>Find a cruise by destination</b></div></section><div id=bar style="background:rgba(0,0,0,.6);color:#fff;padding:10px">Score bar</div>${text(20)}`, 'body{margin:0}'),
   '/card-first.html': () => page(`<div style="position:relative;height:420px"><div id=card style="position:absolute;top:40px;left:60px;width:300px;height:200px;background:#ffdb00;color:#111">A card that comes first</div><img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px"></div>${text(20)}`, 'body{margin:0}'),
@@ -262,6 +265,19 @@ await tab.goto(A + '/solid-wrap.html'); await sleep(3500);
 check('pages', 'a solid coloured wrapper is a block, not a dimming layer', (await fix('wrap')) === 'flip' && (await fix('onwrap')) !== null);
 await tab.goto(A + '/shielded.html'); await sleep(3500);
 check('pages', 'text on a solid band over a picture turns light with the band', (await fix('foot2')) !== 'flip');
+await tab.goto(A + '/text-first.html'); await sleep(3500);
+check('pages', 'a headline that comes before its picture stays in front of it', await tab.evaluate(() => { const r = document.getElementById('first').getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + 20)?.id === 'first'; }));
+await tab.goto(A + '/dark-cookies.html'); await sleep(3500);
+check('pages', 'a dark page with a white cookie bar is left alone', await tab.evaluate(() => !document.documentElement.hasAttribute('data-nightread')));
+await tab.goto(A + '/nested.html'); await sleep(3500);
+{
+  const at = await tab.evaluate(() => { const b = document.getElementById('nred').getBoundingClientRect(), c = document.getElementById('ncard').getBoundingClientRect(); return [b.left + 8, b.top + 8, c.left + 8, c.top + 8]; });
+  const [red, card] = await Promise.all([[at[0], at[1]], [at[2], at[3]]].map(async ([x, y]) => {
+    const png = (await tab.screenshot({ clip: { x, y, width: 1, height: 1 } })).toString('base64');
+    return tab.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = new OffscreenCanvas(1, 1).getContext('2d'); c.drawImage(i, 0, 0); return [...c.getImageData(0, 0, 1, 1).data]; }, png);
+  }));
+  check('pages', 'a red button two blocks deep is still red', red[0] - red[2] > 20 && red[0] - card[0] > 30, `${red} on ${card}`);
+}
 await tab.goto(A + '/white-panel.html'); await sleep(3500);
 check('pages', 'a dark page that is mostly a white panel goes dark', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread')));
 await tab.goto(A + '/see-through.html'); await sleep(3500);

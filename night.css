@@ -63,9 +63,23 @@
     filter: var(--nightread-undo) !important;
   }
 
+  /* Blocks inside blocks take turns: a light card inside a block kept as designed is darkened
+     the way the page is, a coloured button inside that card is kept again, and so on. Using
+     the same filter each time would add its contrast up until colours are lost (a red button
+     two blocks deep came out black). */
+  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
+    filter: var(--nightread-dark) !important;
+  }
+  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
+    filter: var(--nightread-undo) !important;
+  }
+  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
+    filter: var(--nightread-dark) !important;
+  }
+
   /* White lettering on a strong mid-tone colour (a blue button) loses contrast to the softer
      white; the colour is taken down a little to make up for it. */
-  html[data-nightread] [data-nightread-fix="flip"][data-nightread-deep]:not(:modal, :popover-open) {
+  html[data-nightread] [data-nightread-fix="flip"][data-nightread-deep]:not(#nr, :modal, :popover-open) {
     filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important;
   }
 

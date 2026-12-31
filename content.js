@@ -81,7 +81,7 @@
     if (!bodyPhoto && document.body && !root.hasAttribute(BASE)) {
       const own = getComputedStyle(document.body);
       const url = /url\("?(.*?)"?\)/.exec(own.backgroundImage)?.[1];
-      bodyPhoto = !!url && !looksSvg(url) && coversBox(own) && toRGBA(getComputedStyle(root).backgroundColor)[3] > 0.1;
+      bodyPhoto = !!url && !looksSvg(url) && coversBox(own) && (toRGBA(getComputedStyle(root).backgroundColor)[3] > 0.1 || getComputedStyle(root).backgroundImage !== 'none');
     }
     const base = !dark && !!document.body && (bodyPhoto || (isDark(paintedColour(getComputedStyle(root))) && isDark(pageBackground()) &&
       !getComputedStyle(document.body).backgroundImage.includes('url(')));
@@ -171,7 +171,11 @@
     let lit = 0;
     for (let i = 0; i < 48; i++) {
       const owner = backgroundOwnerAt(innerWidth * ((i % 8) + 0.5) / 8, innerHeight * (Math.floor(i / 8) + 0.5) / 6);
-      if (owner && luminance(toRGBA(getComputedStyle(owner).backgroundColor)) > 0.7) lit++;
+      if (!owner || luminance(toRGBA(getComputedStyle(owner).backgroundColor)) <= 0.7) continue;
+      // Cookie bars and other things pinned to the window aren't the page.
+      let pinned = false;
+      for (let a = owner; a && a !== document.body && !pinned; a = composedParent(a)) pinned = pinnedLayer(a);
+      if (!pinned) lit++;
     }
     return lit / 48;
   }
@@ -360,7 +364,9 @@
   shadowSheet.replaceSync(`@media screen {
     :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object),
     [${FIX}="flip"] { filter: var(--nightread-undo) !important; }
-    [${FIX}="flip"][${DEEP}] { filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important; }
+    [${FIX}="flip"] [${FIX}="flip"] { filter: var(--nightread-dark) !important; }
+    [${FIX}="flip"] [${FIX}="flip"] [${FIX}="flip"] { filter: var(--nightread-undo) !important; }
+    [${FIX}="flip"][${DEEP}]:not(#nr) { filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important; }
     [${FIX}="flip"] :is(img, video, iframe, embed, object) { filter: none !important; }
     [${FIX}="flip"] [${FIX}="flip"] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object) {
       filter: var(--nightread-undo) !important;
@@ -689,7 +695,9 @@
     };
     // A canvas (maps, charts, Google Docs) inverts nicely with the page, so a dark
     // block that's mostly canvas, like the black frame behind a map, stays unflipped.
-    if (el.tagName === 'CANVAS') {
+    // Not so a canvas that is only decoration (gitlab.com's animated dots): it belongs to
+    // the block it decorates.
+    if (el.tagName === 'CANVAS' && !isDecoration(el)) {
       sized?.add(el);
       const area = (r) => r.width * r.height;
       const canvas = area(el.getBoundingClientRect());
@@ -984,7 +992,7 @@
     // The softer white costs white lettering on a strong colour (a blue button) some contrast
     // it can't spare; the colour is taken down a little to give it back.
     const tone = fix === 'flip' && inverted && !photo && image === 'none' ? luminance(bg) : 0;
-    const deep = tone > 0.08 && tone < 0.32 && (isLight(style.color) || !(hasOwnText(el) || el.tagName === 'INPUT'));
+    const deep = tone > 0.14 && tone < 0.32 && (isLight(style.color) || !(hasOwnText(el) || el.tagName === 'INPUT'));
     if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
     const dim = photo && fix === 'flip' && glares(imageUrl, el, box) ? 'undo' : null;
     if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
@@ -1097,7 +1105,7 @@
   // What a text box holds is drawn in its own colour too.
   const holdsValue = (el) => (el.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|image|hidden)$/.test(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
 
-  const coversBox = (style) => /^(auto|auto auto|cover|contain|100%|100% auto|auto 100%|100% 100%)$/.test(style.backgroundSize);
+  const coversBox = (style) => style.backgroundSize.split(', ').every((size) => /^(auto|auto auto|cover|contain|100%|100% auto|auto 100%|100% 100%)$/.test(size));
   const hasOwnText = (el) => {
     for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === Node.TEXT_NODE && n.data.trim()) return true;
     return false;
@@ -1198,6 +1206,7 @@
     for (let a = media, n = 0; a && a !== document.body && n < 5; a = composedParent(a), n++) shown *= +getComputedStyle(a).opacity;
     return shown < 0.7;
   }
+  const isDecoration = (canvas) => getComputedStyle(canvas).pointerEvents === 'none' || !!canvas.closest('[aria-hidden="true"]');
   const keptDrawings = new Set(); // drawings to mark as kept at the end of this pass
   const outerDrawing = (e) => {
     while (e.ownerSVGElement) e = e.ownerSVGElement;
@@ -1242,6 +1251,7 @@
         if (!/^(ink|plain)$/.test(fixOf(e)) && carries(url, el, light)) return (againstPicture.add(el), true);
         continue;
       }
+      if (e.tagName === 'CANVAS' && isDecoration(e)) continue;
       if (/^(CANVAS|IFRAME|EMBED|OBJECT)$/.test(e.tagName)) return false;
       // Light text over a large drawing in a strong colour (desmos.com's blue wave): both are kept.
       if (light && e instanceof SVGElement) {
@@ -1474,8 +1484,8 @@
           keepAbove(child, style);
           continue;
         }
+        keepAbove(child, style);
         if (wanted && !shielded(child)) found.push(child);
-        else keepAbove(child, style);
       }
     }
     found.push(...laidOverFromAfar(prev, a));
