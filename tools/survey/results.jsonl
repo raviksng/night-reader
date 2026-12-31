@@ -1951,3 +1951,328 @@
 {"rank":1796,"url":"https://myaccount.edfinancial.studentaid.gov","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://myaccoun","at":"2026-12-31T18:29Z","build":"e75e9d2b"}
 {"rank":1797,"url":"https://authenticate2.edfinancial.studentaid.gov","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://authenti","at":"2026-12-31T18:29Z","build":"e75e9d2b"}
 {"rank":1789,"url":"https://www.jpost.com","verdict":"could not test","kind":"other","why":"error page.screenshot: Timeout 25000ms exceeded.","at":"2026-12-31T18:29Z","build":"e75e9d2b"}
+{"rank":1798,"url":"https://auth.nelnet.studentaid.gov","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:20Z","build":"e75e9d2b"}
+{"rank":1799,"url":"https://myaccount.mohela.studentaid.gov","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://myaccoun","at":"2026-12-31T19:21Z","build":"e75e9d2b"}
+{"rank":1800,"url":"https://sso.dickssportinggoods.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:21Z","build":"e75e9d2b"}
+{"rank":1801,"url":"https://venmo.com","verdict":"pass","at":"2026-12-31T19:21Z","build":"e75e9d2b"}
+{"rank":1802,"url":"https://help.venmo.com","verdict":"pass","at":"2026-12-31T19:21Z","build":"e75e9d2b"}
+{"rank":1804,"url":"https://dashboard.mailerlite.com","verdict":"fail","reasons":["text harder"],"at":"2026-12-31T19:21Z","build":"e75e9d2b"}
+{"rank":1805,"url":"https://www.studocu.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1803,"url":"https://www.britishairways.com","verdict":"could not test","kind":"other","why":"error timeout collect","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1806,"url":"https://www.cosmopolitan.com","verdict":"pass","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1807,"url":"https://boardgamegeek.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1808,"url":"https://www.bible.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1809,"url":"https://fm.info6.citi.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1810,"url":"https://app9.greenhouse.io","verdict":"pass","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1811,"url":"https://job-boards.greenhouse.io","verdict":"pass","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1812,"url":"https://www.turnitin.com","verdict":"could not test","kind":"refused","why":"refused","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1813,"url":"https://www.seattletimes.com","verdict":"could not test","kind":"refused","why":"refused","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1815,"url":"https://www.farfetch.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1814,"url":"https://beeg.com","verdict":"adult","at":"2026-12-31T19:22Z","build":"e75e9d2b"}
+{"rank":1816,"url":"https://login.paylocity.com","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1817,"url":"https://app.paylocity.com","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1818,"url":"https://benefits.paylocity.com","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1819,"url":"https://recruiting.paylocity.com","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1820,"url":"https://webtime2.paylocity.com","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1821,"url":"https://go.paylocity.com","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1822,"url":"https://emojipedia.org","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1823,"url":"https://locations.michaels.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1824,"url":"https://brightspace.vanderbilt.edu","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1825,"url":"https://www.kia.com","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1827,"url":"https://www.dhgate.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1826,"url":"https://www.nj.gov","verdict":"pass","at":"2026-12-31T19:23Z","build":"e75e9d2b"}
+{"rank":1828,"url":"https://www.nespresso.com","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nesp","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1829,"url":"https://www.snopes.com","verdict":"pass","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1830,"url":"https://www.cbs.com","verdict":"pass","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1832,"url":"https://mybmv.bmv.in.gov","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1831,"url":"https://www.in.gov","verdict":"pass","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1833,"url":"https://uplink.in.gov","verdict":"pass","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1834,"url":"https://learningsuite.byu.edu","verdict":"pass","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1835,"url":"https://www.justwatch.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1837,"url":"https://ew.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 402)","at":"2026-12-31T19:24Z","build":"e75e9d2b"}
+{"rank":1836,"url":"https://canvas.ucsc.edu","verdict":"fail","reasons":["not dark"],"at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1839,"url":"https://fnol.progressive.com","verdict":"pass","at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1840,"url":"https://www.vistaprint.com","verdict":"pass","at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1838,"url":"https://account.apps.progressive.com","verdict":"fail","reasons":["not dark","dark turned light"],"at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1841,"url":"https://www.aetna.com","verdict":"pass","at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1842,"url":"https://health.aetna.com","verdict":"pass","at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1843,"url":"https://www.casio.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1844,"url":"https://flex.securly.com","verdict":"pass","at":"2026-12-31T19:25Z","build":"e75e9d2b"}
+{"rank":1845,"url":"https://www.pa.gov","verdict":"pass","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1846,"url":"https://www.compass.dhs.pa.gov","verdict":"pass","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1848,"url":"https://sportsbook.draftkings.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1847,"url":"https://www.palottery.pa.gov","verdict":"pass","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1849,"url":"https://myaccount.draftkings.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1850,"url":"https://www.remitly.com","verdict":"pass","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1851,"url":"https://abc.com","verdict":"pass","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1852,"url":"https://preply.com","verdict":"pass","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1854,"url":"https://iam.pearson.com","verdict":"pass","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1855,"url":"https://login.pearson.com","verdict":"could not test","kind":"refused","why":"refused","at":"2026-12-31T19:26Z","build":"e75e9d2b"}
+{"rank":1853,"url":"https://www.foxsports.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1856,"url":"https://mylabmastering.pearson.com","verdict":"pass","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1857,"url":"https://mylab.pearson.com","verdict":"pass","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1858,"url":"https://session.chemistry-mastering.pearson.com","verdict":"pass","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1860,"url":"https://session.physics-mastering.pearson.com","verdict":"pass","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1859,"url":"https://mylabschool.pearson.com","verdict":"pass","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1862,"url":"https://www.yesstyle.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1863,"url":"https://canvas.nd.edu","verdict":"pass","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1861,"url":"https://www.popsci.com","verdict":"pass","at":"2026-12-31T19:27Z","build":"e75e9d2b"}
+{"rank":1864,"url":"https://www.barrons.com","verdict":"could not test","kind":"human","why":"nothing to see (status 401)","at":"2026-12-31T19:28Z","build":"e75e9d2b"}
+{"rank":1865,"url":"https://www.xda-developers.com","verdict":"pass","at":"2026-12-31T19:28Z","build":"e75e9d2b"}
+{"rank":1867,"url":"https://secure.newegg.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:28Z","build":"e75e9d2b"}
+{"rank":1866,"url":"https://www.westernunion.com","verdict":"pass","at":"2026-12-31T19:28Z","build":"e75e9d2b"}
+{"rank":1869,"url":"https://www.usbank.com","verdict":"pass","at":"2026-12-31T19:28Z","build":"e75e9d2b"}
+{"rank":1870,"url":"https://onlinebanking.usbank.com","verdict":"pass","at":"2026-12-31T19:29Z","build":"e75e9d2b"}
+{"rank":1871,"url":"https://kenton.schoology.com","verdict":"pass","at":"2026-12-31T19:29Z","build":"e75e9d2b"}
+{"rank":1872,"url":"https://littlerocksd.schoology.com","verdict":"pass","at":"2026-12-31T19:29Z","build":"e75e9d2b"}
+{"rank":1873,"url":"https://d93schools.schoology.com","verdict":"pass","at":"2026-12-31T19:29Z","build":"e75e9d2b"}
+{"rank":1874,"url":"https://dysart.schoology.com","verdict":"pass","at":"2026-12-31T19:29Z","build":"e75e9d2b"}
+{"rank":1875,"url":"https://fcps1.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1868,"url":"https://www.metacritic.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1876,"url":"https://centennial.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1877,"url":"https://harmonytx.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1878,"url":"https://asd20.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1879,"url":"https://wcsd.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1880,"url":"https://accessvl.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1881,"url":"https://newarkcharter.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1882,"url":"https://hcps.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1883,"url":"https://emufsd.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1884,"url":"https://pusdschools.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1885,"url":"https://lvjusd.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1886,"url":"https://myips.schoology.com","verdict":"pass","at":"2026-12-31T19:30Z","build":"e75e9d2b"}
+{"rank":1888,"url":"https://eriesd.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1887,"url":"https://portsmouth.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1889,"url":"https://psd401.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1890,"url":"https://aopcatholicschools.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1891,"url":"https://irsd.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1892,"url":"https://bryanisd.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1893,"url":"https://pennsbury.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1894,"url":"https://pausd.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1895,"url":"https://appo.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1896,"url":"https://wilson.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1897,"url":"https://campbellcounty.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1898,"url":"https://epiccharterschools.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1899,"url":"https://manatee.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1900,"url":"https://lwcs.schoology.com","verdict":"pass","at":"2026-12-31T19:31Z","build":"e75e9d2b"}
+{"rank":1901,"url":"https://parkland.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1903,"url":"https://ohiocounty.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1904,"url":"https://sylvania.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1905,"url":"https://worthington.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1902,"url":"https://edinaschools.schoology.com","verdict":"fail","reasons":["not dark"],"at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1907,"url":"https://flaglerschools.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1906,"url":"https://mcssk12.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1908,"url":"https://olympia.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1909,"url":"https://conwaysd.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1910,"url":"https://nps.schoology.com","verdict":"pass","at":"2026-12-31T19:32Z","build":"e75e9d2b"}
+{"rank":1911,"url":"https://phasd.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1912,"url":"https://brownsburg.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1913,"url":"https://masonohioschools.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1914,"url":"https://pts.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1915,"url":"https://clevelandmetro.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1916,"url":"https://d303.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1917,"url":"https://mukilteo.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1918,"url":"https://ksd.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1919,"url":"https://ud.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1920,"url":"https://bcps.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1921,"url":"https://fortbendisd.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1922,"url":"https://olentangy.schoology.com","verdict":"pass","at":"2026-12-31T19:33Z","build":"e75e9d2b"}
+{"rank":1923,"url":"https://tomballisd.schoology.com","verdict":"pass","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1925,"url":"https://makerworld.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1924,"url":"https://www.harpersbazaar.com","verdict":"pass","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1926,"url":"https://www.manualslib.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1927,"url":"https://gofile.io","verdict":"pass","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1928,"url":"https://zeta-ai.io","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1929,"url":"https://www.mass.gov","verdict":"pass","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1930,"url":"https://id.churchofjesuschrist.org","verdict":"pass","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1931,"url":"https://canvas.gmu.edu","verdict":"pass","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1932,"url":"https://bookshop.org","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1933,"url":"https://canvas.emory.edu","verdict":"pass","at":"2026-12-31T19:34Z","build":"e75e9d2b"}
+{"rank":1934,"url":"https://www.myfitnesspal.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1936,"url":"https://login.kroger.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1935,"url":"https://www.remove.bg","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1937,"url":"https://bmvonline.dps.ohio.gov","verdict":"pass","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1938,"url":"https://ssp.benefits.ohio.gov","verdict":"pass","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1939,"url":"https://ohid.verify.ohio.gov","verdict":"pass","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1941,"url":"https://ohid.ohio.gov","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1942,"url":"https://appgateway.drc.ohio.gov","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1940,"url":"https://unemployment.cmt.ohio.gov","verdict":"fail","reasons":["text harder"],"at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1943,"url":"https://www.chanel.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:35Z","build":"e75e9d2b"}
+{"rank":1944,"url":"https://atlas.taboolanews.com","verdict":"pass","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1945,"url":"https://www.fubo.tv","verdict":"pass","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1946,"url":"https://www.classdojo.com","verdict":"pass","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1947,"url":"https://student.classdojo.com","verdict":"pass","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1948,"url":"https://teach.classdojo.com","verdict":"pass","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1949,"url":"https://www.verywellhealth.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 402)","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1951,"url":"https://mobalytics.gg","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1950,"url":"https://m.webtoons.com","verdict":"pass","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1953,"url":"https://fansly.com","verdict":"adult","at":"2026-12-31T19:36Z","build":"e75e9d2b"}
+{"rank":1954,"url":"https://my.ionos.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1955,"url":"https://ibispaint.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1952,"url":"https://bleacherreport.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1956,"url":"https://fan.hudl.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1957,"url":"https://app.hudl.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1958,"url":"https://identity.hudl.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1960,"url":"https://ne.specialeducation.powerschool.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1959,"url":"https://www.popularmechanics.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1961,"url":"https://al.specialeducation.powerschool.com","verdict":"pass","at":"2026-12-31T19:37Z","build":"e75e9d2b"}
+{"rank":1963,"url":"https://in.specialprograms.powerschool.com","verdict":"pass","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1962,"url":"https://auth.powerschool.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1964,"url":"https://pa.specialprograms.powerschool.com","verdict":"pass","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1965,"url":"https://www.michigan.gov","verdict":"pass","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1966,"url":"https://miloginci.michigan.gov","verdict":"pass","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1967,"url":"https://www.bricklink.com","verdict":"could not test","kind":"human","why":"nothing to see (status 405)","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1968,"url":"https://elearn.ucr.edu","verdict":"pass","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1969,"url":"https://steamdb.info","verdict":"could not test","kind":"refused","why":"refused","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1971,"url":"https://canvas.uic.edu","verdict":"pass","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1970,"url":"https://www.inaturalist.org","verdict":"pass","at":"2026-12-31T19:38Z","build":"e75e9d2b"}
+{"rank":1973,"url":"https://www.experian.com","verdict":"pass","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1974,"url":"https://www.overleaf.com","verdict":"pass","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1975,"url":"https://www.swarovski.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1972,"url":"https://www.theknot.com","verdict":"pass","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1976,"url":"https://rutracker.org","verdict":"pass","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1977,"url":"https://buyee.jp","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1979,"url":"https://www.usaa.com","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.usaa","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1980,"url":"https://mobile.usaa.com","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://mobile.u","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1981,"url":"https://www.viator.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2026-12-31T19:39Z","build":"e75e9d2b"}
+{"rank":1978,"url":"https://www.prodigygame.com","verdict":"fail","reasons":["text harder"],"at":"2026-12-31T19:40Z","build":"e75e9d2b"}
+{"rank":1982,"url":"https://www.marthastewart.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 402)","at":"2026-12-31T19:40Z","build":"e75e9d2b"}
+{"rank":1984,"url":"https://bambulab.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:40Z","build":"e75e9d2b"}
+{"rank":1983,"url":"https://www.clover.com","verdict":"pass","at":"2026-12-31T19:40Z","build":"e75e9d2b"}
+{"rank":1986,"url":"https://perchance.org","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:40Z","build":"e75e9d2b"}
+{"rank":1987,"url":"https://www.g2a.com","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.g2a.","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1985,"url":"https://us.store.bambulab.com","verdict":"pass","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1988,"url":"https://reading.amplify.com","verdict":"pass","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1989,"url":"https://fluency.amplify.com","verdict":"pass","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1991,"url":"https://www.polygon.com","verdict":"pass","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1990,"url":"https://classroom.amplify.com","verdict":"pass","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1992,"url":"https://www.nerdwallet.com","verdict":"pass","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1993,"url":"https://kotaku.com","verdict":"pass","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1994,"url":"https://www.planetminecraft.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:41Z","build":"e75e9d2b"}
+{"rank":1996,"url":"https://link.me","verdict":"fail","reasons":["text harder"],"at":"2026-12-31T19:42Z","build":"e75e9d2b"}
+{"rank":1995,"url":"https://www.pcgamer.com","verdict":"could not test","kind":"other","why":"error page.screenshot: Timeout 25000ms exceeded.","at":"2026-12-31T19:42Z","build":"e75e9d2b"}
+{"rank":1998,"url":"https://www.tomsguide.com","verdict":"pass","at":"2026-12-31T19:43Z","build":"e75e9d2b"}
+{"rank":1997,"url":"https://www.zazzle.com","verdict":"pass","at":"2026-12-31T19:43Z","build":"e75e9d2b"}
+{"rank":1999,"url":"https://emochi.com","verdict":"pass","at":"2026-12-31T19:43Z","build":"e75e9d2b"}
+{"rank":2001,"url":"https://www.navyfederal.org","verdict":"fail","reasons":["dark turned light"],"at":"2026-12-31T19:44Z","build":"e75e9d2b"}
+{"rank":2000,"url":"https://www.mercurynews.com","verdict":"pass","at":"2026-12-31T19:44Z","build":"e75e9d2b"}
+{"rank":2003,"url":"https://blocked.syd-1.linewize.net","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2026-12-31T19:44Z","build":"e75e9d2b"}
+{"rank":2004,"url":"https://www.eldorado.gg","verdict":"pass","at":"2026-12-31T19:44Z","build":"e75e9d2b"}
+{"rank":2002,"url":"https://www.caranddriver.com","verdict":"pass","at":"2026-12-31T19:44Z","build":"e75e9d2b"}
+{"rank":2005,"url":"https://www.bandlab.com","verdict":"pass","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2006,"url":"https://liquipedia.net","verdict":"pass","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2007,"url":"https://1337x.to","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2008,"url":"https://calamitymod.wiki.gg","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2009,"url":"https://terraria.wiki.gg","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2010,"url":"https://limbuscompany.wiki.gg","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2011,"url":"https://thepiratebay.org","verdict":"could not test","kind":"mine","why":"not a web page (text/plain)","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2013,"url":"https://www.startribune.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2012,"url":"https://www.hgtv.com","verdict":"pass","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2014,"url":"https://www.usa.canon.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:45Z","build":"e75e9d2b"}
+{"rank":2015,"url":"https://www.cam4.com","verdict":"adult","at":"2026-12-31T19:46Z","build":"e75e9d2b"}
+{"rank":2017,"url":"https://www.skool.com","verdict":"pass","at":"2026-12-31T19:46Z","build":"e75e9d2b"}
+{"rank":2018,"url":"https://www.ifixit.com","verdict":"pass","at":"2026-12-31T19:46Z","build":"e75e9d2b"}
+{"rank":2016,"url":"https://www.pathofexile.com","verdict":"fail","reasons":["dark turned light","text harder"],"at":"2026-12-31T19:46Z","build":"e75e9d2b"}
+{"rank":2019,"url":"https://www.metal-archives.com","verdict":"pass","at":"2026-12-31T19:46Z","build":"e75e9d2b"}
+{"rank":2020,"url":"https://www.whatnot.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:46Z","build":"e75e9d2b"}
+{"rank":2022,"url":"https://www.atptour.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:46Z","build":"e75e9d2b"}
+{"rank":2021,"url":"https://www.menshealth.com","verdict":"pass","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2023,"url":"https://www.sciencealert.com","verdict":"pass","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2024,"url":"https://epicmychart.optum.com","verdict":"could not test","kind":"other","why":"nothing to see (status 503)","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2025,"url":"https://www.apkmirror.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2026,"url":"https://www.sling.com","verdict":"pass","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2027,"url":"https://mobile.cambiumtds.com","verdict":"pass","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2028,"url":"https://login7.cambiumtds.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2029,"url":"https://www.tn.gov","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2030,"url":"https://es.xgroovy.com","verdict":"adult","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2031,"url":"https://go.harborfreight.com","verdict":"pass","at":"2026-12-31T19:47Z","build":"e75e9d2b"}
+{"rank":2033,"url":"https://www.thestreet.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2026-12-31T19:48Z","build":"e75e9d2b"}
+{"rank":2034,"url":"https://kalshi.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:48Z","build":"e75e9d2b"}
+{"rank":2035,"url":"https://www.compass.com","verdict":"pass","at":"2026-12-31T19:48Z","build":"e75e9d2b"}
+{"rank":2036,"url":"https://mangadex.org","verdict":"pass","at":"2026-12-31T19:48Z","build":"e75e9d2b"}
+{"rank":2037,"url":"https://tracker.gg","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:48Z","build":"e75e9d2b"}
+{"rank":2038,"url":"https://www.gta5-mods.com","verdict":"pass","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2032,"url":"https://www.hola.com","verdict":"could not test","kind":"other","why":"error page.screenshot: Timeout 25000ms exceeded.","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2039,"url":"https://www.oregon.gov","verdict":"pass","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2041,"url":"https://canvas.ku.edu","verdict":"pass","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2040,"url":"https://one.oregon.gov","verdict":"pass","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2043,"url":"https://dragonwilds.runescape.wiki","verdict":"pass","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2042,"url":"https://runescape.wiki","verdict":"pass","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2044,"url":"https://www.statefarm.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2045,"url":"https://auth.proofing.statefarm.com","verdict":"pass","at":"2026-12-31T19:49Z","build":"e75e9d2b"}
+{"rank":2047,"url":"https://financials.statefarm.com","verdict":"could not test","kind":"other","why":"nothing to see (status 500)","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2046,"url":"https://my.statefarm.com","verdict":"pass","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2048,"url":"https://www.barchart.com","verdict":"could not test","kind":"refused","why":"refused","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2049,"url":"https://www.setlist.fm","verdict":"pass","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2050,"url":"https://distrokid.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2051,"url":"https://namemc.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2052,"url":"https://w2a.blinkdrama.life","verdict":"could not test","kind":"refused","why":"not a web page (application/xml)","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2053,"url":"https://open.blinkdrama.life","verdict":"could not test","kind":"other","why":"nothing to see (status 404)","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2055,"url":"https://authenticator.pingone.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2056,"url":"https://www.kayak.com","verdict":"could not test","kind":"human","why":"nothing to see (status 200)","at":"2026-12-31T19:50Z","build":"e75e9d2b"}
+{"rank":2057,"url":"https://www.news-medical.net","verdict":"pass","at":"2026-12-31T19:51Z","build":"e75e9d2b"}
+{"rank":2058,"url":"https://www.monster.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2026-12-31T19:51Z","build":"e75e9d2b"}
+{"rank":2059,"url":"https://w2a.vibeshort.live","verdict":"could not test","kind":"refused","why":"not a web page (application/xml)","at":"2026-12-31T19:51Z","build":"e75e9d2b"}
+{"rank":2060,"url":"https://www.thumbtack.com","verdict":"pass","at":"2026-12-31T19:51Z","build":"e75e9d2b"}
+{"rank":2054,"url":"https://www.gamesradar.com","verdict":"pass","at":"2026-12-31T19:52Z","build":"e75e9d2b"}
+{"rank":2061,"url":"https://fareharbor.com","verdict":"pass","at":"2026-12-31T19:52Z","build":"e75e9d2b"}
+{"rank":2062,"url":"https://mydramalist.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:52Z","build":"e75e9d2b"}
+{"rank":2064,"url":"https://www.motorola.com","verdict":"pass","at":"2026-12-31T19:52Z","build":"e75e9d2b"}
+{"rank":2065,"url":"https://www.band.us","verdict":"pass","at":"2026-12-31T19:52Z","build":"e75e9d2b"}
+{"rank":2066,"url":"https://www.nj.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2026-12-31T19:53Z","build":"e75e9d2b"}
+{"rank":2063,"url":"https://chicago.suntimes.com","verdict":"could not test","kind":"other","why":"nothing to see (status null)","at":"2026-12-31T19:53Z","build":"e75e9d2b"}
+{"rank":2068,"url":"https://www.xfree.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:53Z","build":"e75e9d2b"}
+{"rank":2067,"url":"https://highschoolsports.nj.com","verdict":"pass","at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2070,"url":"https://www.copart.com","verdict":"could not test","kind":"other","why":"nr: nothing to see (status 200)","at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2071,"url":"https://www.axs.com","verdict":"could not test","kind":"refused","why":"refused","at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2072,"url":"https://www.edmunds.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2073,"url":"https://adv.clickadu.net","verdict":"pass","at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2069,"url":"https://www.inquirer.com","verdict":"fail","reasons":["dark turned light"],"at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2074,"url":"https://nyaa.si","verdict":"pass","at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2075,"url":"https://www.thesimsresource.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:54Z","build":"e75e9d2b"}
+{"rank":2076,"url":"https://copilot.com","verdict":"pass","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2077,"url":"https://us262.dayforcehcm.com","verdict":"pass","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2078,"url":"https://dfid.dayforcehcm.com","verdict":"could not test","kind":"other","why":"not a web page (text/plain)","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2079,"url":"https://identitymanagement-us.dayforcehcm.com","verdict":"pass","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2080,"url":"https://www.travelandleisure.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 402)","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2081,"url":"https://abe.illinois.gov","verdict":"pass","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2082,"url":"https://locations.oreillyauto.com","verdict":"pass","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2083,"url":"https://athome.fandango.com","verdict":"pass","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2084,"url":"https://tickets.fandango.com","verdict":"pass","at":"2026-12-31T19:55Z","build":"e75e9d2b"}
+{"rank":2086,"url":"https://www.dallasnews.com","verdict":"pass","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2085,"url":"https://www.denverpost.com","verdict":"pass","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2087,"url":"https://www.goodrx.com","verdict":"could not test","kind":"refused","why":"error page.evaluate: TypeError: Cannot read properties of un","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2088,"url":"https://www.theepochtimes.com","verdict":"pass","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2089,"url":"https://login.icims.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2090,"url":"https://www.lyft.com","verdict":"pass","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2091,"url":"https://ride.lyft.com","verdict":"pass","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2092,"url":"https://www.wyndhamhotels.com","verdict":"pass","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2093,"url":"https://newrepublic.com","verdict":"pass","at":"2026-12-31T19:56Z","build":"e75e9d2b"}
+{"rank":2095,"url":"https://automobiles.honda.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:57Z","build":"e75e9d2b"}
+{"rank":2094,"url":"https://www.in.honda.com","verdict":"pass","at":"2026-12-31T19:57Z","build":"e75e9d2b"}
+{"rank":2096,"url":"https://www.bhphotovideo.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:57Z","build":"e75e9d2b"}
+{"rank":2097,"url":"https://www.womenshealthmag.com","verdict":"pass","at":"2026-12-31T19:57Z","build":"e75e9d2b"}
+{"rank":2099,"url":"https://ebird.org","verdict":"pass","at":"2026-12-31T19:57Z","build":"e75e9d2b"}
+{"rank":2098,"url":"https://boardgamearena.com","verdict":"fail","reasons":["dark turned light"],"at":"2026-12-31T19:58Z","build":"e75e9d2b"}
+{"rank":2101,"url":"https://signin-us.ultipro.com","verdict":"could not test","kind":"refused","why":"refused","at":"2026-12-31T19:58Z","build":"e75e9d2b"}
+{"rank":2102,"url":"https://recruiting2.ultipro.com","verdict":"could not test","kind":"other","why":"nothing to see (status 404)","at":"2026-12-31T19:58Z","build":"e75e9d2b"}
+{"rank":2100,"url":"https://www.td.com","verdict":"fail","reasons":["text harder"],"at":"2026-12-31T19:58Z","build":"e75e9d2b"}
+{"rank":2103,"url":"https://recruiting.ultipro.com","verdict":"could not test","kind":"other","why":"nothing to see (status 404)","at":"2026-12-31T19:58Z","build":"e75e9d2b"}
+{"rank":2105,"url":"https://fineartamerica.com","verdict":"pass","at":"2026-12-31T19:58Z","build":"e75e9d2b"}
+{"rank":2104,"url":"https://www.fut.gg","verdict":"pass","at":"2026-12-31T19:58Z","build":"e75e9d2b"}
+{"rank":2106,"url":"https://www.letras.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2107,"url":"https://robertsspaceindustries.com","verdict":"pass","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2108,"url":"https://mycourses.rit.edu","verdict":"pass","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2109,"url":"https://www.cronista.com","verdict":"pass","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2110,"url":"https://newatlas.com","verdict":"pass","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2112,"url":"https://www.redgifs.com","verdict":"adult","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2113,"url":"https://crushon.ai","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2111,"url":"https://www.eonline.com","verdict":"pass","at":"2026-12-31T19:59Z","build":"e75e9d2b"}
+{"rank":2114,"url":"https://www.poetryfoundation.org","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2115,"url":"https://shop.scholastic.com","verdict":"pass","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2116,"url":"https://clubs.scholastic.com","verdict":"pass","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2117,"url":"https://mnbenefits.mn.gov","verdict":"could not test","kind":"mine","why":"not a web page (text/plain)","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2118,"url":"https://www1.ui.mn.gov","verdict":"could not test","kind":"mine","why":"not a web page (text/plain)","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2119,"url":"https://electionresults.sos.mn.gov","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2120,"url":"https://www.digikey.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2121,"url":"https://request.angi.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
+{"rank":2122,"url":"https://www.thespruce.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 402)","at":"2026-12-31T20:00Z","build":"e75e9d2b"}
