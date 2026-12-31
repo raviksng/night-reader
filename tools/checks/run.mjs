@@ -46,6 +46,9 @@ const PAGES = {
   // A cookie notice's dimming drawn by ::before on a fixed layer; a dark wrapper that holds a
   // fixed header; and a header that lies over a photo from another part of the page.
   '/dims.html': () => page(`${text(20)}<div id=dimmer style="position:fixed;inset:0"></div>`, '#dimmer::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42)}'),
+  '/popup-layers.html': () => page(`${text(20)}<div style="position:absolute;inset:0;background:rgba(0,0,0,.5)" id=abs><div style="background:#fff;width:300px;margin:300px auto">Popup</div></div>`),
+  '/empty-layer.html': () => page(`<div style="height:300px;background:#fff"></div><div id=mask style="position:absolute;top:0;left:0;width:1200px;height:300px;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.1))"></div>${text(20)}`),
+  '/pseudo-dark.html': () => page(`<div id=pdark style="position:relative;z-index:0;height:400px;color:#fff"><h1>White on black</h1></div>${text(20)}`, 'body{margin:0}#pdark::after{content:"";position:absolute;inset:0;z-index:-1;background:#000}'),
   '/fixed-inside.html': () => page(`<div id=wrap style="background:#001935;min-height:1500px"><p id=onwrap style="color:#fff;margin:0;padding:80px 20px 20px">Light text on the wrapper</p><div style="position:fixed;top:0;left:0;right:0;height:50px;background:#001935;color:#fff">Header</div><div style="background:#fff;margin:20px">${text(20)}</div></div>`, 'body{margin:0}'),
   '/over-photo.html': () => page(`<div><div style="height:50px;position:relative"><div style="position:absolute;z-index:3;top:60px;left:0;right:0"><div><span id=menu style="color:#fff">Menu over the photo</span></div></div></div></div><div><div><img src=/fixtures/photo.jpg style="display:block;width:1300px;height:400px"></div></div>${text(20)}`, 'body{margin:0}'),
   // Light text on a dark picture that is <body>'s own background.
@@ -211,6 +214,14 @@ check('pages', 'and the light card on it goes dark', base.card < 0.3, `brightnes
 await tab.goto(A + '/dims.html'); await sleep(3500);
 const dimmed = await shade('dimmer');
 check('pages', 'dimming drawn by ::before does not turn into a white haze', dimmed < 0.3, `brightness ${dimmed.toFixed(2)}`);
+await tab.goto(A + '/popup-layers.html'); await sleep(3500);
+const layer = await shade('abs');
+check('pages', 'a dimming layer that holds its popup does not turn into a white haze', layer < 0.3, `brightness ${layer.toFixed(2)}`);
+await tab.goto(A + '/empty-layer.html'); await sleep(3500);
+check('pages', 'an empty dark see-through layer stays as designed', (await fix('mask')) === 'flip');
+await tab.goto(A + '/pseudo-dark.html'); await sleep(3500);
+const pdark = await fix('pdark');
+check('pages', 'a section whose dark colour is drawn by ::after stays dark', pdark === 'flip', `treated as ${pdark}`);
 await tab.goto(A + '/fixed-inside.html'); await sleep(3500);
 const wrapped = await shade('onwrap');
 check('pages', 'a dark wrapper holding a fixed header does not turn light', wrapped < 0.3, `brightness ${wrapped.toFixed(2)}`);

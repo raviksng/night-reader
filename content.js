@@ -311,9 +311,9 @@
       backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
-    [${FIX}="cleared"] { background: #fff !important; }
-    [${FIX}="dims"]::before, [${FIX}="dims"]::after { background-color: rgb(255 255 255 / 0.6) !important; }
-    [${FIX}="scrim"] { background-color: rgb(255 255 255 / 0.6) !important; }
+    [${FIX}="cleared"]:not(#nr#nr) { background: #fff !important; }
+    [${FIX}="dims"]:not(#nr#nr)::before, [${FIX}="dims"]:not(#nr#nr)::after { background-color: rgb(255 255 255 / 0.6) !important; }
+    [${FIX}="scrim"]:not(#nr#nr) { background: rgb(255 255 255 / 0.6) !important; }
     [${FIX}="flip"][${LIFT}] { z-index: var(--nightread-z) !important; }
     [${FIX}="flip"][${LIFT}="still"] { position: relative !important; }
   }`);
@@ -659,7 +659,7 @@
       const drawn = pseudoPhoto(el);
       if (!drawn) return keepLightText();
       sized?.add(el);
-      const fix = insideInverted() && !noFlip.has(el) && isOpaque(drawn, el) && !imageInfo(drawn, el)?.flat ? 'flip' : null;
+      const fix = insideInverted() && !noFlip.has(el) && (drawn === 'dark' || (isOpaque(drawn, el) && !imageInfo(drawn, el)?.flat)) ? 'flip' : null;
       if (fix !== fixOf(el)) pending.set(el, fix);
       return;
     }
@@ -670,7 +670,7 @@
     // Not every picture is a photo. One tiled along a single side, or one that is really a
     // strip of colour saved as an image (the same in every row or every column), is a
     // texture or a column background: it goes dark with the page like any other background.
-    const texture = !!imageUrl && (/^repeat-[xy]$/.test(style.backgroundRepeat) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
+    const texture = !!imageUrl && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
     // Once tagged as a backdrop its computed colour is night.css's override, not its own.
     const bg = (/^(scrim|cleared)$/.test(el.getAttribute(FIX)) && scrimColour.get(el)) || paintedColour(style);
     // Nor is a mostly see-through picture laid over a solid colour of the element's own
@@ -678,6 +678,26 @@
     // decides, exactly as if the pattern weren't there.
     const pattern = !!imageUrl && !texture && bg[3] > 0.9 && !isJpeg(imageUrl) && (imageInfo(imageUrl, el)?.clear ?? 0) > 0.1;
     const photo = !!imageUrl && !texture && !pattern;
+    // A see-through dark layer that isn't part of a picture found below: dimming behind a popup,
+    // or a dark gradient over a video from elsewhere in the page. Inverted, it would be a white
+    // haze. One with nothing in it is simply kept as designed. One that fills the window and
+    // holds the popup itself can't be, so its colour is swapped for one that inverts to dark.
+    // A wide one holding a page's opening text (nearpod.com) is kept along with that text.
+    if (!imageUrl && (/^(fixed|absolute)$/.test(style.position) || image.includes('gradient(')) && (el.getAttribute(FIX) === 'scrim' || drawsDarkLayer(style)) && insideInverted()) {
+      const layer = el.getBoundingClientRect();
+      const empty = !el.childElementCount && !el.textContent.trim();
+      const wide = layer.width >= innerWidth * 0.6 && layer.height >= 200;
+      const strong = Math.max(toRGBA(style.backgroundColor)[3], ...(image.match(/rgba?\([^)]*\)/g) || []).map((c) => toRGBA(c)[3])) >= 0.3;
+      const placed = style.position === 'fixed' || style.position === 'absolute';
+      const whole = placed && fillsWindow(layer);
+      const dim = whole && (!empty || image === 'none') ? 'scrim' :
+        (empty ? placed && layer.width >= 100 && layer.height >= 60 : wide && strong) && !noFlip.has(el) ? 'flip' : null;
+      if (dim) {
+        if (dim === 'scrim' && !scrimColour.has(el)) scrimColour.set(el, bg);
+        if (dim !== fixOf(el)) pending.set(el, dim);
+        return;
+      }
+    }
     if (!photo && (bg[3] <= 0.1 || (bg[3] <= 0.3 && style.position !== 'fixed'))) return keepLightText();
     const inverted = insideInverted();
 
@@ -855,9 +875,9 @@
         continue;
       }
       if (/^(CANVAS|IFRAME|EMBED|OBJECT)$/.test(e.tagName)) return false;
+      if (fixOf(e) === 'flip' && !overlays.has(e)) return !e.contains(el); // (its colour may be a ::before's)
       const s = getComputedStyle(e);
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
-      if (fixOf(e) === 'flip') return !e.contains(el);
       if (paintedColour(s)[3] > 0.6) return false;
     }
     return false;
@@ -866,13 +886,20 @@
   // The photo a wide block draws behind its content with ::before or ::after (deltamath.com's
   // opening section). Such a picture can't be handled by itself, so the block is. Asked only
   // of blocks big enough to be one, because it takes two more looks at the styles.
+  // A plain dark colour drawn that way (bandlab.com's black opening section) counts too, and is
+  // returned as 'dark'.
   function pseudoPhoto(el) {
     const box = el.getBoundingClientRect();
     if (box.width < innerWidth * 0.6 || box.height < 200 || box.height > innerHeight * 1.5) return null;
     for (const p of ['::before', '::after']) {
       const s = getComputedStyle(el, p);
-      if (s.content === 'none' || s.position !== 'absolute' || !s.backgroundImage.includes('url(') || +s.opacity < 0.9) continue;
+      if (s.content === 'none' || s.position !== 'absolute' || +s.opacity < 0.9) continue;
       if (parseFloat(s.width) < box.width * 0.9 || parseFloat(s.height) < box.height * 0.9) continue;
+      const colour = paintedColour(s);
+      if (!s.backgroundImage.includes('url(')) {
+        if (colour[3] > 0.9 && isDark(colour) && (+s.zIndex || 0) <= 0) return 'dark';
+        continue;
+      }
       const url = [...s.backgroundImage.matchAll(/url\("?(.*?)"?\)/g)].map((m) => m[1]).find((u) => !looksSvg(u));
       if (url) return url;
     }
@@ -884,6 +911,7 @@
   function drawsDarkLayer(style, pseudo = false) {
     if (pseudo && (style.content === 'none' || !/absolute|fixed/.test(style.position))) return false;
     const bg = toRGBA(style.backgroundColor);
+    if (pseudo) bg[3] *= +style.opacity; // Vuetify's dialogs: solid, at 46% opacity
     if (bg[3] > 0.1 && bg[3] < 0.95 && isDark(bg)) return true;
     if (!style.backgroundImage.includes('gradient(') || !coversBox(style)) return false;
     const stops = (style.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(toRGBA);

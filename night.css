@@ -35,12 +35,12 @@
      draws these inside the page's filter already and they would be inverted twice.
      Modal dialogs and popovers are drawn in the browser's top layer, outside the
      page's filter, so they need their own. */
-  html[data-nightread] :is(:modal, :popover-open) {
+  html[data-nightread] :is(:modal, :popover-open):not(#nr#nr) {
     filter: var(--nightread-dark) !important;
   }
   /* One that is dark already and kept as designed (FIX="flip") needs no filter at all:
      there is no page filter above it to undo. The same goes for what it sees behind it. */
-  html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"] {
+  html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"]:not(#nr#nr) {
     filter: none !important;
   }
   html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"][data-nightread-backdrop] {
@@ -98,20 +98,21 @@
   }
 
   /* A dark see-through backdrop behind a popup would invert into a white haze;
-     a white one inverts back to a dark dimming layer. */
-  html[data-nightread] [data-nightread-fix="scrim"] {
-    background-color: rgb(255 255 255 / 0.6) !important;
+     a white one inverts back to a dark dimming layer. (The :not() outranks a page that
+     sets its own backdrop by id with !important.) */
+  html[data-nightread] [data-nightread-fix="scrim"]:not(#nr#nr) {
+    background: rgb(255 255 255 / 0.6) !important;
   }
 
   /* The same, where ::before or ::after draws that backdrop. */
-  html[data-nightread] [data-nightread-fix="dims"]::before,
-  html[data-nightread] [data-nightread-fix="dims"]::after {
+  html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::before,
+  html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::after {
     background-color: rgb(255 255 255 / 0.6) !important;
   }
 
   /* A dark block that can't be kept as designed, because it holds something fixed to the
      window that a filter would trap: its colour gives way to the page's charcoal. */
-  html[data-nightread] [data-nightread-fix="cleared"] {
+  html[data-nightread] [data-nightread-fix="cleared"]:not(#nr#nr) {
     background: #fff !important;
   }
 
