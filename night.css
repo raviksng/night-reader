@@ -106,6 +106,10 @@
   html[data-nightread] [data-nightread-dim="undo"]:is(img, [data-nightread-fix="flip"]):not(#nr#nr, :fullscreen) {
     filter: brightness(0.74) var(--nightread-undo) !important;
   }
+  /* Dark lettering and links on such a picture go a little further, to stay as readable. */
+  html[data-nightread] [data-nightread-dim="along"][data-nightread-fix="flip"]:not(#nr#nr) {
+    filter: brightness(0.68) var(--nightread-undo) !important;
+  }
   html[data-nightread] [data-nightread-dim="kept"]:not(#nr#nr, :fullscreen) {
     filter: brightness(0.74) !important;
   }

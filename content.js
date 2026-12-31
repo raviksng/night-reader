@@ -281,6 +281,14 @@
 
   const SKIP_TAGS = /^(IMG|PICTURE|VIDEO|CANVAS|IFRAME|EMBED|OBJECT|SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE|SOURCE|BR|HEAD|TITLE)$/;
   const queue = new Map(); // node -> scan its subtree too?
+  // Elements to look at before anything else: on screen, and already decided once without
+  // knowing what is behind them. On a long page the rest of the scan can take seconds.
+  const urgent = new Set();
+  const lookAgain = (el) => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) urgent.add(el);
+    else queue.set(el, false);
+  };
   let checked = new WeakSet();
   const noFlip = new WeakSet(); // blocks that mustn't flip: they hold a fixed child or are mostly canvas
   const overlays = new WeakSet(); // blocks laid over a photo, flipped along with it
@@ -342,6 +350,7 @@
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
     [${DIM}="undo"]:is(img, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
+    [${DIM}="along"][${FIX}="flip"]:not(#nr#nr) { filter: brightness(0.68) var(--nightread-undo) !important; }
     [${DIM}="kept"]:not(#nr#nr) { filter: brightness(0.74) !important; }
     [${FIX}="cleared"]:not(#nr#nr) { background: #fff !important; }
     [${FIX}="dims"]:not(#nr#nr)::before, [${FIX}="dims"]:not(#nr#nr)::after { background-color: rgb(255 255 255 / 0.6) !important; }
@@ -442,12 +451,13 @@
   function stopScanning() {
     observer.disconnect();
     queue.clear();
+    urgent.clear();
     parkedMedia.clear();
     walker = null;
   }
 
   function pump() {
-    if (pumping || (!queue.size && !walker)) return;
+    if (pumping || (!queue.size && !urgent.size && !walker)) return;
     pumping = true;
     requestIdleCallback(work, { timeout: 300 });
   }
@@ -469,7 +479,12 @@
     let wroteStyle = false;
     for (let count = 0; count++ % 8 || performance.now() < stop; ) {
       let node;
-      if (walker) {
+      if (urgent.size) {
+        [node] = urgent;
+        urgent.delete(node);
+        if (!node.isConnected) continue;
+        alone.add(node);
+      } else if (walker) {
         node = walker.nextNode();
         // SVG drawings go dark with the page as they are, so each is stepped over whole.
         // (Asking the browser to filter them out costs a call back into this script for
@@ -535,6 +550,8 @@
     }
     for (const [el, deep] of deepPending) if (el.hasAttribute(DEEP) !== deep) el.toggleAttribute(DEEP, deep);
     deepPending.clear();
+    for (const d of keptDrawings) if (!d.parentElement?.closest(`[${FIX}="flip"]`)) d.setAttribute(FIX, 'flip');
+    keptDrawings.clear();
     for (const [el, dim] of dimPending) dim ? el.setAttribute(DIM, dim) : el.removeAttribute(DIM);
     dimPending.clear();
     for (const el of liftPending) {
@@ -1028,7 +1045,7 @@
       lightText.delete(el);
       if (!el.isConnected) continue;
       checked.delete(el);
-      queue.set(el, false);
+      lookAgain(el);
     }
   }
   function overBigPicture(el) {
@@ -1067,6 +1084,11 @@
     for (let a = media, n = 0; a && a !== document.body && n < 5; a = composedParent(a), n++) shown *= +getComputedStyle(a).opacity;
     return shown < 0.7;
   }
+  const keptDrawings = new Set(); // drawings to mark as kept at the end of this pass
+  const outerDrawing = (e) => {
+    while (e.ownerSVGElement) e = e.ownerSVGElement;
+    return e;
+  };
   // Light text was never meant for a light page, so for it a picture that is partly see-through
   // (a gradient fading out at its foot), or one that couldn't be measured, will do as well.
   const carries = (url, el, light) => {
@@ -1101,6 +1123,19 @@
         continue;
       }
       if (/^(CANVAS|IFRAME|EMBED|OBJECT)$/.test(e.tagName)) return false;
+      // Light text over a large drawing in a strong colour (desmos.com's blue wave): both are kept.
+      if (light && e instanceof SVGElement) {
+        const drawing = e.ownerSVGElement ? outerDrawing(e) : e;
+        const d = drawing.getBoundingClientRect();
+        if (e !== drawing && !drawing.contains(el) && d.width >= innerWidth * 0.4 && d.height >= 150) {
+          const fill = getComputedStyle(e).fill;
+          if (fill !== 'none' && (fill.startsWith('url(') || (toRGBA(fill)[3] > 0.6 && !isLight(fill)))) {
+            keptDrawings.add(drawing);
+            return true;
+          }
+        }
+        continue;
+      }
       if (fixOf(e) === 'flip' && (!overlays.has(e) || bigPictures.has(e))) return !e.contains(el); // (its colour may be a ::before's)
       const s = getComputedStyle(e);
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
@@ -1227,7 +1262,10 @@
       if (!keptOver.has(media)) keptOver.set(media, new Set());
       keptOver.get(media).add(el);
       if (el.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING || +getComputedStyle(media).zIndex > 0 || +getComputedStyle(composedParent(media) || media).zIndex > 0) comesFirst.add(el);
-      if (fixOf(el) !== 'flip') pending.set(el, 'flip');
+      if (fixOf(el) !== 'flip') {
+        pending.set(el, 'flip');
+        rereadLightText(el.getBoundingClientRect());
+      }
       recheckInside(el); // what's inside is now shown as designed
     };
     // Something can also be laid over a wide picture from further away in the page: a site
@@ -1349,7 +1387,7 @@
       if (!(waiting instanceof Set)) return;
       for (const w of waiting) {
         checked.delete(w);
-        queue.set(w, false);
+        lookAgain(w);
       }
       pump();
     };
@@ -1389,7 +1427,7 @@
       const x = t.left + t.width / 2;
       const y = t.top + t.height / 2;
       if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom || isLight(getComputedStyle(el).color)) continue;
-      dimPending.set(el, 'undo');
+      dimPending.set(el, 'along');
     }
   }
 
@@ -1397,7 +1435,7 @@
     if (active && e.target instanceof HTMLLinkElement) newStyles();
     if (!active || !(e.target instanceof HTMLImageElement)) return;
     checked.delete(e.target);
-    queue.set(e.target, false);
+    lookAgain(e.target);
     pump();
   }
 
