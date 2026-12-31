@@ -66,6 +66,11 @@ const PAGES = {
   '/dark-cookies.html': () => page(`${text(40, 'Light text on a dark page. ')}<div style="position:fixed;left:0;right:0;bottom:0;height:160px;background:#fff;color:#111">We use cookies</div>`, 'body{background:#101014;color:#eee}'),
   '/nested.html': () => page(`<div style="position:relative;height:500px;background:url(/fixtures/bright.jpg) center/cover"><div id=ncard style="position:relative;background:#fff;width:400px;margin:0 80px;padding:40px"><button id=nred style="background:#c00;color:#fff;width:200px;height:46px;border:0">Sign in</button></div></div>${text(20)}`, 'body{margin:0}'),
   '/school.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/fixtures/bright.jpg) center/cover;min-height:900px}'),
+  '/floating-label.html': () => page(`<section id=lhero style="height:500px;background:url(/fixtures/photo.jpg) center/cover;padding:40px"><div style="width:300px;background:rgba(243,243,243,.9);padding:30px"><span style="position:fixed">User name</span><input style="margin-top:30px"></div></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/muted-dark.html': () => page(`<h1 style="color:#dfcf99">News</h1>${text(30, 'Dull gold words on a black page. ')}<p style="color:#585858">${'Small grey print. '.repeat(20)}</p>`, 'body{background:#000;color:#a38d6d}'),
+  '/logo-card.html': () => page(`<div style="width:440px;height:520px;margin:180px auto 0;background:#fff;color:#111;padding:20px;box-sizing:border-box"><p>Sign in</p><img src="${B}/banner-dark-lettering.png" style="display:block;width:400px;height:150px;margin:50px 0"><button style="width:400px;height:150px;background:#00458c;color:#fff;border:0">Log in</button></div>`, 'body{margin:0;padding:0;background:#404040}'),
+  '/far-stop.html': () => page(`<div id=navy style="height:400px;background:linear-gradient(#0f3d70 97%,#f0f8ff 3%)"><h1 style="margin:0;padding:80px;color:#fff">White on navy</h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/unlabelled.html': () => page(`<div id=unl style="position:fixed;inset:0;background:url(${B}/unlabelled/drawing-on-white.png) center/cover"></div><div style="position:relative;width:420px;margin:150px auto"><h2 id=unlwords>Sign in</h2><input><input></div>`, 'body{margin:0;background:#000}'),
   '/band.html': () => page(`<header id=band style="background:linear-gradient(90deg,#1e6aa8,#3f86c9);padding:30px"><b style="color:#fff;font-size:28px">White name on a blue band</b></header>${text(20)}`, 'body{margin:0}'),
   '/white-panel.html': () => page(`<div id=login style="width:560px;height:660px;margin:60px auto;background:#fff;color:#0b2b26"><h2>Sign in</h2><input><input></div>`, 'body{margin:0;background:#04302a;color:#fff}'),
   '/see-through.html': () => page(`<section style="position:relative;height:420px"><img src=/fixtures/photo.jpg style="position:absolute;inset:0;width:100%;height:420px"><div id=pane style="position:absolute;left:80px;top:120px;width:700px;height:120px;background:rgba(255,255,255,.7);color:#111"><b id=label>Find a cruise by destination</b></div></section><div id=bar style="background:rgba(0,0,0,.6);color:#fff;padding:10px">Score bar</div>${text(20)}`, 'body{margin:0}'),
@@ -128,6 +133,8 @@ const serverB = http.createServer((req, res) => {
     return pump();
   }
   if (path.startsWith('/device/')) return send('image/png', fixture('logo-ink.png'));
+  // A picture whose server doesn't say what it is.
+  if (path.startsWith('/unlabelled/')) return send('application/octet-stream', fixture(path.slice(12)));
   const name = path.slice(1);
   if (existsSync(join(here, 'fixtures', name))) return send(name.endsWith('.jpg') ? 'image/jpeg' : 'image/png', fixture(name));
   res.writeHead(404); res.end('no such picture');
@@ -282,6 +289,16 @@ await tab.goto(A + '/nested.html'); await sleep(3500);
 }
 await tab.goto(A + '/school.html'); await sleep(5000);
 check('pages', 'a sign-in on a bright picture goes dark and keeps its light words', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread') && document.getElementById('school').dataset.nightreadFix === 'flip'));
+await tab.goto(A + '/floating-label.html'); await sleep(3500);
+check('pages', 'a photo holding a floating field label is kept as it is', (await fix('lhero')) === 'flip');
+await tab.goto(A + '/muted-dark.html'); await sleep(3500);
+check('pages', 'a black page with muted lettering counts as dark', await tab.evaluate(() => !document.documentElement.hasAttribute('data-nightread')));
+await tab.goto(A + '/logo-card.html'); await sleep(3500);
+check('pages', 'a white sign-in card with a logo on it goes dark', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread')));
+await tab.goto(A + '/far-stop.html'); await sleep(3500);
+check('pages', 'a navy block that ends in a pale line stays navy', (await fix('navy')) === 'flip');
+await tab.goto(A + '/unlabelled.html'); await sleep(6000);
+check('pages', 'a drawing on white goes dark even if its server does not say it is a picture', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread') && document.getElementById('unl').dataset.nightreadFix !== 'flip'));
 await tab.goto(A + '/band.html'); await sleep(3500);
 check('pages', 'a blue band with white words inside is kept', (await fix('band')) === 'flip');
 await tab.goto(A + '/white-panel.html'); await sleep(3500);

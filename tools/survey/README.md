@@ -44,8 +44,11 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-- lindbergh.instructure.com, southingtonschools.instructure.com and similar ClassLink sign-ins:
-  the page is taken for a dark one because the picture can't be measured, so it stays bright.
+- wearewayne.instructure.com and other ClassLink sign-ins with a large bright photo: a JPEG over
+  200 KB isn't read, so the page is taken for a dark one and stays bright.
+- wjusd.instructure.com: a white section is kept as designed, with dark strips behind its headings.
+- stripe.com: on a busy computer, a section that starts dark and turns white while the page loads
+  can stay bright for several seconds.
 - krillion.io: a dark page with a light sky at the top.
 - patch.com, wordunscrambler.me: small grey or orange text just under the line for good contrast.
 - Gmail with a photo theme is covered by a check (`mail-theme`), not yet confirmed in a real inbox.

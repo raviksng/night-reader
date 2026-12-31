@@ -125,8 +125,13 @@ async function measure(url, whole) {
     // A redirect could lead anywhere, past the check above, so none is followed; the
     // picture is then simply left unmeasured.
     const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: stop.signal });
-    const type = res.headers.get('content-type') || '';
+    let type = res.headers.get('content-type') || '';
     if (!res.ok) return UNKNOWN;
+    const reader = res.body.getReader();
+    const first = await reader.read();
+    // Some servers don't say what they send (the ClassLink sign-in's pictures): the first
+    // bytes do.
+    if (!type || /^(application|binary)\/octet-stream/.test(type)) type = pictureType(first.value || []);
     const jpeg = /^image\/jpe?g/.test(type);
     const opaque = { ink: false, clear: 0 }; // all there is to say about a JPEG without reading it
     if (jpeg && !whole) return { ...opaque, unread: true };
@@ -137,9 +142,8 @@ async function measure(url, whole) {
     if (+res.headers.get('content-length') > most) return tooBig;
     const parts = [];
     let bytes = 0;
-    for (const reader = res.body.getReader(); ; ) {
-      const { done, value } = await reader.read();
-      if (done) break;
+    for (let next = first; !next.done; next = await reader.read()) {
+      const { value } = next;
       if ((bytes += value.length) > most) return tooBig;
       parts.push(value);
     }
@@ -153,6 +157,14 @@ async function measure(url, whole) {
     clearTimeout(timer);
     stop.abort(); // ends a download that was cut short; does nothing to a finished one
   }
+}
+
+function pictureType(b) {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return 'image/gif';
+  if (b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp';
+  return '';
 }
 
 // #region image-address (shared with the Safari script, which tools/build.mjs builds)
@@ -194,7 +206,7 @@ function isLocalHost(hostname) {
 // #endregion
 
 // #region pixel-facts (shared with the Safari script, which tools/build.mjs builds)
-// { ink, clear, flat, soft, glare } from a square sample of an image's RGBA pixels: ink = mostly
+// { ink, clear, flat, soft, paper, glare } from a square sample of an image's RGBA pixels: ink = mostly
 // dark marks on a largely clear background; clear = the transparent share; flat = a strip
 // of colour rather than a picture (every row the same, or every column), the kind of image
 // old sites tile down a page as its column background or across it as a gradient; soft =
@@ -204,6 +216,8 @@ function isLocalHost(hostname) {
 // chalk = the opposite of ink: mostly white marks on a clear background (a white icon);
 // deep = darker than mid-grey on average, so that only light words read on it;
 // gloom = dark all over;
+// paper = a drawing in a few plain colours on white (a school's pattern behind its sign-in),
+// which goes dark like a page would; a photo on white has many more colours.
 // glare = the share of it that is close to white.
 // lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
 // coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
@@ -228,11 +242,18 @@ function pixelFacts(data) {
   let dark = 0;
   let light = 0; // summed brightness
   let white = 0; // samples close to white
+  let blank = 0; // samples as good as pure white
+  const inks = new Map(); // the colours of everything else, roughly
   let change = 0; // summed difference between each sample and the ones right of and below it
   for (let i = 0; i < data.length; i += 4) {
     const brightness = 0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]];
     light += brightness;
     if (brightness > 0.58 && data[i + 3] >= 128) white++;
+    if (Math.min(data[i], data[i + 1], data[i + 2]) >= 243 && data[i + 3] >= 250) blank++;
+    else {
+      const colour = (data[i] >> 5) * 64 + (data[i + 1] >> 5) * 8 + (data[i + 2] >> 5);
+      inks.set(colour, (inks.get(colour) || 0) + 1);
+    }
     const right = (i / 4 + 1) % side ? i + 4 : i;
     const below = i + side * 4 < data.length ? i + side * 4 : i;
     for (let c = 0; c < 3; c++) change += Math.abs(data[i + c] - data[right + c]) + Math.abs(data[i + c] - data[below + c]);
@@ -244,7 +265,9 @@ function pixelFacts(data) {
       if (brightness < 0.1) dark++;
     }
   }
+  const mainInks = [...inks.values()].sort((a, b) => b - a).slice(0, 3).reduce((sum, n) => sum + n, 0);
   return {
+    paper: blank >= total * 0.75 && mainInks >= (total - blank) * 0.6,
     ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
     lettering: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.4,
     clear: clear / total,

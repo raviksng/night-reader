@@ -64,6 +64,12 @@ icon = Image.new('RGBA', (70, 80), (0, 0, 0, 0)); d = ImageDraw.Draw(icon)
 d.ellipse([14, 16, 46, 48], outline=(30, 30, 30, 255), width=6); d.line([(42, 46), (58, 66)], fill=(30, 30, 30, 255), width=7)
 icon.save(out + 'icon-search.png')
 
+# A school's sign-in pattern: a drawing in one plain colour on white.
+paper = Image.new('RGB', (1200, 800), 'white'); d = ImageDraw.Draw(paper)
+for x, y in [(0, 60), (140, 140), (1060, 140), (1200, 60)]:
+    d.regular_polygon((x, y, 80), 6, outline=(0, 160, 90), width=14)
+paper.save(out + 'drawing-on-white.png')
+
 # Roughly what Night Reader's measure makes of each picture (the thresholds of pixelFacts).
 linear = [(c / 255 / 12.92) if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in range(256)]
 for name in sorted(os.listdir(out)):
