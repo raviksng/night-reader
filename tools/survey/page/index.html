@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Night Reader US site tracker</title>
+<meta name="claude:search" content="A tracker that counts how many of the most visited US websites Night Reader, a dark mode browser extension, works on. Shows one pass rate, the sites fixed each day, how many sites turn AI agents away, and a searchable list of sites with their result, most visited first.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--t:light-dark(#0b5d63,#6cc5c9);--r:light-dark(#a8321f,#f08f78);--l:light-dark(#d9dcdc,#2b3638);--m:light-dark(#5a6063,#9ba7a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:32px 16px 64px}h1{font:400 clamp(30px,5vw,46px)/1.08 "Libre Caslon Text",serif;margin:0 0 6px}p{margin:0;max-width:70ch}.m{color:var(--m)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--l);vertical-align:top}th{font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+h2{font:400 26px/1.2 "Libre Caslon Text",serif;margin:44px 0 10px}a{color:var(--t)}td{overflow-wrap:anywhere}#d td:first-child{white-space:nowrap}
+</style></head><body><main>
+<style>.big{font:400 clamp(72px,17vw,150px)/1 "Libre Caslon Text",serif;color:var(--t);margin:26px 0 4px}.bar{display:flex;height:22px;margin:18px 0 8px;background:var(--l)}.bar i{display:block}</style>
+<h1 id="h"></h1><p class="m" id="u"></p><div class="big" id="b"></div><p id="s"></p>
+<div class="bar" id="bar" role="img" aria-label="Share of the list checked so far"></div><p class="m" id="bl"></p>
+<h2>By popularity</h2><table id="g"><thead><tr><th>Sites</th><th class="n">Checked</th><th class="n">Work</th><th class="n">Fail</th><th class="n">Pass rate</th></tr></thead><tbody></tbody></table>
+<h2>Sites fixed each day</h2><p>A site counts as fixed when it failed, the extension was changed, and it then passed a new test. Sites that only started passing because the test itself was corrected are not counted.</p>
+<table id="d"><thead><tr><th>Day</th><th class="n">Fixed</th><th class="n">Total</th><th>Sites</th></tr></thead><tbody></tbody></table>
+<h2 id="wh"></h2><p id="wp"></p>
+<table id="w"><thead><tr><th>What the site did</th><th class="n">Sites</th><th class="n">Share</th></tr></thead><tbody></tbody></table>
+<table id="v" style="margin-top:28px"><thead><tr><th>Popularity</th><th class="n">Checked</th><th class="n">Turned it away</th><th class="n">Share</th></tr></thead><tbody></tbody></table>
+<p class="m" style="margin-top:12px">What this does and does not show: the visitor was an automated browser that never signs in, running on a cloud server. Sites often treat cloud servers with suspicion, so an agent working inside your own browser at home may get through more often. No human check was attempted.</p>
+<h2>Every site, most visited first</h2>
+<style>.c{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.c input{flex:1 1 220px;font:16px Inter;padding:10px;border:1px solid var(--m);background:var(--bg);color:var(--ink);min-height:44px}.c button{font:16px Inter;min-height:44px;padding:0 14px;border:1px solid var(--m);background:none;color:var(--ink);cursor:pointer}.c button[aria-pressed=true]{background:var(--t);color:var(--bg);border-color:var(--t)}.f{color:var(--r);font-weight:600}</style>
+<div class="c"><input id="q" type="search" placeholder="Find a site" aria-label="Find a site"><button data-f="fail">Fails</button><button data-f="pass">Works</button><button data-f="wall">Turns agents away</button><button data-f="could not test">Not testable</button><button data-f="">All</button></div>
+<table id="t"><thead><tr><th class="n">#</th><th>Site</th><th>Result</th></tr></thead><tbody></tbody></table><p class="m" id="more"></p>
+<h2>How a site is judged</h2><p>The first screen is loaded twice, as designed and with Night Reader, and the two pictures are compared by a program. A fail has to show up in two separate tries. A site fails if the page stays light (photos and embedded ads keep their own look, but a screen that is mostly bright pictures fails too), if a dark area turns light, if text gets clearly harder to read, or if text goes missing. "Not testable" means the site showed a human check, refused the test browser, or had nothing to see. Pages behind a sign-in are not covered. Adult and betting sites are left out.</p>
+<script>{
+const $=i=>document.getElementById(i),W={'not dark':'stays light','dark turned light':'a dark area turned light','text harder':'text harder to read','text lost':'text missing'};
+let D,f='fail';const pct=(p,x)=>p+x?Math.round(100*p/(p+x))+'%':'–',cell=(r,t,c)=>{const d=r.insertCell();d.textContent=t;if(c)d.className=c;return d};
+const K={human:'asks for proof of being human',refused:'refuses outright',dropped:'drops the connection',other:'empty or broken page',mine:'a limit of the test setup',open:'opened on the second visit'},wall=s=>s[4]==='human'||s[4]==='refused';
+function list(){const q=$('q').value.trim().toLowerCase(),b=$('t').tBodies[0];b.textContent='';const R=D.sites.filter(s=>(!f||(f==='wall'?wall(s):s[2]===f))&&(!q||s[1].includes(q)));
+for(const s of R.slice(0,300)){const r=b.insertRow();cell(r,s[0],'n');cell(r,s[1]);cell(r,s[2]==='pass'?'Works':s[2]==='fail'?'Fails: '+s[3].map(x=>W[x]||x).join(', '):s[2]==='adult'?'Left out':'Not testable: '+(K[s[4]]||s[3]),s[2]==='fail'?'f':'')}
+$('more').textContent=R.length>300?`Showing 300 of ${R.length}. Search to narrow it.`:`${R.length} sites`;document.querySelectorAll('.c button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f))}
+document.querySelectorAll('.c button').forEach(x=>x.onclick=()=>{f=x.dataset.f;list()});$('q').oninput=()=>{if(f&&$('q').value)f='';list()};
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;const c=k=>d.sites.filter(s=>s[2]===k).length,p=c('pass'),x=c('fail'),n=d.sites.length;
+$('h').textContent=`Night Reader works on ${p} of the ${p+x} top US sites tested so far`;$('u').textContent=`${d.version}. Updated ${d.updated}.`;$('b').textContent=pct(p,x);
+$('s').textContent=`${n.toLocaleString()} of ${d.total.toLocaleString()} US sites checked. ${p} work, ${x} fail, ${n-p-x} could not be tested.`;
+for(const [k,col] of [[p,'var(--t)'],[x,'var(--r)'],[n-p-x,'var(--m)']]){const i=document.createElement('i');i.style.cssText=`width:${100*k/d.total}%;background:${col}`;$('bar').append(i)}
+$('bl').textContent=`Progress through the list: ${(100*n/d.total).toFixed(1)}%`;
+for(const [a,z] of [[1,100],[101,1000],[1001,5000],[5001,d.total]]){const S=d.sites.filter(s=>s[0]>=a&&s[0]<=z),P=S.filter(s=>s[2]==='pass').length,X=S.filter(s=>s[2]==='fail').length,r=$('g').tBodies[0].insertRow();cell(r,`${a.toLocaleString()} to ${z.toLocaleString()}`);for(const v of [S.length,P,X,pct(P,X)])cell(r,v,'n')}
+let run=0;for(const [day,h] of d.fixed){run+=h.length;const r=$('d').tBodies[0].insertRow();cell(r,new Date(day+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}));cell(r,h.length,'n');cell(r,run,'n');cell(r,h.map(x=>x.replace(/^www\./,'')).join(', '))}
+const A=d.sites.filter(s=>s[2]!=='adult'),w=A.filter(wall).length,sh=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+$('wh').textContent=`${sh(w,A.length)} of these sites turn an AI agent away`;
+$('wp').textContent=`${w} of the ${A.length} sites checked either asked for proof of being human or refused to show the page to an automated browser. Another ${A.filter(s=>s[4]==='dropped').length} dropped the connection, which is often a block too but does not say so.`;
+for(const [t,g] of [['Opened normally',s=>!s[4]||s[4]==='open'],['Asked for proof of being human',s=>s[4]==='human'],['Refused outright ("Access denied", "You have been blocked")',s=>s[4]==='refused'],['Dropped the connection',s=>s[4]==='dropped'],['Empty or broken page',s=>s[4]==='other'],['Could not be checked from this test setup',s=>s[4]==='mine']]){const r=$('w').tBodies[0].insertRow(),k=A.filter(g).length;cell(r,t);cell(r,k,'n');cell(r,sh(k,A.length),'n')}
+for(const [a,z] of [[1,100],[101,300],[301,1000],[1001,5000],[5001,d.total]]){const S=A.filter(s=>s[0]>=a&&s[0]<=z);if(!S.length)continue;const r=$('v').tBodies[0].insertRow();cell(r,`${a.toLocaleString()} to ${z.toLocaleString()}`);cell(r,S.length,'n');cell(r,S.filter(wall).length,'n');cell(r,sh(S.filter(wall).length,S.length),'n')}
+list()});
+}</script></main></body></html>
