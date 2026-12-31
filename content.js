@@ -325,6 +325,7 @@
         for (const n of r.addedNodes) {
           if (n.nodeType !== Node.ELEMENT_NODE) continue;
           queue.set(n, true);
+          if (r.target === document.body) dimAtOnce(n);
           if (n.tagName === 'STYLE') newStyles();
         }
       } else if (r.target === root) {
@@ -575,6 +576,8 @@
         if (fixOf(a) !== 'flip' || keep(a)) continue;
         noFlip.add(a);
         pending.set(a, null);
+        checked.delete(a);
+        queue.set(a, false); // a plain dark colour is cleared instead
         recheckInside(a); // what's inside now sits in the inverted page again
       }
     };
@@ -599,6 +602,7 @@
       let backdrop = false;
       if ((el.tagName === 'IMG' || el.tagName === 'VIDEO') && inverted) {
         // Only pictures shown as designed carry what's laid over them.
+        if (!asPage) noteBigPicture(el);
         if (!asPage) backdrop = flipOverlays(el, pending, fixOf, el.tagName === 'VIDEO' ? 'video' : url) === 'backdrop';
         if (el.tagName === 'IMG') {
           // Logo- and icon-sized images only: photos are never dark ink on a clear background.
@@ -659,9 +663,11 @@
     // On a page whose own background is light, which is most pages, the question never
     // arises, so the text colour isn't even read.
     const keepLightText = () => {
-      const light = isLight(style.color) && hasOwnText(el) && insideInverted();
+      const text = hasOwnText(el) && insideInverted();
+      const light = text && isLight(style.color);
       if (light) sized?.add(el); // what lies behind it may still be loading
-      const keep = light && (onDarkPage(el, fixOf) || overPicture(el, fixOf));
+      // Dark text placed over a photo from elsewhere was as readable there as it will get, too.
+      const keep = light ? onDarkPage(el, fixOf) || overPicture(el, fixOf) : text && overBigPicture(el) && overPicture(el, fixOf);
       if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
     };
     // Most elements on most pages paint nothing behind their content. Those are settled
@@ -682,7 +688,7 @@
     // Not every picture is a photo. One tiled along a single side, or one that is really a
     // strip of colour saved as an image (the same in every row or every column), is a
     // texture or a column background: it goes dark with the page like any other background.
-    const texture = !!imageUrl && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
+    const texture = !!imageUrl && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%|\b([4-9]\d\d|\d{4})px/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
     // Once tagged as a backdrop its computed colour is night.css's override, not its own.
     const bg = (/^(scrim|cleared)$/.test(el.getAttribute(FIX)) && scrimColour.get(el)) || paintedColour(style);
     // Nor is a mostly see-through picture laid over a solid colour of the element's own
@@ -690,6 +696,15 @@
     // decides, exactly as if the pattern weren't there.
     const pattern = !!imageUrl && !texture && bg[3] > 0.9 && !isJpeg(imageUrl) && (imageInfo(imageUrl, el)?.clear ?? 0) > 0.1;
     const photo = !!imageUrl && !texture && !pattern;
+    // A popup's dimming layer waiting to be shown is dealt with while it is hidden, or the page
+    // would sit behind a white haze until the next look.
+    if (style.display === 'none' && image === 'none' && style.position === 'fixed' && !el.textContent.trim() && drawsDarkLayer(style) && insideInverted() &&
+      (style.width === '100%' || style.width === '100vw' || (style.left === '0px' && style.right === '0px')) &&
+      (style.height === '100%' || style.height === '100vh' || (style.top === '0px' && style.bottom === '0px'))) {
+      scrimColour.set(el, bg);
+      if (fixOf(el) !== 'scrim') pending.set(el, 'scrim');
+      return;
+    }
     // A see-through dark layer that isn't part of a picture found below: dimming behind a popup,
     // or a dark gradient over a video from elsewhere in the page. Inverted, it would be a white
     // haze. One with nothing in it is simply kept as designed. One that fills the window and
@@ -701,7 +716,7 @@
       const wide = layer.width >= innerWidth * 0.6 && layer.height >= 200;
       const strong = Math.max(toRGBA(style.backgroundColor)[3], ...(image.match(/rgba?\([^)]*\)/g) || []).map((c) => toRGBA(c)[3])) >= 0.3;
       const placed = style.position === 'fixed' || style.position === 'absolute';
-      const whole = placed && fillsWindow(layer);
+      const whole = placed && (fillsWindow(layer) || (style.display === 'none' && el.getAttribute(FIX) === 'scrim'));
       const dim = whole && (!empty || image === 'none') ? 'scrim' :
         (empty ? placed && layer.width >= 100 && layer.height >= 60 : wide && strong) && !noFlip.has(el) ? 'flip' : null;
       if (dim) {
@@ -764,10 +779,12 @@
     if (fix === 'flip' && noFlip.has(el)) {
       // It can't be kept as designed. Its picture inverts with the page, but a plain dark
       // colour needn't turn light: it is cleared to the page's charcoal instead.
-      fix = !photo && luminance(bg) < 0.2 ? 'cleared' : null;
+      const tiled = style.backgroundRepeat === 'repeat' && style.backgroundSize === 'auto';
+      fix = (!photo || tiled) && bg[3] > 0.9 && luminance(bg) < 0.2 ? 'cleared' : null;
       if (fix) scrimColour.set(el, bg);
     }
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
+    if (fix === 'flip' && photo) noteBigPicture(el);
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
     if (fix !== fixOf(el)) pending.set(el, fix);
   }
@@ -867,6 +884,27 @@
   // Is light text lying on a picture, a video or a block kept as designed that sits elsewhere
   // in the page (a site header over a full-window video, a headline placed over a photo from a
   // separate layer)? Then it was designed against that. The browser says what is underneath.
+  const bigPictures = new Set(); // photos and videos wide enough to have a headline laid over them
+  function noteBigPicture(media) {
+    const m = media.getBoundingClientRect();
+    if (m.width >= innerWidth * 0.4 && m.height >= 200) bigPictures.add(media);
+  }
+  function overBigPicture(el) {
+    if (!bigPictures.size) return false;
+    const t = el.getBoundingClientRect();
+    if (!t.width || t.top >= innerHeight || t.bottom <= 0) return false;
+    const x = t.left + t.width / 2;
+    const y = t.top + t.height / 2;
+    for (const p of bigPictures) {
+      if (!p.isConnected) {
+        bigPictures.delete(p);
+        continue;
+      }
+      const m = p.getBoundingClientRect();
+      if (x > m.left && x < m.right && y > m.top && y < m.bottom) return true;
+    }
+    return false;
+  }
   function overPicture(el, fixOf) {
     const t = el.getBoundingClientRect();
     const x = t.left + t.width / 2;
@@ -1239,6 +1277,20 @@
   // Style rules that arrive after the last of those looks can turn an element nobody touched
   // into a backdrop (OneTrust's cookie notice on nfl.com). A few more looks are kept for that,
   // no more, because some sites add styles all the time.
+  // A popup's dimming layer covers everything, so on a busy page it can't wait for its turn in
+  // the queue: the whole page would sit behind a white haze until then. Popups are added
+  // straight to <body>, the layer at the top or one level down.
+  function dimAtOnce(added) {
+    if (!active || added.childElementCount > 8) return;
+    for (const el of [added, ...added.children]) {
+      if (el.childElementCount && el !== added) continue;
+      if (el.hasAttribute(FIX) || el.textContent.trim()) continue;
+      const style = getComputedStyle(el);
+      if (style.position !== 'fixed' || style.backgroundImage !== 'none' || !drawsDarkLayer(style) || !fillsWindow(el.getBoundingClientRect())) continue;
+      scrimColour.set(el, toRGBA(style.backgroundColor));
+      el.setAttribute(FIX, 'scrim');
+    }
+  }
   let looksLeft = 3;
   let lookSoon = 0;
   function newStyles() {

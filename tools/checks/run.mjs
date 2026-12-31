@@ -48,6 +48,9 @@ const PAGES = {
   '/dims.html': () => page(`${text(20)}<div id=dimmer style="position:fixed;inset:0"></div>`, '#dimmer::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42)}'),
   '/popup-layers.html': () => page(`${text(20)}<div style="position:absolute;inset:0;background:rgba(0,0,0,.5)" id=abs><div style="background:#fff;width:300px;margin:300px auto">Popup</div></div>`),
   '/shell.html': () => page(`${text(20)}<dialog id=shell style="filter:none !important;border:0;padding:0;margin:auto"><div id=inner style="background:#fff;color:#111;width:400px;height:200px;padding:60px">Cookies</div></dialog><script>document.querySelector('dialog').showModal()</script>`),
+  '/hidden-dim.html': () => page(`${text(20)}<div id=hid style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5)"></div>`),
+  '/canvas-table.html': () => page(`<div id=table style="background:#245324;height:700px;position:relative"><canvas width=900 height=650 style="position:absolute;left:100px;top:20px"></canvas></div>${text(20)}`, 'body{margin:0}'),
+  '/dark-text-photo.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px"></div></div><div><div style="position:absolute;top:100px;left:60px"><div><span id=ontop style="color:#111">Dark text over the photo</span></div></div></div>${text(20)}`, 'body{margin:0}'),
   '/empty-layer.html': () => page(`<div style="height:300px;background:#fff"></div><div id=mask style="position:absolute;top:0;left:0;width:1200px;height:300px;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.1))"></div>${text(20)}`),
   '/pseudo-dark.html': () => page(`<div id=pdark style="position:relative;z-index:0;height:400px;color:#fff"><h1>White on black</h1></div>${text(20)}`, 'body{margin:0}#pdark::after{content:"";position:absolute;inset:0;z-index:-1;background:#000}'),
   '/fixed-inside.html': () => page(`<div id=wrap style="background:#001935;min-height:1500px"><p id=onwrap style="color:#fff;margin:0;padding:80px 20px 20px">Light text on the wrapper</p><div style="position:fixed;top:0;left:0;right:0;height:50px;background:#001935;color:#fff">Header</div><div style="background:#fff;margin:20px">${text(20)}</div></div>`, 'body{margin:0}'),
@@ -221,6 +224,13 @@ check('pages', 'a dimming layer that holds its popup does not turn into a white 
 await tab.goto(A + '/shell.html'); await sleep(3500);
 const shell = await shade('inner');
 check('pages', 'a light pop-up that forbids filters on itself goes dark too', shell < 0.3, `brightness ${shell.toFixed(2)}`);
+await tab.goto(A + '/dark-text-photo.html'); await sleep(3500);
+check('pages', 'dark text over a photo from elsewhere stays dark', (await fix('ontop')) === 'flip');
+await tab.goto(A + '/hidden-dim.html'); await sleep(3500);
+check('pages', 'a hidden dimming layer is ready before it is shown', (await fix('hid')) === 'scrim');
+await tab.goto(A + '/canvas-table.html'); await sleep(3500);
+const table = await shade('table');
+check('pages', 'a dark block that is mostly canvas does not turn light', table < 0.3, `brightness ${table.toFixed(2)}`);
 await tab.goto(A + '/empty-layer.html'); await sleep(3500);
 check('pages', 'an empty dark see-through layer stays as designed', (await fix('mask')) === 'flip');
 await tab.goto(A + '/pseudo-dark.html'); await sleep(3500);
