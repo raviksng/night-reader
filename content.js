@@ -322,7 +322,11 @@
     touched = true;
     for (const r of records) {
       if (r.type === 'childList') {
-        for (const n of r.addedNodes) if (n.nodeType === Node.ELEMENT_NODE) queue.set(n, true);
+        for (const n of r.addedNodes) {
+          if (n.nodeType !== Node.ELEMENT_NODE) continue;
+          queue.set(n, true);
+          if (n.tagName === 'STYLE') newStyles();
+        }
       } else if (r.target === root) {
         if (active && !root.hasAttribute(ON)) root.setAttribute(ON, ''); // page wiped our switch
         if (r.attributeName !== ON) restyled.add(root);
@@ -608,6 +612,14 @@
     }
     if (SKIP_TAGS.test(el.tagName)) return;
 
+    // A modal dialog that forbids any filter on itself, inline and with !important (Cookiebot's
+    // cookie notice): night.css puts the filter on what is directly inside it instead.
+    if (el.tagName === 'DIALOG' && el.style.getPropertyPriority('filter') === 'important') {
+      const shell = el.matches(':modal') ? 'shell' : null;
+      if (fixOf(el) !== shell) pending.set(el, shell);
+      if (shell) return;
+    }
+
     const style = getComputedStyle(el);
     // Something raised above the rest of the page (an open menu, a headline placed over a
     // picture) keeps its place even inside a block that is kept as designed.
@@ -715,7 +727,8 @@
       // photo when it fills a wide block: a real photo shown as a negative is the worse mistake.
       const facts = imageInfo(imageUrl, el);
       const unread = facts?.clear === 1 && facts.flat === undefined && box.width >= innerWidth * 0.6 && box.height >= 200 && !/\.(png|gif)([?#]|$)/i.test(imageUrl);
-      const seeThrough = !isJpeg(imageUrl) && !unread && (facts?.clear ?? 0) > 0.1;
+      // (With a dark layer of its own drawn over it, it can only be a photo with text on it.)
+      const seeThrough = !isJpeg(imageUrl) && !unread && !(box.width >= innerWidth * 0.6 && drawsDarkLayer(style)) && (facts?.clear ?? 0) > 0.1;
       // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
       // (A plain backdrop isn't kept either: it goes dark with the page.)
       if (inverted && photoSized && !ink && !seeThrough) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) ? null : 'flip';
@@ -1091,6 +1104,7 @@
   const isBackdrop = (url, el, box) => box.width >= innerWidth * 0.6 && box.height >= 300 && !!imageInfo(url, el, true)?.soft;
 
   function onImageLoad(e) {
+    if (active && e.target instanceof HTMLLinkElement) newStyles();
     if (!active || !(e.target instanceof HTMLImageElement)) return;
     checked.delete(e.target);
     queue.set(e.target, false);
@@ -1222,6 +1236,19 @@
     restyled.clear();
   };
   const settleLater = () => settle(false);
+  // Style rules that arrive after the last of those looks can turn an element nobody touched
+  // into a backdrop (OneTrust's cookie notice on nfl.com). A few more looks are kept for that,
+  // no more, because some sites add styles all the time.
+  let looksLeft = 3;
+  let lookSoon = 0;
+  function newStyles() {
+    if (sized || lookSoon || !looksLeft) return;
+    looksLeft--;
+    lookSoon = setTimeout(() => {
+      lookSoon = 0;
+      settle(false);
+    }, 600);
+  }
   document.addEventListener('DOMContentLoaded', judgePage, { once: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !judgeWhenShown) return;

@@ -38,6 +38,13 @@
   html[data-nightread] :is(:modal, :popover-open):not(#nr#nr) {
     filter: var(--nightread-dark) !important;
   }
+  /* One that forbids a filter on itself (FIX="shell"): its contents get it. */
+  html[data-nightread] :modal[data-nightread-fix="shell"] > *:not([data-nightread-fix="flip"]) {
+    filter: var(--nightread-dark) !important;
+  }
+  html[data-nightread] :modal[data-nightread-fix="shell"] > [data-nightread-fix="flip"] {
+    filter: none !important;
+  }
   /* One that is dark already and kept as designed (FIX="flip") needs no filter at all:
      there is no page filter above it to undo. The same goes for what it sees behind it. */
   html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"]:not(#nr#nr) {
