@@ -65,6 +65,8 @@ const PAGES = {
   '/text-first.html': () => page(`<div style="height:360px;position:relative"><div style="position:absolute;top:60px;left:40px"><h1 id=first style="color:#000;margin:0">Dark headline that comes first</h1></div><div style="height:360px;background:url(/fixtures/bright.jpg) center/cover"></div></div>${text(20)}`, 'body{margin:0}'),
   '/dark-cookies.html': () => page(`${text(40, 'Light text on a dark page. ')}<div style="position:fixed;left:0;right:0;bottom:0;height:160px;background:#fff;color:#111">We use cookies</div>`, 'body{background:#101014;color:#eee}'),
   '/nested.html': () => page(`<div style="position:relative;height:500px;background:url(/fixtures/bright.jpg) center/cover"><div id=ncard style="position:relative;background:#fff;width:400px;margin:0 80px;padding:40px"><button id=nred style="background:#c00;color:#fff;width:200px;height:46px;border:0">Sign in</button></div></div>${text(20)}`, 'body{margin:0}'),
+  '/school.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/fixtures/bright.jpg) center/cover;min-height:900px}'),
+  '/band.html': () => page(`<header id=band style="background:linear-gradient(90deg,#1e6aa8,#3f86c9);padding:30px"><b style="color:#fff;font-size:28px">White name on a blue band</b></header>${text(20)}`, 'body{margin:0}'),
   '/white-panel.html': () => page(`<div id=login style="width:560px;height:660px;margin:60px auto;background:#fff;color:#0b2b26"><h2>Sign in</h2><input><input></div>`, 'body{margin:0;background:#04302a;color:#fff}'),
   '/see-through.html': () => page(`<section style="position:relative;height:420px"><img src=/fixtures/photo.jpg style="position:absolute;inset:0;width:100%;height:420px"><div id=pane style="position:absolute;left:80px;top:120px;width:700px;height:120px;background:rgba(255,255,255,.7);color:#111"><b id=label>Find a cruise by destination</b></div></section><div id=bar style="background:rgba(0,0,0,.6);color:#fff;padding:10px">Score bar</div>${text(20)}`, 'body{margin:0}'),
   '/card-first.html': () => page(`<div style="position:relative;height:420px"><div id=card style="position:absolute;top:40px;left:60px;width:300px;height:200px;background:#ffdb00;color:#111">A card that comes first</div><img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px"></div>${text(20)}`, 'body{margin:0}'),
@@ -278,6 +280,10 @@ await tab.goto(A + '/nested.html'); await sleep(3500);
   }));
   check('pages', 'a red button two blocks deep is still red', red[0] - red[2] > 20 && red[0] - card[0] > 30, `${red} on ${card}`);
 }
+await tab.goto(A + '/school.html'); await sleep(5000);
+check('pages', 'a sign-in on a bright picture goes dark and keeps its light words', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread') && document.getElementById('school').dataset.nightreadFix === 'flip'));
+await tab.goto(A + '/band.html'); await sleep(3500);
+check('pages', 'a blue band with white words inside is kept', (await fix('band')) === 'flip');
 await tab.goto(A + '/white-panel.html'); await sleep(3500);
 check('pages', 'a dark page that is mostly a white panel goes dark', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread')));
 await tab.goto(A + '/see-through.html'); await sleep(3500);

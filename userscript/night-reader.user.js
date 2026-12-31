@@ -161,6 +161,7 @@
   // opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
   // sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
   // chalk = the opposite of ink: mostly white marks on a clear background (a white icon);
+  // deep = darker than mid-grey on average, so that only light words read on it;
   // gloom = dark all over;
   // glare = the share of it that is close to white.
   // lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
@@ -209,6 +210,7 @@
       flat: rowsSame || columnsSame,
       soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
       glare: white / total,
+      deep: solid >= total * 0.9 && light / total < 0.42,
       gloom: solid >= total * 0.5 && light / total < 0.1,
       chalk: clear >= total * 0.15 && solid > 0 && white >= solid * 0.6,
     };
@@ -420,7 +422,7 @@
         // Mostly light text on a page that never sets a background colour, drawn instead on
         // a full-window picture (like a night sky the content scrolls over), is dark too.
         const setsBackground = [document.body, root].some((el) => paintedColour(getComputedStyle(el))[3] > 0.9);
-        if (!setsBackground && (text ?? 0) > 0.6 && drawnOnPicture()) return true;
+        if (!setsBackground && (text ?? 0) > 0.6 && drawnOnPicture()) return !pagePictureIsBright();
         // Some apps leave the page background alone and cover all of it with a dark
         // wrapper instead, which (unlike a dark banner) is as tall as the page.
         return textSaysDark && darkWrapper();
@@ -482,11 +484,47 @@
         return false;
       }
 
+      // Light text on a full-window picture doesn't make the picture dark (the ClassLink sign-in
+      // many school districts use). Its pixels answer that; until they are in, the page is asked again.
+      let pictureAsked = 0;
+      function pagePictureIsBright() {
+        for (const el of [document.body, root]) {
+          const url = /url\("?(.*?)"?\)/.exec(getComputedStyle(el).backgroundImage)?.[1];
+          if (!url || looksSvg(url)) continue;
+          const facts = imageInfo(url, el, true);
+          if (!facts && pictureAsked++ < 8) setTimeout(judgePage, 500);
+          return (facts?.glare ?? 0) >= 0.2 || (!!facts && !facts.gloom && lightArea() > 0.1);
+        }
+        return false;
+      }
+
+      // Is a bright picture, set as a background, what shows at this point?
+      function brightPictureAt(x, y) {
+        for (const e of document.elementsFromPoint(x, y)) {
+          const s = getComputedStyle(e);
+          const url = /url\("?(.*?)"?\)/.exec(s.backgroundImage)?.[1];
+          const r = url && !looksSvg(url) ? e.getBoundingClientRect() : null;
+          if (r && r.width >= innerWidth * 0.5 && r.height >= 200) {
+            const facts = imageInfo(url, e, true);
+            if (!facts && pictureAsked++ < 8) setTimeout(judgePage, 500);
+            return (facts?.glare ?? 0) >= 0.3;
+          }
+          if (toRGBA(s.backgroundColor)[3] > 0.9) return false;
+        }
+        return false;
+      }
+
       // Share of the window covered by light backgrounds.
       function lightArea() {
         let lit = 0;
         for (let i = 0; i < 48; i++) {
-          const owner = backgroundOwnerAt(innerWidth * ((i % 8) + 0.5) / 8, innerHeight * (Math.floor(i / 8) + 0.5) / 6);
+          const x = innerWidth * ((i % 8) + 0.5) / 8;
+          const y = innerHeight * (Math.floor(i / 8) + 0.5) / 6;
+          if (brightPictureAt(x, y)) {
+            lit++;
+            continue;
+          }
+          const owner = backgroundOwnerAt(x, y);
           if (!owner || luminance(toRGBA(getComputedStyle(owner).backgroundColor)) <= 0.7) continue;
           // Cookie bars and other things pinned to the window aren't the page.
           let pinned = false;
@@ -1181,7 +1219,7 @@
         // Not every picture is a photo. One tiled along a single side, or one that is really a
         // strip of colour saved as an image (the same in every row or every column), is a
         // texture or a column background: it goes dark with the page like any other background.
-        const texture = !!imageUrl && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%|\b([4-9]\d\d|\d{4})px/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat));
+        const texture = !!imageUrl && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%|\b([4-9]\d\d|\d{4})px/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat && !imageInfo(imageUrl, el).deep));
         // Once tagged as a backdrop its computed colour is night.css's override, not its own.
         const bg = (/^(scrim|cleared)$/.test(el.getAttribute(FIX)) && scrimColour.get(el)) || paintedColour(style);
         // Nor is a mostly see-through picture laid over a solid colour of the element's own
@@ -1269,7 +1307,9 @@
             // Mid-tone colours, like a bright orange bar, can lose most of their contrast
             // inverted (it stays mid-orange while its black text turns white). Keep the
             // original only then; otherwise darker wins.
-            const text = toRGBA(style.color);
+            // (The words may be inside, in a colour of their own.)
+            const words = hasOwnText(el) ? null : firstWords(el);
+            const text = toRGBA(words ? getComputedStyle(words).color : style.color);
             const kept = contrastRatio(bg, text);
             const turned = contrastRatio(asInverted(bg), asInverted(text));
             if (turned < 4.5 && kept > turned) fix = 'flip';
@@ -1289,7 +1329,7 @@
           // colour needn't turn light: it is cleared to the page's charcoal instead.
           const tiled = style.backgroundRepeat === 'repeat' && style.backgroundSize === 'auto';
           // (So is a dark picture: charcoal is nearer to it than its negative.)
-          fix = ((!photo || tiled) && bg[3] > 0.9 && luminance(bg) < 0.2) || (photo && imageInfo(imageUrl, el)?.gloom) ? 'cleared' : null;
+          fix = ((!photo || tiled) && bg[3] > 0.9 && luminance(bg) < 0.2) || (photo && imageInfo(imageUrl, el, true)?.gloom) ? 'cleared' : null;
           if (fix) scrimColour.set(el, bg);
         }
         // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
@@ -1422,6 +1462,13 @@
       const holdsValue = (el) => (el.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|image|hidden)$/.test(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
 
       const coversBox = (style) => style.backgroundSize.split(', ').every((size) => /^(auto|auto auto|cover|contain|100%|100% auto|auto 100%|100% 100%)$/.test(size));
+      function firstWords(el) {
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n, i = 0; i < 40 && (n = walk.nextNode()); i++) {
+          if (n.data.trim().length > 2 && n.parentElement && !SKIP_TAGS.test(n.parentElement.tagName) && n.parentElement.checkVisibility()) return n.parentElement;
+        }
+        return null;
+      }
       const hasOwnText = (el) => {
         for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === Node.TEXT_NODE && n.data.trim()) return true;
         return false;
@@ -1442,7 +1489,7 @@
       // set as <body>'s background (dictionary.com's blue band), which that charcoal hides.
       function baseCarriesLightText() {
         if (bodyPhoto) return true;
-        if (isDark(pageBackground())) return true;
+        if (luminance(pageBackground()) < 0.35) return true; // (a strong colour too: white text was at home on it)
         if (!document.body || !getComputedStyle(document.body).backgroundImage.includes('url(')) return false;
         const own = getComputedStyle(root);
         return own.backgroundImage === 'none' && toRGBA(own.backgroundColor)[3] <= 0.1;
@@ -1541,6 +1588,7 @@
         const y = t.top + t.height / 2;
         if (!t.width || !t.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
         let under = false;
+        let bare = light && luminance(toRGBA(getComputedStyle(el).color)) > 0.7; // nothing painted found below it yet
         // (Inside a web component, its own layers come first; the document doesn't list them.)
         const home = el.getRootNode();
         const stack = home instanceof ShadowRoot ? new Set([...home.elementsFromPoint(x, y), ...document.elementsFromPoint(x, y)]) : document.elementsFromPoint(x, y);
@@ -1558,6 +1606,7 @@
             if (paintedColour(getComputedStyle(e))[3] > 0.1 && (toRGBA(page.backgroundColor)[3] > 0.1 || page.backgroundImage !== 'none')) break;
             continue;
           }
+          if (bare && /^(VIDEO|IMG|CANVAS|IFRAME)$/.test(e.tagName)) bare = false;
           if (/^(VIDEO|IMG)$/.test(e.tagName) && isFaint(e)) continue;
           if (e.tagName === 'VIDEO') return true;
           if (e.tagName === 'IMG') {
@@ -1587,6 +1636,7 @@
           if (fixOf(e) === 'flip' && (!overlays.has(e) || bigPictures.has(e))) return !e.contains(el); // (its colour may be a ::before's)
           const s = getComputedStyle(e);
           if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
+          bare = false;
           if (paintedColour(s)[3] > 0.6) {
             // Part of a block kept as designed that el isn't in (tradingview.com's black opening section)?
             for (let a = e; a && a !== root; a = composedParent(a)) if (fixOf(a) === 'flip') return !a.contains(el);
@@ -1605,7 +1655,9 @@
             return true;
           }
         }
-        return false;
+        // White words on what seems to be nothing but the light page: whatever they were drawn on
+        // can't be seen from here, but it wasn't white.
+        return bare;
       }
       // Does el, inside a block kept as designed, lie on one of its light layers that went dark?
       function overDarkened(el, fixOf) {
