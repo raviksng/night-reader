@@ -1289,7 +1289,8 @@
     // texture or a column background: it goes dark with the page like any other background.
     // (A dark bar behind light words is no texture either, however low it is: emgr.efsllc.com's menu.)
     const darkBar = !!imageUrl && insideInverted() && isDarkBar(el, style, imageUrl);
-    const texture = !!imageUrl && !darkBar && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%|\b([4-9]\d\d|\d{4})px/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat && !imageInfo(imageUrl, el).deep));
+    const darkGround = !!imageUrl && !darkBar && insideInverted() && isDarkGround(el, style, imageUrl);
+    const texture = !!imageUrl && !darkBar && !darkGround && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%|\b([4-9]\d\d|\d{4})px/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat && !imageInfo(imageUrl, el).deep));
     // Once tagged as a backdrop its computed colour is night.css's override, not its own.
     const bg = (/^(scrim|cleared)$/.test(el.getAttribute(FIX)) && scrimColour.get(el)) || paintedColour(style);
     // Nor is a mostly see-through picture laid over a solid colour of the element's own
@@ -1349,6 +1350,7 @@
 
     const box = el.getBoundingClientRect();
     let fix = null;
+    let cutOut = false;
     // A card drawn as a white picture, inside a block that is kept (bigideasmath.com's sign-in, on a
     // photo): dark like any other light card.
     if (photo && !inverted && !isJpeg(imageUrl) && box.width >= 48 && box.height >= 48 && !mustNotFlip(el) && el.textContent.trim() && imageInfo(imageUrl, el)?.paper) {
@@ -1359,7 +1361,7 @@
     if (photo) {
       // Skip icon sprites and page-wide textures; keep anything photo-sized. A logo set
       // as a background image is still a logo, so dark ink stays inverted.
-      const photoSized = darkBar || box.width >= 48 && box.height >= 48 && (!(box.width > innerWidth * 0.9 && box.height > innerHeight * 1.5) || isPagePhoto(imageUrl, el, style, box) ||
+      const photoSized = darkBar || darkGround || box.width >= 48 && box.height >= 48 && (!(box.width > innerWidth * 0.9 && box.height > innerHeight * 1.5) || isPagePhoto(imageUrl, el, style, box) ||
         (bg[3] > 0.9 && isDark(bg) && !!imageInfo(imageUrl, el, true)?.deep)); // (a dark collage tiled behind a whole page is a dark page: kiwifarms.st)
       const ink = (box.width <= 600 && box.height <= 300 && isInk(imageUrl, el)) || (isBanner(box) && isLettering(imageUrl, el));
       // A mostly see-through picture (decorative stripes, a cut-out) isn't a backdrop:
@@ -1375,6 +1377,10 @@
       // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
       // (A plain backdrop isn't kept either: it goes dark with the page.)
       if (inverted && photoSized && !ink && !seeThrough && !isLightTile(style, imageUrl, el, box)) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) || (isOpaque(imageUrl, el) && isBackdrop(imageUrl, el, box)) || (facts?.paper && el.textContent.trim()) ? null : 'flip';
+      // (A photo cut out along its edge, in a block with nothing in it, is a picture like any other:
+      // achieve.macmillanlearning.com's opening picture. Dark words over it may lie where it is cut away.)
+      cutOut = seeThrough && inverted && photoSized && !ink && !facts.paper && facts.massed && facts.clear < 0.5 && facts.dusk >= 0.15 && !el.textContent.trim() && !mustNotFlip(el);
+      if (cutOut) fix = 'flip';
     } else if (bg[3] > (inverted || isLight(style.color) ? 0.9 : 0.55) && box.width >= 24 && box.height >= 14 && !shape && !isIconInWindow(el, box)) {
       // Anything from a button or code block up to a whole dark page wrapper.
       const lum = luminance(bg);
@@ -1445,7 +1451,9 @@
     }
     if (photo) notePart(el, fix === 'flip' ? drawnPart(el, style, box, imageInfo(imageUrl, el)) : null);
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
-    if (fix === 'flip' && photo) noteBigPicture(el);
+    if (cutOut && !cutOuts.has(el)) rereadLightText(box);
+    if (photo) cutOut ? cutOuts.add(el) : cutOuts.delete(el);
+    if (fix === 'flip' && photo && !cutOut) noteBigPicture(el);
     if (fix === 'flip' && !photo && fixOf(el) !== 'flip') {
       if (inverted) rereadLightText(box);
       else if ((box.width >= 200 && box.height >= 100 && (style.position === 'absolute' || (style.position === 'relative' && !el.textContent.trim()))) || holdsValue(el)) {
@@ -1458,7 +1466,7 @@
       }
     }
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
-    if (!photo) settleDeep(el, style, bg, box, fix === 'flip', inverted, fixOf);
+    if (!photo || box.height <= LOW_BAR) settleDeep(el, style, bg, box, fix === 'flip', inverted, fixOf);
     // (One set inside a block that is kept needs it as much: shibboleth.fullerton.edu.)
     const dim = photo && (fix === 'flip' || (!fix && !inverted && !el.parentElement?.closest(`[${DIM}]`))) && glares(imageUrl, el, box) ? (fix ? 'undo' : 'kept') : null;
     if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
@@ -1786,9 +1794,9 @@
   }
   // A background picture given a small size of its own, in a box that holds text beside it.
   // (Or one that is small by itself: the icons beside the words of many hospitals' MyChart sign-ins.)
-  function isEmblem(el, style, url) {
-    if (style.backgroundRepeat !== 'no-repeat') return false;
-    const facts = /^(auto|auto auto)$/.test(style.backgroundSize) && !isJpeg(url) ? imageInfo(url, el) : null;
+  function isEmblem(el, style, url, asker = el) {
+    if (!url || style.backgroundRepeat !== 'no-repeat') return false;
+    const facts = /^(auto|auto auto)$/.test(style.backgroundSize) && !isJpeg(url) ? imageInfo(url, asker) : null;
     const drawn = facts?.w && facts.h ? [0, facts.w, facts.h] : /^([\d.]+)px(?: ([\d.]+)px| auto)?$/.exec(style.backgroundSize);
     if (!drawn || !el.textContent.trim()) return false;
     const box = el.getBoundingClientRect();
@@ -1841,8 +1849,9 @@
       }
       if (a !== el && fixOf(a) === 'flip') return false;
       const s = getComputedStyle(a);
-      // (Words may have a small picture of their own beside them: wendyswantstoknow.com.)
-      if (toRGBA(s.backgroundColor)[3] > 0.3 || (s.backgroundImage !== 'none' && a !== el && a.getBoundingClientRect().height > 0)) return false;
+      // (Words may have a small picture of their own beside them: wendyswantstoknow.com. So may their line: www.smogon.com.)
+      if (toRGBA(s.backgroundColor)[3] > 0.3) return false;
+      if (s.backgroundImage !== 'none' && a !== el && a.getBoundingClientRect().height > 0 && !isEmblem(a, s, /url\("?(.*?)"?\)/.exec(s.backgroundImage)?.[1], el)) return false;
     }
     return false;
   }
@@ -1850,9 +1859,11 @@
   // can't spare; the colour is taken down a little to give it back. Inside a block that is kept,
   // such a button needs no filter to keep its colour, but the white on it has lost as much:
   // night.css gives it one for this alone.
+  const LOW_BAR = 160;
   function settleDeep(el, style, bg, box, kept, inverted, fixOf) {
     const wanted = inverted ? kept : !kept && bg[3] > 0.9 && box.width >= 24 && box.height >= 14 && box.height <= innerHeight;
-    const tone = wanted && !style.backgroundImage.includes('url(') ? luminance(bg) : 0;
+    // (Under a picture the colour says enough only of a low bar: www.ncdot.gov's orange menu.)
+    const tone = wanted && (!style.backgroundImage.includes('url(') || (box.height <= LOW_BAR && bg[3] > 0.9)) ? luminance(bg) : 0;
     // (Dark words on a yellow one gain from it just as well: noredink.com.)
     const deep = tone > 0.1 && tone < 0.75 && lightWords(el, style) === tone < 0.32 && (inverted || tone >= 0.32 || !deepAround(el, fixOf));
     if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
@@ -2019,6 +2030,7 @@
     return shown < 0.7;
   }
   const isDecoration = (canvas) => getComputedStyle(canvas).pointerEvents === 'none' || !!canvas.closest('[aria-hidden="true"]');
+  const cutOuts = new WeakSet(); // photos with a part cut away, set behind nothing
   const darkArt = new WeakSet(); // large SVG pictures with light words on them
   // An SVG file drawn behind a whole block whose first words are light, with nothing in between.
   function isDarkArt(el, style) {
@@ -2053,6 +2065,14 @@
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
     if (!t.width || !t.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+    // (The browser leaves out a card that the pointer passes through as well: www.glossier.com.)
+    if (getComputedStyle(el).pointerEvents === 'none') {
+      for (let a = composedParent(el); a && a !== document.body && a !== root; a = composedParent(a)) {
+        const s = getComputedStyle(a);
+        if (s.pointerEvents !== 'none') break;
+        if (fixOf(a) !== 'scrim' && paintedColour(s)[3] > 0.6) return false;
+      }
+    }
     let under = false;
     let bare = light && luminance(toRGBA(getComputedStyle(el).color)) > 0.7; // nothing painted found below it yet
     // (Inside a web component, its own layers come first; the document doesn't list them.)
@@ -2095,7 +2115,8 @@
       if (light && e instanceof SVGElement) {
         const drawing = e.ownerSVGElement ? outerDrawing(e) : e;
         const d = drawing.getBoundingClientRect();
-        if (e !== drawing && !drawing.contains(el) && d.width >= innerWidth * 0.4 && d.height >= 150) {
+        // (A low one will do: the bar behind the menu of contests.app.splashsports.com.)
+        if (e !== drawing && !drawing.contains(el) && d.width >= innerWidth * 0.4 && d.height >= 30) {
           const fill = getComputedStyle(e).fill;
           if (fill !== 'none' && (fill.startsWith('url(') || (toRGBA(fill)[3] > 0.6 && !isLight(fill)))) {
             keptDrawings.add(drawing);
@@ -2109,6 +2130,7 @@
       if (light && e !== el && /^(scrim|cleared)$/.test(fixOf(e))) return true;
       // A see-through light panel that went dark, holding el: el goes with it.
       if (e !== el && fixOf(e) === 'flip' && e.contains(el) && toRGBA(getComputedStyle(e).backgroundColor)[3] > 0.4) return false;
+      if (!light && cutOuts.has(e)) continue;
       if (fixOf(e) === 'flip' && (!overlays.has(e) || bigPictures.has(e))) return !e.contains(el); // (its colour may be a ::before's)
       if (light && e !== el && e.contains(el) && shadeAt(e, x)) return true;
       const s = getComputedStyle(e);
@@ -2711,8 +2733,10 @@
   // dark with the page, and the text over it turns light like any other text. Asked only
   // of pictures wide enough to be one; a photo is never this smooth.
   // (So does a plain drawing on white, the pattern behind many schools' sign-ins.)
+  // (A lower one counts if it is the background of a block with words in it: www.mountainproject.com's bar.)
   const isBackdrop = (url, el, box) => {
-    const facts = box.width >= innerWidth * 0.6 && box.height >= 300 ? imageInfo(url, el, true) : null;
+    const high = box.height >= 300 || (box.height >= 80 && el.tagName !== 'IMG' && !!el.textContent.trim());
+    const facts = box.width >= innerWidth * 0.6 && high ? imageInfo(url, el, true) : null;
     return !!facts && (facts.soft || !!facts.paper);
   };
 
@@ -2726,6 +2750,18 @@
     if (facts && facts.flat === undefined && !facts.w) return isJpeg(url);
     if (!facts?.deep || !facts.w) return false;
     return !/^auto/.test(style.backgroundSize) || (box.height <= facts.h * 1.3 && (/^repeat(-x)?$/.test(style.backgroundRepeat) || facts.w >= box.width * 0.8));
+  }
+
+  // A whole column or band drawn as one dark line, repeated down or across all of it, with light words on it
+  // (viewer.jwpepper.com).
+  function isDarkGround(el, style, url) {
+    const along = style.backgroundRepeat;
+    if (!/^repeat-[xy]$/.test(along) || !/^auto( auto)?$/.test(style.backgroundSize)) return false;
+    const box = el.getBoundingClientRect();
+    if (box.width < 200 || box.height <= 160 || !el.textContent.trim()) return false;
+    const facts = imageInfo(url, el, isJpeg(url));
+    if (!facts?.deep || !facts.w || (along === 'repeat-y' ? facts.w < box.width * 0.9 : facts.h < box.height * 0.9)) return false;
+    return lightWords(el, style);
   }
 
   // A small light picture repeated across a block (paper, linen: the foot of frances.oregon.gov) is a

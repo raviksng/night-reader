@@ -80,6 +80,21 @@ bar = Image.new('RGB', (1000, 30)); d = ImageDraw.Draw(bar)
 for y in range(30): d.line([(0, y), (999, y)], fill=(80 - y, 80 - y, 84 - y))
 bar.save(out + 'dark-bar.png')
 
+# A photo cut out along a curve at its left, set beside a page's opening words.
+cut = Image.open(out + 'photo.jpg').convert('RGBA'); mask = Image.new('L', cut.size, 255)
+ImageDraw.Draw(mask).ellipse([-260, -120, 250, 520], fill=0); cut.putalpha(mask)
+cut.save(out + 'cutout-photo.png')
+
+# One line of a dark blue column with grey edges, to be repeated down a page.
+strip = Image.new('RGB', (900, 1), (24, 52, 138)); d = ImageDraw.Draw(strip)
+d.line([(0, 0), (7, 0)], fill=(150, 150, 155)); d.line([(892, 0), (899, 0)], fill=(150, 150, 155))
+strip.save(out + 'dark-strip.png')
+
+# An orange menu bar with a faint pattern of large shapes.
+bar = Image.new('RGB', (1300, 80), (192, 84, 17)); d = ImageDraw.Draw(bar)
+d.polygon([(0, 80), (260, 0), (620, 80)], fill=(200, 92, 26)); d.polygon([(700, 0), (980, 80), (1300, 0)], fill=(186, 80, 15))
+bar.save(out + 'orange-bar.jpg', quality=90)
+
 # Roughly what Night Reader's measure makes of each picture (the thresholds of pixelFacts).
 linear = [(c / 255 / 12.92) if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in range(256)]
 for name in sorted(os.listdir(out)):

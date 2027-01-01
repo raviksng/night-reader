@@ -308,6 +308,20 @@ const PAGES = {
   '/beside-carousel.html': () => page(`<section style="position:relative;height:320px"><div style="width:800px;height:320px;overflow:hidden"><div style="display:flex;width:2400px">${[1, 2].map((i) => `<div style="position:relative;width:800px;height:320px"><img src=/fixtures/photo-light.jpg style="display:block;width:800px;height:320px"><h3 id=slide${i} style="position:absolute;left:40px;top:30px;margin:0">Words on slide ${i}</h3></div>`).join('')}</div></div><div style="position:absolute;left:830px;top:0;width:400px;height:300px;z-index:1"><p id=besidewords>The first of the latest news</p><p>The second of the latest news</p></div></section><section style="position:relative;height:320px;margin-top:10px"><div id=latecarousel style="width:800px;height:320px"><div style="position:absolute;left:800px;top:0;width:800px;height:320px"><img src=/fixtures/photo-light.jpg style="display:block;width:800px;height:320px;pointer-events:none"></div></div><div style="position:absolute;left:830px;top:0;width:400px;height:300px;z-index:1"><p id=besidelate>The first of the older news</p><p>The second of the older news</p></div></section>${text(20)}<script>setTimeout(() => { const c = document.getElementById('latecarousel'); c.style.position = 'relative'; c.style.overflow = 'hidden'; }, 3000);</script>`, 'body{margin:0;padding:0}'),
   // White words of a menu on a low dark bar drawn as a picture, as long as the bar (emgr.efsllc.com) or repeated along it.
   '/picture-bars.html': () => page(`<div id=longbar style="width:1000px;height:30px;color:#fff;background:url(/fixtures/dark-bar.png) no-repeat"><b id=onlongbar>Sign in to the system</b></div><div id=repeatedbar style="height:30px;margin-top:20px;color:#222;background:url(/fixtures/dark-bar.png) repeat-x"><a id=onrepeatedbar style="color:#fff">Home of the system</a></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // White words of a menu on a dark bar that is a drawing in the page itself (contests.app.splashsports.com).
+  '/svg-bar.html': () => page(`<div style="position:sticky;top:0;height:64px"><svg width=100% height=64 style="position:absolute;inset:0;z-index:0"><defs><linearGradient id=dusk x1=0 x2=1><stop offset=0 stop-color="#0c3b3d"/><stop offset=1 stop-color="#15151b"/></linearGradient></defs><rect width=100% height=100% fill="url(#dusk)"/></svg><div style="position:relative;z-index:1;display:flex;gap:30px;padding:20px 40px;color:#fff"><a id=ondrawnbar>Contests</a><a>Entry marketplace</a></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // White words on a dark blue column: a picture one pixel high, repeated down the page (viewer.jwpepper.com).
+  '/dark-column.html': () => page(`<div id=darkcolumn style="width:880px;margin:0 auto;padding:30px 10px;color:#fff;background:url(/fixtures/dark-strip.png) repeat-y"><h2 id=oncolumn style="display:inline-block;margin:0">Third, the centre</h2>${text(40, 'White words on a dark blue column. ')}</div>`, 'body{margin:0;padding:0}'),
+  // A photo cut out along a curve, set as the background of an empty block beside the words (achieve.macmillanlearning.com); dark words over the part cut away.
+  '/cut-photo.html': () => page(`<main style="position:relative;height:600px;background:#fff"><div id=cutphoto style="position:absolute;top:0;right:0;width:900px;height:600px;background:url(/fixtures/cutout-photo.png) center/cover no-repeat"></div><h1 id=bycut style="position:absolute;left:60px;top:200px;margin:0;z-index:2">Achieve more than before</h1></main>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A list beside the picture its block draws at the left, each line with a small picture of its own in front (www.smogon.com).
+  '/bullets-beside.html': () => page(`<dl style="width:460px;min-height:170px;margin:0;padding:0 0 0 185px;background:url(/fixtures/photo.jpg) left center/170px 170px no-repeat"><dt>Learn!</dt><dd style="margin:0"><ul style="list-style:none;padding:0;margin:0">${[1, 2, 3].map((i) => `<li style="padding-left:80px;height:80px;background:url(/fixtures/icon-search.png) left no-repeat"><a id=bullet${i}>Article number ${i}</a></li>`).join('')}</ul></dd></dl>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A bar fixed to the foot of the window, drawn as a pale picture with nothing in it (www.mountainproject.com).
+  '/pale-bar.html': () => page(`${text(40)}<div id=palebar style="position:fixed;left:0;right:0;bottom:0;height:180px;background:rgba(255,255,255,.99) url(/fixtures/backdrop-soft.jpg) center/cover"><h2 id=onpalebar style="display:inline-block;margin:60px 40px">Join the community</h2></div>`, 'body{margin:0;padding:0}'),
+  // A white card over a photo, which the pointer passes through, as it does through its words (www.glossier.com).
+  '/through-card.html': () => page(`<section style="position:relative;height:600px"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:600px"><div style="position:absolute;inset:0"><div id=throughcard style="position:relative;width:340px;margin:50px 0 0 20px;padding:20px;background:#fff;pointer-events:none"><h2 id=onthrough style="margin:0;color:#000">The end of season sale</h2><p id=onthrough2 style="color:#000">Dreaming of warmer days?</p></div></div></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  // White words on an orange menu bar drawn as a picture (www.ncdot.gov).
+  '/orange-bar.html': () => page(`<nav id=orangebar style="height:80px;color:#ecf0f3;background:rgb(192,84,17) url(/fixtures/orange-bar.jpg)"><a id=onorange style="display:inline-block;padding:28px 40px">Travel and maps</a><a>Projects</a></nav>${text(20)}`, 'body{margin:0;padding:0}'),
   // A popup that arrives deep in the page, its dimming holding the popup itself (Klaviyo).
   '/deep-popup.html': () => page(`${text(20)}<div><div id=portal></div></div>`),
 };
@@ -885,6 +899,24 @@ const drawnPhotos = await tab.evaluate(() => Object.fromEntries(['drawnphoto', '
 check('pages', 'a photo inside a drawing, or filling a shape in it, is shown as designed', /^invert/.test(drawnPhotos.drawnphoto) && /^invert/.test(drawnPhotos.filling), JSON.stringify(drawnPhotos));
 check('pages', 'but not a black logo there, nor one on a band that is kept already', drawnPhotos.drawnlogo === 'none' && drawnPhotos.darkdrawn === 'none', JSON.stringify(drawnPhotos));
 check('pages', 'and one that is bright and large is dimmed', /^brightness/.test(drawnPhotos.drawnglare), drawnPhotos.drawnglare);
+
+await tab.goto(A + '/svg-bar.html'); await sleep(4500);
+await readable('white words stay readable on a low dark bar that is a drawing in the page', 'ondrawnbar');
+await tab.goto(A + '/dark-column.html'); await sleep(4500);
+check('pages', 'a dark column drawn as one line repeated down the page stays dark behind white words', (await shade('darkcolumn')) < 0.4, `brightness ${(await shade('darkcolumn')).toFixed(2)}`);
+await readable('and those words stay light', 'oncolumn');
+await tab.goto(A + '/cut-photo.html'); await sleep(4500);
+check('pages', 'a cut-out photo set as the background of an empty block is no negative', (await turns('cutphoto')) === 1, `${await turns('cutphoto')} turns`);
+await readable('and the words beside it turn light with the page', 'bycut');
+await tab.goto(A + '/bullets-beside.html'); await sleep(4500);
+await readable('words beside the picture of their block turn light, though each has a small picture in front', 'bullet1', 'bullet3');
+await tab.goto(A + '/pale-bar.html'); await sleep(4500);
+check('pages', 'a bar drawn as a pale picture goes dark', (await shade('palebar')) < 0.3, `brightness ${(await shade('palebar')).toFixed(2)}`);
+await readable('and the words on it turn light', 'onpalebar');
+await tab.goto(A + '/through-card.html'); await sleep(4500);
+await readable('words on a card the pointer passes through go by the card, not by the photo behind it', 'onthrough', 'onthrough2');
+await tab.goto(A + '/orange-bar.html'); await sleep(4500);
+check('pages', 'an orange bar drawn as a picture is taken down for its white words', await tab.evaluate(() => document.getElementById('orangebar').hasAttribute('data-nightread-deep')));
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

@@ -66,6 +66,12 @@ claim about one version.
   public.govdelivery.com's are a light page embedded in another (an iframe). Night Reader shows embedded pages
   as they are and doesn't run inside them. To darken those it would have to run in every frame, advertisements
   and films included, which costs time on every page. Not decided.
+- www.physicsclassroom.com: the teal and brown words of its menu are just above 4.5:1 on white and come out just below it
+  on charcoal. Every word can be read.
+- www.ncdot.gov: its orange menu bar is taken down for its white words since 1 January 2027, but it is a picture with a lighter
+  end, where they stay just under 4.5:1, much as designed.
+- www.mountainproject.com: the pale bar at its foot goes dark since 1 January 2027. It shows another photo at every visit, with the
+  photo's name in white over it, so it may fail still; nothing in its pictures is unreadable because of Night Reader.
 - help.chime.com: dark green words on a bright green band, both kept as designed. The green comes out darker than
   it was, and the words, which don't, lose contrast. Bright colours under dark words could be left a little lighter.
 - www.geappliances.com and www.prideofdetroit.com passed on 1 January 2027 without a fix made for them (a popup or an advertisement
@@ -76,7 +82,8 @@ claim about one version.
 - us.elegoo.com: its black popup (Klaviyo's, which very many shops use) comes out half white in most visits. Its parts arrive with class
   names whose rules are written a moment later, which nothing announces, so they have no colour yet when they are looked at. Two things
   were tried on 1 January 2027 and did not help, so they aren't in the build: watching the page's <style> elements for added text, and
-  looking at whatever arrived in a fixed layer again after 0.9 seconds.
+  looking at whatever arrived in a fixed layer again after 0.9 seconds. (It passed on the last test of
+  1 January 2027 without a fix made for it, so it may fail again.)
 - www.fox10phoenix.com shows live television and advertisements; nothing in its pictures is unreadable because of Night Reader.
 - www.douyu.com shows another film at every visit, with words over its pictures that come and go. Its headlines are fixed.
 - store.creality.com's slides fade into each other; caught halfway, the words of both lie over each other, as they do by design.
