@@ -61,40 +61,20 @@ always named as such.
 Run `--mode recheck` until every pass is from the current build. Only then is the pass rate a
 claim about one version.
 
-## Ready, but not in the build yet
-`ready.patch`, beside this file, holds eight fixes and their twelve checks, made on 1 January 2027
-on top of c079385. They were left out because that commit had changed the same code minutes before,
-and because with them the build took 1.38 to 1.39 times as long as 1.4.6 in the speed test
-(without them 1.34; the mark is 1.35). All 196 checks pass with it. Not done
-yet: `--mode fails` and `--mode recheck`.
-To take them in: `git apply --3way tools/survey/ready.patch`, find the missing few per cent of speed,
-go through steps 5 to 7 above, and delete the patch and this section with the same commit.
-The number of checks in README.md and docs/TESTING.md becomes 196.
-
-What they fix, each seen working on the site itself unless it says otherwise:
-- white menus and light cards on a dimmed photo were dimmed with it (app.gifthealth.com)
-- a dark SVG panel between a quarter and half of the window wide turned light (www.raymourflanigan.com)
-- words on a white button went missing while a popup had the page switched off (www.spyder.com)
-- a dark section with its edge cut by a mask turned light (ezdriveohio.com)
-- a page cut into a light and a dark part was light in one of them (app.time2track.com, app.jobtread.com)
-- words with a small icon of their own, beside a photo, stayed dark on dark (www.wendyswantstoknow.com)
-- a photo behind a whole page that can't be kept, because its block holds something fixed to the window,
-  showed as a negative; it is cleared to charcoal (Adobe's sign-in at experience.adobe.com,
-  www.ezpassnj.com; seen on a test page only)
-- a header's logo went under the photo pulled up behind it (student.nevadaschoolclimate.org; seen on a
-  test page only)
-
 ## Known, still open
-- Failed in the last round of 1 January 2027, not looked into yet: creators.spotify.com (the menu on its
-  black page goes missing), www.klaviyo.com (a light picture of a screen stays light),
-  dreamina.capcut.com (its menu was faint). rewardsnation.net is made of white JPEG slices, which keep
-  their own look. flingpals.com, bangtender.com, meltingme.com and spicywives.com share one
-  design; they are dating sites, so their pictures were not looked at, and their colours show no fault.
-- www.ezpassnj.com: the photo behind the page shows as a negative. Its block holds a header fixed to the
-  window, which would scroll away if the block were kept as designed.
+- dreamina.capcut.com shows another design at every visit; in one of them its menu is faint, over a film.
+- rewardsnation.net is made of white JPEG slices, which keep their own look. flingpals.com, bangtender.com,
+  meltingme.com and spicywives.com share one design; they are dating sites, so their pictures were not
+  looked at, and their colours show no fault.
+- rog.asus.com: red words on black come out at 3.5:1 (designed at 4.5 to 5.2). Turning a colour and turning
+  it back takes the strength out of pure red; the words on its red buttons are fine.
+- student.nevadaschoolclimate.org: the logo and the words of the header lie under the photo pulled up behind
+  them. They aren't placed, and giving them a layer could move what is in them, so that isn't done.
+- www.onet.pl fails one time and passes the next: the page behind its cookie notice changes.
+- White logos that are SVG files (help.disneyplus.com) turn dark on a dark block that had to give up its
+  colour. Drawings in the page itself are kept.
 - west.ultrahhc.com: a line of words that begins beside a photo and ends on it goes light as a whole, so
   its end is hard to read on the light photo.
-- www.disturbia.us shows its cookie notice, which dims the page, on one visit and not on the next.
 - m.adam4adamsfw.com: not looked at (an adult site).
 - www.nectarsleep.com: Ravi saw dark words on dark buttons ("Choose your material"). It has not happened
   here in many visits. Words left dark after what was under them changed are put right since
@@ -102,16 +82,11 @@ What they fix, each seen working on the site itself unless it says otherwise:
 - mychart.atlantichealth.org: three white cards, each holding a drawing on white, stay white while
   their words turn light. The drawings come through a redirect, which isn't followed, for safety, so
   nothing says that they are white. (The other MyChart sign-ins that failed pass since 1 January 2027.)
-- www.raymourflanigan.com: a dark panel that is an SVG file turns light. Since 1 January 2027 an SVG
-  file with large dark areas is kept like a photo, but only one that reaches across half the window
-  is read, and this one is narrower.
 - www.redwingshoes.com passes, but two white logos at the left of its black bar can't be seen.
 - www.therapyportal.com: a teal page with a white cookie notice is left as it is.
 - emgr.efsllc.com: the grey and red bars at its top turn light. Not looked into yet.
-- www.prideofdetroit.com and www.publix.org show another advertisement or slide at every visit, and
-  www.sperry.com a popup that dims the page: nothing in their pictures is unreadable because of Night Reader.
-- app.jobtread.com: a page background in two colours, light and dark, cut at a slant: the light half
-  stays light.
+- www.prideofdetroit.com, www.publix.org and www.raymourflanigan.com show another advertisement or slide at
+  every visit, and www.sperry.com and www.spyder.com a popup that dims the page: nothing in their pictures is unreadable because of Night Reader.
 - www.exponenthr.com: blue-green words on a gold button come out at about 3.7:1, kept or turned.
 - job.myjobhelper.com: behind its cookie notice, a light section further down stays light, and the
   words of its two cards were missing from the picture. (On 1 January 2027 it didn't answer in time.)
@@ -134,8 +109,7 @@ What they fix, each seen working on the site itself unless it says otherwise:
 - www.mtb.com and other heavy pages: on a busy computer, parts of the page stay unhandled for
   several seconds after it opens.
 - link.me shows another picture at every visit, so it passes one time and fails the next.
-- Dark pages with a large white card or cookie notice (login.fiu.edu, audacy.com) are left as they
-  are, white part included.
+- audacy.com: a dark page, left as it is; the light part is logos on white, which are pictures.
 - stardewvalleywiki.com: a dark picture reached through a redirect can't be read (redirects are not
   followed, for safety), so it shows as a negative.
 - y2mate.gs passes, but the white half of its logo, an SVG file on a dark band, can't be seen.
