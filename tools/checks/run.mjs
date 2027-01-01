@@ -681,9 +681,10 @@ await tab.goto(A + '/deep-popup.html'); await sleep(7000);
 const atOnce = await tab.evaluate(async () => {
   document.getElementById('portal').innerHTML = '<div><div id=deep role=dialog style="position:fixed;inset:0;background-color:rgba(20,20,20,.6)"><form style="background:#fff;width:400px;margin:150px auto;padding:30px">Sign up for our news</form></div></div>';
   await null; await null;
+  await new Promise(requestAnimationFrame); // (still before the browser draws it)
   return document.getElementById('deep').getAttribute('data-nightread-fix');
 });
-check('pages', "a popup's dimming deep in the page is ready the moment it arrives", atOnce === 'scrim', `treated as ${atOnce}`);
+check('pages', "a popup's dimming deep in the page is ready before it is first drawn", atOnce === 'scrim', `treated as ${atOnce}`);
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

@@ -371,7 +371,16 @@
   let curtainSeen = null; // as the page drew it: night.css overrides it once tagged
 
   // Every colour a gradient names, however the page wrote it (Tailwind 4 writes oklab()).
-  const coloursIn = (image) => (image.match(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)/g) || []).map(toRGBA);
+  const readColours = (image) => (image.match(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)/g) || []).map(toRGBA);
+  const gradients = new Map(); // (the same few gradients come back thousands of times)
+  const coloursIn = (image) => {
+    let colours = gradients.get(image);
+    if (!colours) {
+      if (gradients.size > 300) gradients.clear();
+      gradients.set(image, (colours = readColours(image)));
+    }
+    return colours;
+  };
 
   let ctx;
   const fancyColours = new Map(); // colours in the newer notations, each worked out once
@@ -413,9 +422,16 @@
   // only to its own custom elements (a hyphen in the name) and to the few tags below, so
   // nothing else is asked.
   const CAN_HOST_SHADOW = /^(ARTICLE|ASIDE|BLOCKQUOTE|BODY|DIV|FOOTER|H[1-6]|HEADER|MAIN|NAV|P|SECTION|SPAN)$/;
-  const shadowOf = (el) => (el instanceof HTMLElement && (el.shadowRoot ||
-    ((CAN_HOST_SHADOW.test(el.tagName) || el.tagName.includes('-')) &&
-      (chrome.dom?.openOrClosedShadowRoot?.(el) || el.openOrClosedShadowRoot?.())))) || null;
+  const noShadow = new WeakSet(); // ordinary elements that turned out to have none
+  const shadowOf = (el) => {
+    if (!(el instanceof HTMLElement)) return null;
+    if (el.shadowRoot) return el.shadowRoot;
+    const custom = el.localName.includes('-');
+    if (!custom && (noShadow.has(el) || !CAN_HOST_SHADOW.test(el.tagName))) return null;
+    const shadow = chrome.dom?.openOrClosedShadowRoot?.(el) || el.openOrClosedShadowRoot?.() || null;
+    if (!shadow && !custom) noShadow.add(el);
+    return shadow;
+  };
   // The parent the browser draws an element in. Content slotted into a web component is
   // drawn inside the component's shadow DOM (a caption inside its dark caption box), so
   // filters and backgrounds stack along this chain rather than along the plain markup.
@@ -434,15 +450,33 @@
   //  - black logos and icons on a clear background (FIX="ink"), left inverted.
 
   const SKIP_TAGS = /^(IMG|PICTURE|VIDEO|CANVAS|IFRAME|EMBED|OBJECT|SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE|SOURCE|BR|HEAD|TITLE)$/;
-  const queue = new Map(); // node -> scan its subtree too?
+  const queue = new Map(); // node -> scan its subtree too? (true, false, or ARRIVED)
+  // Something that has just been added: all of it is looked at, but nothing in it twice. Long
+  // pages arrive in thousands of pieces, one inside the other, and each used to be a new start.
+  const ARRIVED = 'arrived';
+  const arriving = new WeakSet(); // the walkers that go through such a piece
+  let inLine = null; // the queue's own place in itself: starting at the front each time is slow
+  const nextInLine = () => {
+    const next = (inLine ??= queue.entries()).next();
+    if (!next.done) return next;
+    inLine = null;
+    return queue.entries().next();
+  };
   // Elements to look at before anything else: on screen, and already decided once without
   // knowing what is behind them. On a long page the rest of the scan can take seconds.
   const urgent = new Set();
-  const lookAgain = (el) => {
-    const r = el.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) urgent.add(el);
-    else queue.set(el, false);
-  };
+  // (Where they are is asked for all of them together, when a turn starts: asking one by one,
+  // between changes to the page, makes the browser lay the page out again each time.)
+  const again = new Set();
+  const lookAgain = (el) => again.add(el);
+  function sortAgain() {
+    for (const el of again) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) urgent.add(el);
+      else queue.set(el, false);
+    }
+    again.clear();
+  }
   let checked = new WeakSet();
   const held = new WeakMap(); // blocks that mustn't flip: they hold a fixed child (which), or a canvas or placed child (true)
   const mustNotFlip = (el) => {
@@ -556,11 +590,13 @@
       if (r.type === 'childList') {
         for (const n of r.addedNodes) {
           if (n.nodeType !== Node.ELEMENT_NODE) continue;
-          queue.set(n, true);
-          arrivals.delete(n);
-          arrivals.set(n, 3);
-          if (r.target === document.body) dimAtOnce(n);
-          else dimFixed(n);
+          if (queue.get(n) !== true) queue.set(n, ARRIVED);
+          if (document.readyState !== 'loading') { // (until then it is the page itself coming in)
+            arrivals.delete(n);
+            arrivals.set(n, 3);
+            if (r.target === document.body) dimSoon(n);
+            else dimFixed(n);
+          }
           if (n.tagName === 'STYLE') newStyles();
         }
       } else if (r.target === root) {
@@ -571,7 +607,7 @@
         if (!queue.has(r.target)) queue.set(r.target, false);
         if (r.attributeName === 'style' && r.target.style?.position === 'fixed' && !r.target.hasAttribute(FIX)) dimFixed(r.target);
         // (Often the layer is there from the start, and only shown now.)
-        if (r.target.parentElement === document.body && !r.target.childElementCount && !r.target.hasAttribute(FIX)) dimAtOnce(r.target);
+        if (r.target.parentElement === document.body && !r.target.childElementCount && !r.target.hasAttribute(FIX)) dimSoon(r.target);
         // A new class or inline style can restyle everything inside the element, and its
         // neighbours too (".open + .panel"), so its parent is looked through again later.
         if (r.attributeName !== 'src' && r.attributeName !== 'srcset') restyled.add(r.target.parentElement || r.target);
@@ -664,7 +700,7 @@
 
   let askedAt = 0;
   function pump() {
-    if (pumping || (!queue.size && !urgent.size && !walker)) return;
+    if (pumping || (!queue.size && !urgent.size && !again.size && !walker)) return;
     pumping = true;
     askedAt = performance.now();
     requestIdleCallback(work, { timeout: 300 });
@@ -695,8 +731,17 @@
   }
   let popupStart = null;
 
+  let began = false;
   function work(deadline) {
     pumping = false;
+    boxes.clear();
+    // What the page's styles were when the first look at it began: if they are the same at load,
+    // there is no need to look at everything again (see settle).
+    if (!began && document.body) {
+      began = true;
+      whatMoved();
+    }
+    sortAgain();
     popupsFirst();
     // (A page so busy that it leaves no time over would stay half done for long. There, a turn lasts up
     // to an eighth of the time it was waited for.)
@@ -715,6 +760,7 @@
     let wroteStyle = false;
     for (let count = 0; count++ % 8 || performance.now() < stop; ) {
       let node;
+      if (again.size) sortAgain();
       if (urgent.size) {
         [node] = urgent;
         urgent.delete(node);
@@ -733,14 +779,17 @@
           walker = paused.pop() || null;
           continue;
         }
+        if (arriving.has(walker) && checked.has(node)) continue;
       } else {
-        const next = queue.entries().next();
+        const next = nextInLine();
         if (next.done) break;
         const [n, deep] = next.value;
         queue.delete(n);
         if (!n.isConnected || (deep && checked.has(n))) continue;
-        if (deep) walker = document.createTreeWalker(n, NodeFilter.SHOW_ELEMENT);
-        else alone.add(n);
+        if (deep) {
+          walker = document.createTreeWalker(n, NodeFilter.SHOW_ELEMENT);
+          if (deep === ARRIVED) arriving.add(walker);
+        } else alone.add(n);
         node = n;
       }
       if (node.nodeType !== Node.ELEMENT_NODE) {
@@ -862,6 +911,11 @@
       if (next) return next;
       if (!walker.parentNode()) return null;
     }
+  }
+
+  function flipAround(el, fixOf) {
+    for (let a = composedParent(el); a && a !== root; a = composedParent(a)) if (fixOf(a) === 'flip') return true;
+    return false;
   }
 
   function inspect(el, pending, invertedMemo) {
@@ -996,21 +1050,26 @@
     }
 
     const style = getComputedStyle(el);
+    // (Each of these is a question to the browser, and there are tens of thousands of elements
+    // on a long page: what is needed more than once is asked once.)
+    const position = style.position;
+    const image = style.backgroundImage;
+    const colour = style.backgroundColor;
     // Something raised above the rest of the page (an open menu, a headline placed over a
     // picture) keeps its place even inside a block that is kept as designed.
-    const z = style.position === 'static' ? 0 : +style.zIndex || 0;
+    const z = position === 'static' ? 0 : +style.zIndex || 0;
     if (z > 0) {
       const sunk = raiseBlockAround(el, z, style, fixOf);
       if (sunk) unflipAround((a) => a !== sunk);
     }
     if (z < 0 || el.hasAttribute(BEHIND)) keepBehind(el, z, fixOf);
-    if (z > 0 || style.position === 'fixed') sized?.add(el);
-    const shaded = (style.position !== 'static' || el.hasAttribute(SHADE) || el.parentElement === document.body) && keepShade(el, style, insideInverted);
+    if (z > 0 || position === 'fixed') sized?.add(el);
+    const shaded = (position !== 'static' || el.hasAttribute(SHADE) || el.parentElement === document.body) && keepShade(el, style, insideInverted);
     if (el.hasAttribute(DEEP)) deepPending.set(el, false); // until it is found to need it still
     // A filter traps fixed children inside its box, so nothing around a visible one may
     // flip. Hidden or off-screen ones (a closed mobile menu, a cart flyout waiting at
     // the edge) are watched instead, and caught as soon as they come into view.
-    if (style.position === 'fixed') {
+    if (position === 'fixed') {
       // One that sets no place of its own (a floating field label, progressive.com) stays
       // where it is inside a filtered block, so the block can still have its filter.
       if (style.boxShadow !== 'none' && !el.hasAttribute(CAST)) dimByShadow(el, style);
@@ -1033,7 +1092,7 @@
     // A filter also becomes what an absolutely placed child is measured from. Where that
     // moves one (mail.yahoo.com's buttons, placed from the foot of the section around), the
     // blocks in between can't have it.
-    if (style.position === 'absolute' && el.computedStyleMap) {
+    if (position === 'absolute' && el.computedStyleMap && flipAround(el, fixOf)) {
       let between = null;
       let a = composedParent(el);
       for (; a && a !== root && a !== document.body; a = composedParent(a)) {
@@ -1081,7 +1140,7 @@
       const r = c.getBoundingClientRect();
       if (r.width >= 6 && r.width <= MARK_MAX && r.height >= 6 && r.height <= MARK_MAX) settleIcon(c, drawingTone(c));
     }
-    const ownTone = !overlays.has(el) && (style.backgroundImage !== 'none' || isShape(style)) ? iconTone(el, style) : null;
+    const ownTone = !overlays.has(el) && (image !== 'none' || (colour !== 'rgba(0, 0, 0, 0)' && isShape(style))) ? iconTone(el, style) : null;
     if (ownTone) {
       settleIcon(el, ownTone);
       return;
@@ -1093,21 +1152,23 @@
     // On a page whose own background is light, which is most pages, the question never
     // arises, so the text colour isn't even read.
     // (Words filled with a gradient are in its colour: diamondartclub.com's headline.)
-    const filled = style.webkitBackgroundClip === 'text' || style.backgroundClip === 'text';
-    const ink = filled ? `rgb(${paintedColour(style).slice(0, 3).map(Math.round).join(', ')})` : style.color;
+    const filled = image !== 'none' && (style.webkitBackgroundClip === 'text' || style.backgroundClip === 'text');
+    let inkColour;
+    const ink = () => (inkColour ??= filled ? `rgb(${paintedColour(style).slice(0, 3).map(Math.round).join(', ')})` : style.color);
     const keepLightText = () => {
-      if ((darkenedLayers.size || partlyDrawn.size) && hasOwnText(el) && !insideInverted() && !isLight(ink)) {
+      if ((darkenedLayers.size || partlyDrawn.size) && hasOwnText(el) && !insideInverted() && !isLight(ink())) {
         const turn = overDarkened(el, fixOf) || besidePicture(el, fixOf);
         if ((turn ? 'flip' : null) !== fixOf(el)) pending.set(el, turn ? 'flip' : null);
         return;
       }
       // (A child with `display: contents` has no box to put a filter on, so its text counts as el's.)
-      const text = (hasOwnText(el) || holdsValue(el) || (bigPictures.size > 0 && el.childElementCount === 1 && getComputedStyle(el.firstElementChild).display === 'contents' && hasOwnText(el.firstElementChild))) && insideInverted();
-      const light = text && isLight(ink);
+      // (Dark words, with no picture about and a light page: nothing to ask.)
+      const text = (bigPictures.size > 0 || isLight(ink()) || (darkPage ??= baseCarriesLightText())) && (hasOwnText(el) || holdsValue(el) || (bigPictures.size > 0 && el.childElementCount === 1 && hasOwnText(el.firstElementChild) && getComputedStyle(el.firstElementChild).display === 'contents')) && insideInverted();
+      const light = text && isLight(ink());
       if (light) sized?.add(el); // what lies behind it may still be loading
       // Dark text placed over a photo from elsewhere was as readable there as it will get, too.
       // Grey words on a dark page are easier to read as they are, too (narto-drama.com's menu).
-      const grey = text && !light && (darkPage ??= baseCarriesLightText()) && luminance(toRGBA(ink)) > 0.22 && onDarkPage(el, fixOf);
+      const grey = text && !light && (darkPage ??= baseCarriesLightText()) && luminance(toRGBA(ink())) > 0.22 && onDarkPage(el, fixOf);
       const keep = grey || light ? grey || onDarkPage(el, fixOf) || onShade(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf);
       if (light && !keep && lightText.size < 3000) lightText.add(el);
       if (!keep) keptWords.delete(el);
@@ -1118,10 +1179,9 @@
     };
     // Most elements on most pages paint nothing behind their content. Those are settled
     // here, before any of the slower questions below.
-    const image = style.backgroundImage;
-    if (image === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)') {
+    if (image === 'none' && colour === 'rgba(0, 0, 0, 0)') {
       // (A bar with light words on it, like a menu, is kept whole, its icons and logo too.)
-      const drawn = pseudoPhoto(el) || (shaded && el.getBoundingClientRect().height <= 200 && lightWords(el, style) ? 'dark' : null);
+      const drawn = (position !== 'static' && pseudoPhoto(el, style)) || (shaded && el.getBoundingClientRect().height <= 200 && lightWords(el, style) ? 'dark' : null);
       if (!drawn) return keepLightText();
       sized?.add(el);
       const fix = insideInverted() && !mustNotFlip(el) && (drawn === 'dark' || (isOpaque(drawn, el) && !imageInfo(drawn, el)?.flat)) ? 'flip' : null;
@@ -1622,6 +1682,7 @@
   }
   // Do el's words lie in such an empty part, with no background of their own in between?
   function besidePicture(el, fixOf) {
+    if (!partlyDrawn.size) return false;
     for (let a = el; a && a !== document.body && a !== root; a = composedParent(a)) {
       const part = a !== el && fixOf(a) === 'flip' ? partlyDrawn.get(a) : null;
       if (part) {
@@ -1750,10 +1811,25 @@
     const height = Math.min(t.bottom, w.bottom) - top;
     return width > 0 && height > 0 ? new DOMRect(left, top, width, height) : t;
   }
+  // Where each big picture is, kept for one turn: nothing moves during it.
+  const boxes = new Map();
+  const boxOf = (p) => {
+    let b = boxes.get(p);
+    if (!b) boxes.set(p, (b = p.getBoundingClientRect()));
+    return b;
+  };
   function overBigPicture(el) {
     if (!bigPictures.size) return false;
+    const whole = el.getBoundingClientRect();
+    if (!whole.width || whole.top >= innerHeight || whole.bottom <= 0) return false;
+    let near = false;
+    for (const p of bigPictures) {
+      const m = boxOf(p);
+      near = whole.left < m.right && whole.right > m.left && whole.top < m.bottom && whole.bottom > m.top;
+      if (near) break;
+    }
+    if (!near) return false;
     const t = wordsBox(el);
-    if (!t.width || t.top >= innerHeight || t.bottom <= 0) return false;
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
     for (const p of bigPictures) {
@@ -1761,7 +1837,7 @@
         bigPictures.delete(p);
         continue;
       }
-      const m = p.getBoundingClientRect();
+      const m = boxOf(p);
       if (x > m.left && x < m.right && y > m.top && y < m.bottom) return true;
     }
     return false;
@@ -1945,7 +2021,9 @@
   // of blocks big enough to be one, because it takes two more looks at the styles.
   // A plain dark colour drawn that way (bandlab.com's black opening section) counts too, and is
   // returned as 'dark'.
-  function pseudoPhoto(el) {
+  function pseudoPhoto(el, style) {
+    // (Almost always placed inside the block itself, which is much cheaper to ask first.)
+    if (style.position === 'static') return null;
     const box = el.getBoundingClientRect();
     if (box.width < innerWidth * 0.6 || box.height < 200 || box.height > innerHeight * 1.5) return null;
     for (const p of ['::before', '::after']) {
@@ -2459,7 +2537,7 @@
     const text = e.propertyName === 'color';
     if (e.type === 'transitionend' && !text && !/^background/.test(e.propertyName)) return;
     checked.delete(el);
-    queue.set(el, text || queue.get(el) === true);
+    queue.set(el, text || queue.get(el) || false);
     pump();
   }
   document.addEventListener('transitionend', onColourSettled, true);
@@ -2472,7 +2550,8 @@
   function whatMoved() {
     let rules = document.adoptedStyleSheets.length;
     for (const sheet of document.styleSheets) {
-      if (sheet.disabled) continue;
+      // (Many pages load a sheet as "print" and switch it on once it is in.)
+      if (sheet.disabled || (sheet.media.length && !matchMedia(sheet.media.mediaText).matches)) continue;
       try {
         rules += sheet.cssRules.length + 1;
       } catch {
@@ -2570,17 +2649,33 @@
   // A popup's dimming layer covers everything, so on a busy page it can't wait for its turn in
   // the queue: the whole page would sit behind a white haze until then. Popups are added
   // straight to <body>, the layer at the top or one level down.
+  // Asked once per frame, just before the browser draws it. Asking at every change made the
+  // browser work out the page's styles over and over while it was still loading.
+  const dimAsks = new Set();
+  function dimSoon(el) {
+    if (!dimAsks.size) {
+      requestAnimationFrame(() => {
+        const asks = [...dimAsks];
+        dimAsks.clear();
+        for (const e of asks) if (e.isConnected) dimAtOnce(e);
+      });
+    }
+    dimAsks.add(el);
+  }
   function dimAtOnce(added) {
-    if (!active || added.childElementCount > 8) return;
+    // (While the page's own markup is still coming in there are no popups yet, just the page.)
+    if (!active || document.readyState === 'loading' || added.childElementCount > 8) return;
     for (const el of [added, ...added.children]) {
       if (el.childElementCount && el !== added && el.style?.position !== 'fixed') continue;
-      if (el.hasAttribute(FIX)) continue;
+      if (el.hasAttribute(FIX) || checked.has(el)) continue; // (already looked at in full)
       const style = getComputedStyle(el);
+      const position = style.position;
+      if (position !== 'fixed' && position !== 'absolute') continue;
       // (Or solid black, see-through as a whole: Colorbox on sportsmans.com.)
       const solid = +style.opacity < 0.95 && isDark(toRGBA(style.backgroundColor)) && toRGBA(style.backgroundColor)[3] > 0.9;
       // (A fixed one may hold the popup itself.)
-      if (el.textContent.trim() && (solid || style.position !== 'fixed')) continue;
-      if (!/^(fixed|absolute)$/.test(style.position) || style.backgroundImage !== 'none' || !(solid || drawsDarkLayer(style)) || !fillsWindow(el.getBoundingClientRect())) continue;
+      if (el.textContent.trim() && (solid || position !== 'fixed')) continue;
+      if (style.backgroundImage !== 'none' || !(solid || drawsDarkLayer(style)) || !fillsWindow(el.getBoundingClientRect())) continue;
       scrimColour.set(el, toRGBA(style.backgroundColor));
       dimAsMuch(el);
       el.setAttribute(FIX, 'scrim');
@@ -2591,9 +2686,9 @@
   const dimAsked = new WeakMap();
   function dimFixed(added) {
     for (let e = added, depth = 0; e && depth < 4; e = e.firstElementChild, depth++) {
-      if (e.style?.position !== 'fixed') continue;
+      if (!e.getAttribute('style')?.includes('fixed') || e.style?.position !== 'fixed') continue;
       const asked = dimAsked.get(e) || 0;
-      if (asked < 5) dimAtOnce(e);
+      if (asked < 5) dimSoon(e);
       dimAsked.set(e, asked + 1);
       return;
     }
@@ -2616,7 +2711,7 @@
     setTimeout(settleLater, 1500);
   });
   window.addEventListener('load', () => {
-    settle(true);
+    settle(!began);
     setTimeout(settleLater, 1500);
     setTimeout(() => {
       settleLater(); // pages still filling in at load can look dark (just a photo banner)

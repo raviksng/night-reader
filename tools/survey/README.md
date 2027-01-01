@@ -51,7 +51,11 @@ always named as such.
 4. Add a small page with the same fault to `tools/checks/run.mjs`. It should fail before the fix.
 5. `node tools/checks/run.mjs` must pass in full. Then `--mode fails`, and
    `--mode recheck --limit 40` to see that sites that worked still do.
-6. `node tools/build.mjs`, commit, push to `next`.
+6. Speed. Put the last release beside it (`git worktree add /tmp/released $(git describe --tags --abbrev=0 origin/main)`)
+   and run `node tools/eval/speed.mjs /tmp/released .` with nothing else running. It must not say
+   TOO SLOW. What costs most: asking for a size or a style right after each change to the page, and
+   anything asked of every element. Ask it later, once, and only of the few it can matter to.
+7. `node tools/build.mjs`, commit, push to `next`.
 
 ## When every site has been tested
 Run `--mode recheck` until every pass is from the current build. Only then is the pass rate a
