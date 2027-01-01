@@ -25,6 +25,10 @@ tasteofhome.com, tastingtable.com, arcteryx.com. Since 1 January 2027 the same g
 that `<body>` draws itself: www.splashlearn.com and play.splashlearn.com passed for that alone, also
 on the same build, and are not counted as fixed.)
 
+**The pass rate** is the sites proven to work out of every site checked. A site that could not be
+tested is not a pass. The share of only the sites that could be tested is given beside it and
+always named as such.
+
 ## Files
 - `results.jsonl`: every test, one line each. It only grows; the last line for a site counts.
 - `run.mjs`: the test. `--mode new | fails | recheck | retry`, `--minutes N`, `--limit N`, `--workers N`, `--only host,host`

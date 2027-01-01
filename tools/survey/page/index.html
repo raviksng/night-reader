@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Night Reader US site tracker</title>
-<meta name="claude:search" content="A tracker that counts how many of the most visited US websites Night Reader, a dark mode browser extension, works on. Shows one pass rate, the sites fixed each day, how many sites turn AI agents away, and a searchable list of sites with their result, most visited first.">
+<meta name="claude:search" content="A tracker that counts how many of the most visited US websites Night Reader, a dark mode browser extension, works on. Shows the share of all checked sites proven to work, the sites fixed each day, how many sites turn AI agents away, and a searchable list of sites with their result, most visited first.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--t:light-dark(#0b5d63,#6cc5c9);--r:light-dark(#a8321f,#f08f78);--l:light-dark(#d9dcdc,#2b3638);--m:light-dark(#5a6063,#9ba7a8)}
@@ -7,12 +7,12 @@
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,sans-serif;overflow-x:clip}
 main{max-width:1100px;margin:auto;padding:32px 16px 64px}h1{font:400 clamp(30px,5vw,46px)/1.08 "Libre Caslon Text",serif;margin:0 0 6px}p{margin:0;max-width:70ch}.m{color:var(--m)}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--l);vertical-align:top}th{font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-h2{font:400 26px/1.2 "Libre Caslon Text",serif;margin:44px 0 10px}a{color:var(--t)}td{overflow-wrap:anywhere}#d td:first-child{white-space:nowrap}
+h2{font:400 26px/1.2 "Libre Caslon Text",serif;margin:44px 0 10px}a{color:var(--t)}td{overflow-wrap:anywhere}#d td:first-child{white-space:nowrap}#g td{overflow-wrap:normal}#g th{vertical-align:bottom}@media(max-width:600px){#g{font-size:13px}#g th,#g td{padding:8px 3px}#g th{hyphens:auto}}
 </style></head><body><main>
 <style>.big{font:400 clamp(72px,17vw,150px)/1 "Libre Caslon Text",serif;color:var(--t);margin:26px 0 4px}.bar{display:flex;height:22px;margin:18px 0 8px;background:var(--l)}.bar i{display:block}</style>
 <h1 id="h"></h1><p class="m" id="u"></p><div class="big" id="b"></div><p id="s"></p>
 <div class="bar" id="bar" role="img" aria-label="Share of the list checked so far"></div><p class="m" id="bl"></p>
-<h2>By popularity</h2><table id="g"><thead><tr><th>Sites</th><th class="n">Checked</th><th class="n">Work</th><th class="n">Fail</th><th class="n">Could not be tested</th><th class="n">Pass rate</th></tr></thead><tbody></tbody></table><p class="m" id="gn" style="margin-top:12px"></p>
+<h2>By popularity</h2><table id="g"><thead><tr><th>Sites</th><th class="n">Checked</th><th class="n">Work</th><th class="n">Fail</th><th class="n">Could not be tested</th><th class="n">Pass rate</th><th class="n">Of those tested</th></tr></thead><tbody></tbody></table><p class="m" id="gn" style="margin-top:12px"></p>
 <h2>Sites fixed each day</h2><p>A site counts as fixed when it failed, the extension was changed, and it then passed a new test. Sites that only started passing because the test itself was corrected are not counted.</p>
 <table id="d"><thead><tr><th>Day</th><th class="n">Fixed</th><th class="n">Total</th><th>Sites</th></tr></thead><tbody></tbody></table>
 <h2 id="wh"></h2><p id="wp"></p>
@@ -33,12 +33,12 @@ for(const s of R.slice(0,300)){const r=b.insertRow();cell(r,s[0],'n');cell(r,s[1
 $('more').textContent=R.length>300?`Showing 300 of ${R.length}. Search to narrow it.`:`${R.length} sites`;document.querySelectorAll('.c button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f))}
 document.querySelectorAll('.c button').forEach(x=>x.onclick=()=>{f=x.dataset.f;list()});$('q').oninput=()=>{if(f&&$('q').value)f='';list()};
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;const c=k=>d.sites.filter(s=>s[2]===k).length,p=c('pass'),x=c('fail'),n=d.sites.length;
-$('h').textContent=`Night Reader works on ${p} of the ${p+x} top US sites tested so far`;$('u').textContent=`${d.version}. Updated ${d.updated}.`;$('b').textContent=pct(p,x);
-$('s').textContent=`${n.toLocaleString()} of ${d.total.toLocaleString()} US sites checked. ${p} work, ${x} fail, ${n-p-x} could not be tested.`;
+$('h').textContent=`Night Reader is proven to work on ${p.toLocaleString()} of the ${n.toLocaleString()} top US sites checked so far`;$('u').textContent=`${d.version}. Updated ${d.updated}.`;$('b').textContent=pct(p,n-p);
+$('s').textContent=`${p.toLocaleString()} work, ${x} fail and ${(n-p-x).toLocaleString()} could not be tested, which does not count as a pass. Of the ${(p+x).toLocaleString()} sites that could be tested, ${pct(p,x)} work. ${n.toLocaleString()} of ${d.total.toLocaleString()} sites checked so far.`;
 for(const [k,col] of [[p,'var(--t)'],[x,'var(--r)'],[n-p-x,'var(--m)']]){const i=document.createElement('i');i.style.cssText=`width:${100*k/d.total}%;background:${col}`;$('bar').append(i)}
 $('bl').textContent=`Progress through the list: ${(100*n/d.total).toFixed(1)}%`;
-for(const [a,z] of [[1,100],[101,1000],[1001,5000],[5001,d.total]]){const S=d.sites.filter(s=>s[0]>=a&&s[0]<=z),P=S.filter(s=>s[2]==='pass').length,X=S.filter(s=>s[2]==='fail').length,r=$('g').tBodies[0].insertRow();cell(r,`${a.toLocaleString()} to ${z.toLocaleString()}`);for(const v of [S.length,P,X,S.length-P-X,pct(P,X)])cell(r,v.toLocaleString(),'n')}
-$('gn').textContent=`Pass rate counts only the sites that could be tested. "Could not be tested" includes ${c('adult')} adult and betting sites left out on purpose.`;
+for(const [a,z] of [[1,100],[101,1000],[1001,5000],[5001,d.total]]){const S=d.sites.filter(s=>s[0]>=a&&s[0]<=z),P=S.filter(s=>s[2]==='pass').length,X=S.filter(s=>s[2]==='fail').length,r=$('g').tBodies[0].insertRow();cell(r,`${a.toLocaleString()} to ${z.toLocaleString()}`);for(const v of [S.length,P,X,S.length-P-X,pct(P,S.length-P),pct(P,X)])cell(r,v.toLocaleString(),'n')}
+$('gn').textContent=`Pass rate is the sites proven to work, out of every site checked. A site that could not be tested is not a pass. "Of those tested" leaves those sites out. "Could not be tested" includes ${c('adult')} adult and betting sites left out on purpose.`;
 let run=0;for(const [day,h] of d.fixed){run+=h.length;const r=$('d').tBodies[0].insertRow();cell(r,new Date(day+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}));cell(r,h.length,'n');cell(r,run,'n');cell(r,h.map(x=>x.replace(/^www\./,'')).join(', '))}
 const A=d.sites.filter(s=>s[2]!=='adult'),w=A.filter(wall).length,sh=(a,b)=>b?Math.round(100*a/b)+'%':'–';
 $('wh').textContent=`${sh(w,A.length)} of these sites turn an AI agent away`;

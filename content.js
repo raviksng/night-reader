@@ -1334,6 +1334,12 @@
     liftPending.add(block);
   }
 
+  // The less common ways a block keeps everything in it together: a 3D carousel's perspective
+  // (nationalgeographic.com), a mask, a blurred backdrop, a promise of a transform to come.
+  const holdsLayers = (s) =>
+    [s.perspective, s.clipPath, s.maskImage || s.webkitMaskImage, s.backdropFilter || s.webkitBackdropFilter, s.translate, s.rotate, s.scale].some((v) => v && v !== 'none') ||
+    s.transformStyle === 'preserve-3d' || /layout|paint|strict|content/.test(s.contain) || /transform|perspective|opacity|filter|translate|rotate|scale|clip-path|mask/.test(s.willChange);
+
   // The other way round: something a page places behind everything (a negative z-index) from
   // inside a block that is kept. The block's filter holds it in, so it would come out on top of
   // the page around the block (enterprise.com: a blank picture as large as the window, set in the
@@ -1346,7 +1352,7 @@
       const kept = fixOf(a) === 'flip';
       const layer = (s.zIndex !== 'auto' && s.position !== 'static' && !a.hasAttribute(LIFT)) || /fixed|sticky/.test(s.position) ||
         s.opacity !== '1' || s.transform !== 'none' || s.isolation === 'isolate' || s.mixBlendMode !== 'normal' || (!kept && s.filter !== 'none');
-      if (layer) break; // it never got further back than this
+      if (layer || (!kept && holdsLayers(s))) break; // it never got further back than this
       if (!kept) continue;
       const e = el.getBoundingClientRect();
       const b = a.getBoundingClientRect();

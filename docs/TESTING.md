@@ -9,7 +9,7 @@ and the last one compares it with the build people already have.
 
 | Layer | Question it answers | How | Command |
 |---|---|---|---|
-| 1. Pass/fail checks | Does everything that worked still work? | 148 checks on pages made for the purpose, served from the same computer, so the answer never depends on a website. Covers behaviour, page layouts that were broken once, and safety. | `node tools/checks/run.mjs` |
+| 1. Pass/fail checks | Does everything that worked still work? | 149 checks on pages made for the purpose, served from the same computer, so the answer never depends on a website. Covers behaviour, page layouts that were broken once, and safety. | `node tools/checks/run.mjs` |
 | 2. Decision comparison | What exactly does the new build do differently? | The same 12 recorded pages are replayed to the old build and the new build, and every choice the extension makes for every element (keep as designed, invert, treat as a logo) is compared. Each build is run twice, so differences that also appear between two runs of the same build are set aside as noise. Every remaining difference is looked at by eye. | `node tools/eval/decisions.mjs` |
 | 3. Scorecard | Is the new build better, the same or worse on each measure? | Old build, old build again, new build, Dark Reader and Chrome's built-in dark mode, all in one run: 49 live sites, the fixed colour and frame tests, processor time, memory and white flash. | `python3 tools/eval/scorecard.py` (see [tools/eval](../tools/eval/README.md)) |
 

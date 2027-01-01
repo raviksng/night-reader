@@ -82,6 +82,7 @@ const PAGES = {
   // A framed photo with a pale placeholder behind it, inside a section that is kept dark.
   '/frame-in-kept.html': () => page(`<section style="background:#0b1a33;height:420px;padding:20px;color:#fff"><div id=frame style="position:relative;width:560px;height:320px"><div style="position:absolute;inset:0;background:#eaeaea"><img id=framed src=/fixtures/photo.jpg style="display:block;width:560px;height:320px"></div></div></section><img id=ref src=/fixtures/photo.jpg style="display:block;width:560px;height:320px">${text(10)}`, 'body{margin:0;padding:0}#frame::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,0) 10%)}'),
   '/dark-loading.html': () => page(`<div id=stage style="height:100%;background:#454243"></div><script>addEventListener('load',()=>setTimeout(()=>{stage.style.background='#efefef';stage.innerHTML='<h1>Sign in</h1><p>Dark words on a light page, once it has loaded.</p>'},2500))</script>`, 'html,body{height:100%;overflow:hidden}body{margin:0;padding:0}'),
+  '/carousel-3d.html': () => page(`<section id=frame3d style="position:relative;background:#000;color:#fff;height:420px;padding:20px"><h2>Stories</h2><div style="perspective:1200px"><div id=wheel style="position:relative;z-index:-10;transform-style:preserve-3d"><a style="display:block;width:200px;height:60px;background:#fc0;color:#000">See more</a></div></div></section>${text(10)}`, 'body{margin:0;padding:0}'),
   '/behind-page.html': () => page(`<header style="background:#006639;color:#fff;height:60px"><img src=/fixtures/bright.jpg style="position:absolute;top:0;left:0;width:100%;height:600px;z-index:-1;pointer-events:none"><b>Menu</b><div style="position:absolute;top:20px;left:300px;z-index:4;height:70px">Open an account</div></header><main id=booking style="background:#f3f3f3;height:500px;padding:40px"><h1>Reserve a vehicle</h1></main>${text(10)}`, 'body{margin:0;padding:0}'),
   '/popup-strength.html': () => page(`${text(20)}<div id=veil style="position:fixed;inset:0;background:rgba(0,0,0,.25)"><div style="width:300px;height:200px;margin:200px auto;background:#fff">Popup</div></div>`),
   '/late-popup.html': () => page(`${text(20)}<div id=waiting style="display:none;position:absolute;top:0;left:0;width:100%;height:3000px;background:#000;opacity:.7"></div>`),
@@ -460,6 +461,8 @@ const spent = await scriptTime() - before; await cdp.detach();
 check('pages', 'and it is decided once, not over and over', spent < 0.1, `${spent.toFixed(2)} s of script in 2 idle seconds`);
 await tab.goto(A + '/dark-loading.html'); await sleep(7000);
 check('pages', 'a light page with a dark loading screen goes dark in the end', await on());
+await tab.goto(A + '/carousel-3d.html'); await sleep(3500);
+check('pages', 'a 3D carousel on a dark block is not hidden behind it', (await fix('frame3d')) === 'flip' && await tab.evaluate(() => getComputedStyle(document.getElementById('wheel')).clipPath === 'none'));
 await tab.goto(A + '/behind-page.html'); await sleep(3500);
 const booking = await shade('booking');
 check('pages', 'a picture placed behind the whole page stays behind it', booking < 0.3, `brightness ${booking.toFixed(2)}`);
