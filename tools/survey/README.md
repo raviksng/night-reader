@@ -52,6 +52,12 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
+- stellar.mlsmatrix.com: a page on two dark colours with a white card in the middle: the card goes
+  dark, but the dark background turns light. Probably shared by other sign-ins. Look at this first.
+- job.myjobhelper.com: behind its cookie notice, a light section further down stays light, and the
+  words of its two cards were missing from the picture.
+- modo.us and olivegarden.com failed only because they showed another page, or no cookie notice, in
+  one of the two pictures. Test them again.
 - White or dark words lose a little contrast on things that aren't a plain colour: a wooden bar
   drawn as a picture (solitairebliss.com), a dimmed bright picture (td.com), grey words on a pale
   tint (www.publix.org, aryion.com). Plain colours and gradients were fixed on 31 December 2026.
