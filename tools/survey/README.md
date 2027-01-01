@@ -73,6 +73,11 @@ claim about one version.
   embedded page and stays light.
 - www.cincinnati.com failed on 1 January 2027 because of the advertisement at its top, an embedded page that stays light and shows
   something else at every visit. The next time it came up empty, so it counts as "could not test".
+- us.elegoo.com: its black popup (Klaviyo's, which very many shops use) comes out half white in most visits. Its parts arrive with class
+  names whose rules are written a moment later, which nothing announces, so they have no colour yet when they are looked at. Two things
+  were tried on 1 January 2027 and did not help, so they aren't in the build: watching the page's <style> elements for added text, and
+  looking at whatever arrived in a fixed layer again after 0.9 seconds.
+- www.fox10phoenix.com shows live television and advertisements; nothing in its pictures is unreadable because of Night Reader.
 - www.douyu.com shows another film at every visit, with words over its pictures that come and go. Its headlines are fixed.
 - store.creality.com's slides fade into each other; caught halfway, the words of both lie over each other, as they do by design.
 - www.cms.gov: the magnifying glass in its round search button, top right, is dark on dark blue. It lies over

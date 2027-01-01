@@ -120,7 +120,7 @@
      come out wrong, content.js says outright: FIX="undo" shows the media as designed,
      FIX="plain" gives it no filter of its own. (The repeated attribute outranks the
      rules above; full-screen video is drawn outside the page's filter, as said.) */
-  html[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"]:not(:fullscreen, :fullscreen *) {
+  html[data-nightread] :is(img, image, video, iframe, embed, object)[data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"]:not(:fullscreen, :fullscreen *) {
     filter: var(--nightread-undo) !important;
   }
   html[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"] {
@@ -129,7 +129,7 @@
 
   /* A picture that fills most of the window and is mostly white is taken down by a quarter
      (content.js, glares): "undo" straight on the page, "kept" inside a flipped block. */
-  html[data-nightread] [data-nightread-dim="undo"]:is(img, [data-nightread-fix="flip"]):not(#nr#nr, :fullscreen) {
+  html[data-nightread] [data-nightread-dim="undo"]:is(img, image, [data-nightread-fix="flip"]):not(#nr#nr, :fullscreen) {
     filter: brightness(0.74) var(--nightread-undo) !important;
   }
   /* Dark lettering and links on such a picture go a little further, to stay as readable. */

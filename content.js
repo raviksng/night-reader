@@ -248,6 +248,7 @@
     return false;
   }
 
+  const isTopBar = (r) => r.top <= 1 && r.width >= innerWidth * 0.9 && r.height <= 120;
   // Share of the window covered by light backgrounds.
   function lightArea() {
     let lit = 0;
@@ -261,9 +262,10 @@
       }
       const owner = backgroundOwnerAt(x, y);
       if (!owner || luminance(toRGBA(getComputedStyle(owner).backgroundColor)) <= 0.7) continue;
-      // Cookie bars and other things pinned to the window aren't the page.
+      // Cookie bars and other things pinned to the window aren't the page. (A bar across its top is: the
+      // header on very many schools' Aeries sign-ins, which have light cards on navy blue below it.)
       let pinned = false;
-      for (let a = owner; a && a !== document.body && !pinned; a = composedParent(a)) pinned = pinnedLayer(a);
+      for (let a = owner; a && a !== document.body && !pinned; a = composedParent(a)) pinned = pinnedLayer(a) && !isTopBar(a.getBoundingClientRect());
       if (!pinned) lit++;
     }
     return lit / 96;
@@ -638,13 +640,13 @@
       filter: var(--nightread-undo) !important;
     }
     img[${FIX}="ink"][${FIX}="ink"][${FIX}="ink"][${FIX}="ink"] { filter: none !important; }
-    :is(img, video, iframe, embed, object)[${FIX}="undo"][${FIX}="undo"][${FIX}="undo"][${FIX}="undo"] { filter: var(--nightread-undo) !important; }
+    :is(img, image, video, iframe, embed, object)[${FIX}="undo"][${FIX}="undo"][${FIX}="undo"][${FIX}="undo"] { filter: var(--nightread-undo) !important; }
     :is(img, video, iframe, embed, object)[${FIX}="plain"][${FIX}="plain"][${FIX}="plain"][${FIX}="plain"] { filter: none !important; }
     [${FIX}="flip"][${BACKDROP}] {
       backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
-    [${DIM}="undo"]:is(img, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
+    [${DIM}="undo"]:is(img, image, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
     [${DIM}="along"][${FIX}="flip"]:not(#nr#nr) { filter: brightness(0.68) var(--nightread-undo) !important; }
     [${DIM}="kept"]:not(#nr#nr) { filter: brightness(0.74) !important; }
     [${DIM}="undo"] [${FIX}="flip"]:not(#nr#nr) { filter: var(--nightread-dark) brightness(1.35) !important; }
@@ -1058,6 +1060,7 @@
       if (dimmer || (curtain && luminance(curtain.colour) < 0.35)) pending.set(el, dimmer ? 'dims' : 'curtain');
       return;
     }
+    if (el instanceof SVGElement) settlePhotos(outerDrawing(el), pending, fixOf);
     if (el === root || el instanceof SVGElement) return;
     const unflipAround = (keep) => {
       for (let a = composedParent(el); a && a !== root; a = composedParent(a)) {
@@ -1224,6 +1227,7 @@
       if (r.width >= innerWidth * 0.5 && r.height >= 150) settleDrawing(c, r, insideInverted() !== (fixOf(el) === 'flip'), el, pending, fixOf);
       // (A name drawn in white, in a menu over a film or a dark block, is as wide as a word: creators.spotify.com.)
       if (r.width >= 6 && r.width <= MARK_MAX * 4 && r.height >= 6 && r.height <= MARK_MAX) settleIcon(c, drawingTone(c));
+      if (r.width >= 24 && r.height >= 24) settlePhotos(c, pending, fixOf);
     }
     // (A whole section can have its edge cut by a mask: ezdriveohio.com.)
     const shape = (image !== 'none' || colour !== 'rgba(0, 0, 0, 0)') && isShape(style) && !(el.childElementCount && el.textContent.trim());
@@ -2648,6 +2652,25 @@
     if (fix === fixOf(svg)) return;
     pending.set(svg, fix);
     if (fix) keepNextAbove(svg);
+  }
+  // A photo can be set inside a drawing (the car beamng.com opens with; the round portraits of many sites): it is
+  // shown as designed like any other picture, unless the whole drawing is, or it is black lettering on nothing.
+  function settlePhotos(svg, pending, fixOf) {
+    const photos = svg.getElementsByTagName('image');
+    if (!photos.length || photos.length > 60) return;
+    let inverted = fixOf(svg) !== 'flip';
+    for (let a = composedParent(svg); a && a !== root; a = composedParent(a)) if (fixOf(a) === 'flip') inverted = !inverted;
+    for (const photo of photos) {
+      const r = photo.getBoundingClientRect();
+      const url = photo.href?.baseVal;
+      // (One that a shape is filled with has no size of its own.)
+      if (!url || looksSvg(url) || ((r.width < 24 || r.height < 24) && !photo.closest('pattern'))) continue;
+      const file = url.startsWith('data:') ? url : new URL(url, document.baseURI).href;
+      const fix = inverted && !isInk(file, photo) ? 'undo' : null;
+      if (fix !== fixOf(photo)) pending.set(photo, fix);
+      const dim = fix && glares(file, photo, r.width ? r : svg.getBoundingClientRect()) ? 'undo' : null;
+      if (dim !== photo.getAttribute(DIM)) dimPending.set(photo, dim);
+    }
   }
   async function measureDrawing(svg, r) {
     const shapes = svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,g,stop,use,text');
