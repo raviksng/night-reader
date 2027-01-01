@@ -12,6 +12,7 @@
   const OVER = 'data-nightread-over';
   const DIM = 'data-nightread-dim';
   const BASE = 'data-nightread-base';
+  const SHADE = 'data-nightread-shade';
   const host = location.hostname;
   // A private (Incognito) window leaves nothing behind: nothing is saved from one.
   const privateWindow = !!chrome.extension?.inIncognitoContext;
@@ -186,7 +187,7 @@
     for (const el of [document.body, root]) {
       const url = /url\("?(.*?)"?\)/.exec(getComputedStyle(el).backgroundImage)?.[1];
       if (!url || looksSvg(url)) continue;
-      const facts = imageInfo(url, el, true);
+      const facts = imageInfo(url, el, 'page');
       if (!facts) judgeSoon();
       return (facts?.glare ?? 0) >= 0.2 || (!!facts && !facts.gloom && lightArea() > 0.1);
     }
@@ -200,7 +201,7 @@
       const url = /url\("?(.*?)"?\)/.exec(s.backgroundImage)?.[1];
       const r = url && !looksSvg(url) ? e.getBoundingClientRect() : null;
       if (r && r.width >= innerWidth * 0.5 && r.height >= 200) {
-        const facts = imageInfo(url, e, true);
+        const facts = imageInfo(url, e, fillsWindow(r) ? 'page' : true);
         if (!facts) judgeSoon();
         return (facts?.glare ?? 0) >= 0.3;
       }
@@ -282,6 +283,8 @@
   // grid lines over a dark band): the lowest solid one counts, tinted by what lies over it.
   function paintedColour(style) {
     const layers = style.backgroundImage;
+    const veil = layers.includes('url(') && veilOver(style);
+    if (veil) return veil;
     const image = layers.slice(Math.max(0, layers.lastIndexOf('url(')));
     if (image.includes('gradient(')) {
       const gradients = image.split(/, (?=(?:repeating-)?(?:linear|radial|conic)-gradient\()/).filter((g) => g.includes('gradient(')).reverse();
@@ -300,6 +303,16 @@
       if (shown) return shown;
     }
     return toRGBA(style.backgroundColor);
+  }
+  // A gradient lying over an element's picture that hides it all but completely (a school
+  // district's white at 98% over a photo): that colour is the background, not the photo.
+  function veilOver(style) {
+    const top = style.backgroundImage.slice(0, style.backgroundImage.indexOf('url('));
+    if (!top.includes('gradient(') || !coversBox({ backgroundSize: style.backgroundSize.split(', ')[0] })) return null;
+    const first = top.split(/, (?=(?:repeating-)?(?:linear|radial|conic)-gradient\()/)[0];
+    const stops = coloursIn(first);
+    if (!stops.length || !stops.every((c) => c[3] >= 0.9)) return null;
+    return [0, 1, 2].map((i) => stops.reduce((sum, c) => sum + c[i], 0) / stops.length).concat(1);
   }
   // The average colour of one gradient, or null if anything shows through it.
   function solidGradient(image) {
@@ -424,6 +437,7 @@
   const overlays = new WeakSet(); // blocks laid over a photo, flipped along with it
   const imageFacts = new Map(); // image URL -> { ink, clear, flat, soft }, or a Set of elements waiting for them
   const wholeImageFacts = new Map(); // the same, for big pictures whose pixels were asked for even if they are JPEGs
+  const pageImageFacts = new Map(); // the same, for pictures as large as the window, however many bytes they take
   const keptOver = new WeakMap(); // picture -> the blocks kept as designed because they are laid over it
   const parkedFixed = new Set(); // hidden or off-screen fixed elements, watched in case they appear
   const parkedMedia = new Set(); // pictures that were hidden when looked at (the next slide of a carousel), watched in case they are shown
@@ -431,12 +445,14 @@
   const MAX_FAR_CHILDREN = 200; // a parent with more children than this isn't searched for a header laid over a picture
   const dimPending = new Map(); // big white pictures to mark, or unmark (DIM)
   const deepPending = new Map(); // blocks to mark, or unmark, as coloured mid-tone (DEEP)
+  const shadePending = new Map(); // elements whose ::before or ::after draws a dark layer -> which, or null (SHADE)
   const scrimColour = new WeakMap(); // backdrop -> its own colour (night.css overrides it once tagged)
   const shadowInverted = new WeakMap(); // shadow root -> whether its contents sat in an inverted page when last scanned
   const comesFirst = new WeakSet(); // blocks laid over a picture that comes after them in the page
   const liftTo = new WeakMap(); // block kept as designed -> { z, still }: the layer it must be drawn in
   const liftPending = new Set(); // blocks whose layer is waiting to be written
   const abovePending = new Set(); // things to hold above the kept block or picture they overlap (ABOVE)
+  const overPending = new Set(); // placed things to hold in front of a picture that comes after them (OVER)
   const behindPending = new Map(); // things placed behind the page -> how to cut them off, or null (BEHIND)
   const restyled = new Set(); // elements whose own look may have changed since the last look at the whole page
   // Elements whose handling can change while the page settles without anything announcing
@@ -472,6 +488,8 @@
     [${FIX}="flip"] [${FIX}="flip"] { filter: var(--nightread-dark) !important; }
     [${FIX}="flip"] [${FIX}="flip"] [${FIX}="flip"] { filter: var(--nightread-undo) !important; }
     [${FIX}="flip"][${DEEP}]:not(#nr) { filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important; }
+    [${DEEP}]:not([${FIX}="flip"]) { filter: brightness(0.9) contrast(1.24) !important; }
+    [${SHADE}~="before"]:not([${FIX}="flip"])::before, [${SHADE}~="after"]:not([${FIX}="flip"])::after { filter: var(--nightread-undo) !important; }
     [${FIX}="flip"] :is(img, video, iframe, embed, object) { filter: none !important; }
     [${FIX}="flip"] [${FIX}="flip"] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object) {
       filter: var(--nightread-undo) !important;
@@ -486,6 +504,9 @@
     [${DIM}="undo"]:is(img, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
     [${DIM}="along"][${FIX}="flip"]:not(#nr#nr) { filter: brightness(0.68) var(--nightread-undo) !important; }
     [${DIM}="kept"]:not(#nr#nr) { filter: brightness(0.74) !important; }
+    [${DIM}="undo"] [${FIX}="flip"]:not(#nr#nr) { filter: var(--nightread-dark) brightness(1.35) !important; }
+    [${DIM}="undo"] [${FIX}="flip"] [${FIX}="flip"]:not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
+    [${DIM}="undo"] [${FIX}="flip"] [${FIX}="flip"][${DEEP}]:not(#nr#nr) { filter: brightness(0.74) invert(1) hue-rotate(180deg) contrast(1.6) !important; }
     [${FIX}="cleared"]:not(#nr#nr) { background: #fff !important; }
     [${FIX}="dims"]:not(#nr#nr)::before, [${FIX}="dims"]:not(#nr#nr)::after { background-color: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important; }
     [${FIX}="scrim"]:not(#nr#nr) { background: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important; }
@@ -717,7 +738,8 @@
       }
       // Everything drawn inside now sits in a different filter, so look through it again,
       // unless it's about to be looked through anyway; a web component's contents always.
-      if (flipped !== (fix === 'flip') && (alone.has(el) || shadowOf(el))) recheckInside(el);
+      // (So is light text lying straight on a layer that has just become a popup's dimming.)
+      if ((flipped !== (fix === 'flip') || (fix === 'scrim' && el.childElementCount)) && (alone.has(el) || shadowOf(el))) recheckInside(el);
       if (fix !== 'flip' && el.hasAttribute(LIFT)) {
         el.removeAttribute(LIFT);
         el.style.removeProperty('--nightread-z');
@@ -729,6 +751,12 @@
     deepPending.clear();
     for (const d of keptDrawings) if (!d.parentElement?.closest(`[${FIX}="flip"]`)) d.setAttribute(FIX, 'flip');
     keptDrawings.clear();
+    for (const [el, shade] of shadePending) {
+      if (shade) shades++;
+      shade ? el.setAttribute(SHADE, shade) : el.removeAttribute(SHADE);
+      if (alone.has(el)) recheckInside(el); // light text lying on that layer
+    }
+    shadePending.clear();
     for (const [el, dim] of dimPending) dim ? el.setAttribute(DIM, dim) : el.removeAttribute(DIM);
     dimPending.clear();
     for (const el of liftPending) {
@@ -746,6 +774,8 @@
       wroteStyle = true;
     }
     behindPending.clear();
+    for (const el of overPending) el.setAttribute(OVER, '');
+    overPending.clear();
     for (const el of abovePending) el.setAttribute(ABOVE, '');
     abovePending.clear();
     // Those inline styles are Night Reader's own; they aren't the page changing.
@@ -757,7 +787,7 @@
   // was far too much for a light one (boostmobile.com) and too little for a heavy one.
   function dimAsMuch(el) {
     const own = scrimColour.get(el)?.[3] ?? 0;
-    if (own > 0.1) el.style.setProperty('--nightread-scrim', Math.min(0.85, Math.max(0.35, own)).toFixed(2));
+    if (own >= 0.1) el.style.setProperty('--nightread-scrim', Math.min(0.85, own).toFixed(2));
   }
 
   // The next element after everything inside the walker's current one, or null at the end.
@@ -883,7 +913,10 @@
       const dim = !fix && !backdrop && !asPage && el.tagName === 'IMG' && glares(url, el, el.getBoundingClientRect()) ? (inverted ? 'undo' : 'kept') : null;
       if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
       if (dim) dimAlong(el, [...(keptOver.get(el) || []), ...againstPicture], fixOf);
-      if (inverted && !asPage && !backdrop) keepNextAbove(el);
+      if (inverted && !asPage && !backdrop) {
+        keepNextAbove(el);
+        keepPlacedAbove(el);
+      }
       fix ||= mediaFix(el, inverted && !asPage && !backdrop, fixOf);
       if (fix !== fixOf(el)) pending.set(el, fix);
     }
@@ -904,6 +937,8 @@
     if (z > 0) raiseBlockAround(el, z, style, fixOf);
     if (z < 0 || el.hasAttribute(BEHIND)) keepBehind(el, z, fixOf);
     if (z > 0 || style.position === 'fixed') sized?.add(el);
+    const shaded = (style.position !== 'static' || el.hasAttribute(SHADE)) && keepShade(el, style, insideInverted);
+    if (el.hasAttribute(DEEP)) deepPending.set(el, false); // until it is found to need it still
     // A filter traps fixed children inside its box, so nothing around a visible one may
     // flip. Hidden or off-screen ones (a closed mobile menu, a cart flyout waiting at
     // the edge) are watched instead, and caught as soon as they come into view.
@@ -955,6 +990,8 @@
     if (overlays.has(el) && !noFlip.has(el)) {
       const fix = insideInverted() ? 'flip' : null;
       if (fixOf(el) !== fix) pending.set(el, fix); // (it may have just been queued in this pass)
+      const bg = paintedColour(style);
+      if (bg[3] > 0.9) settleDeep(el, style, bg, el.getBoundingClientRect(), fix === 'flip', insideInverted(), fixOf);
       return;
     }
 
@@ -999,17 +1036,20 @@
       const light = text && isLight(style.color);
       if (light) sized?.add(el); // what lies behind it may still be loading
       // Dark text placed over a photo from elsewhere was as readable there as it will get, too.
-      const keep = light ? onDarkPage(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf);
+      // Grey words on a dark page are easier to read as they are, too (narto-drama.com's menu).
+      const grey = text && !light && (darkPage ??= baseCarriesLightText()) && luminance(toRGBA(style.color)) > 0.22 && onDarkPage(el, fixOf);
+      const keep = grey || light ? grey || onDarkPage(el, fixOf) || onShade(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf);
       if (light && !keep && lightText.size < 3000) lightText.add(el);
       if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
-      if (keep && !light && !el.hasAttribute(DIM)) for (const p of bigPictures) if (p.hasAttribute(DIM)) dimAlong(p, [el], fixOf);
+      if (keep && !light && !grey && !el.hasAttribute(DIM)) for (const p of bigPictures) if (p.hasAttribute(DIM)) dimAlong(p, [el], fixOf);
       if (!keep && el.hasAttribute(DIM)) dimPending.set(el, null);
     };
     // Most elements on most pages paint nothing behind their content. Those are settled
     // here, before any of the slower questions below.
     const image = style.backgroundImage;
     if (image === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)') {
-      const drawn = pseudoPhoto(el);
+      // (A bar with light words on it, like a menu, is kept whole, its icons and logo too.)
+      const drawn = pseudoPhoto(el) || (shaded && el.getBoundingClientRect().height <= 200 && lightWords(el, style) ? 'dark' : null);
       if (!drawn) return keepLightText();
       sized?.add(el);
       const fix = insideInverted() && !noFlip.has(el) && (drawn === 'dark' || (isOpaque(drawn, el) && !imageInfo(drawn, el)?.flat)) ? 'flip' : null;
@@ -1019,7 +1059,7 @@
     sized?.add(el);
 
     // The first layer that's a picture rather than SVG (a play button can sit on top of it).
-    const imageUrl = image === 'none' ? undefined : [...image.matchAll(/url\("?(.*?)"?\)/g)].map((m) => m[1]).find((u) => !looksSvg(u));
+    const imageUrl = image === 'none' || (image.includes('url(') && veilOver(style)) ? undefined : [...image.matchAll(/url\("?(.*?)"?\)/g)].map((m) => m[1]).find((u) => !looksSvg(u));
     // Not every picture is a photo. One tiled along a single side, or one that is really a
     // strip of colour saved as an image (the same in every row or every column), is a
     // texture or a column background: it goes dark with the page like any other background.
@@ -1106,7 +1146,8 @@
       } else if (!inverted) {
         // A light card or button inside a block kept dark: darken it as well.
         // Except a strong colour (hulu.com's green buttons) whose lettering would suffer.
-        const text = toRGBA(style.color);
+        const words = lum > 0.5 && !hasOwnText(el) ? firstWords(el) : null;
+        const text = toRGBA(words ? getComputedStyle(words).color : style.color);
         const turned = contrastRatio(asInverted(bg), asInverted(text));
         if (lum > 0.75 || (lum > 0.5 && !(turned < 5.5 && contrastRatio(bg, text) > turned))) fix = 'flip';
       } else if (lum < 0.2) {
@@ -1155,16 +1196,60 @@
       }
     }
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
-    // The softer white costs white lettering on a strong colour (a blue button) some contrast
-    // it can't spare; the colour is taken down a little to give it back.
-    const tone = fix === 'flip' && inverted && !photo && image === 'none' ? luminance(bg) : 0;
-    const deep = tone > 0.14 && tone < 0.32 && (isLight(style.color) || !(hasOwnText(el) || el.tagName === 'INPUT'));
-    if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
+    if (!photo) settleDeep(el, style, bg, box, fix === 'flip', inverted, fixOf);
     const dim = photo && fix === 'flip' && glares(imageUrl, el, box) ? 'undo' : null;
     if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
     if (dim) dimAlong(el, againstPicture, fixOf);
-    if (fix === 'flip') keepNextAbove(el);
+    if (fix === 'flip') {
+      keepNextAbove(el);
+      keepPlacedAbove(el);
+    }
     if (fix !== fixOf(el)) pending.set(el, fix);
+  }
+
+  // A dark layer drawn by an element's ::before or ::after (the bar behind narto-drama.com's menu,
+  // the gradient bmwusa.com's menu lies on) would turn into a light one. It can have the filter that
+  // keeps it as designed to itself, so nothing else in the element is touched. Asked only of wide
+  // elements that are placed, as the layer needs one to be measured from.
+  function keepShade(el, style, insideInverted) {
+    const box = el.getBoundingClientRect();
+    let shade = null;
+    // (Or a dark column down the side of the whole page: fitgirl-repacks.site, an old WordPress theme.)
+    if (!(style.position === 'fixed' && fillsWindow(box)) && box.width >= innerWidth * 0.5 && box.height >= 30) {
+      const drawn = ['::before', '::after'].filter((p) => {
+        const s = getComputedStyle(el, p);
+        if (s.content === 'none' || s.position !== 'absolute' || s.backgroundImage.includes('url(') || s.filter !== 'none' && !el.hasAttribute(SHADE)) return false;
+        const high = parseFloat(s.height);
+        if (high < Math.min(box.height * 0.9, 200) || parseFloat(s.width) < (high >= innerHeight * 0.9 ? 100 : box.width * 0.4)) return false;
+        const colour = paintedColour(s);
+        return drawsDarkLayer(s, true) || (colour[3] > 0.9 && isDark(colour) && +s.opacity > 0.9);
+      });
+      if (drawn.length && insideInverted()) shade = drawn.map((p) => p.slice(2)).join(' ');
+    }
+    if (shade !== el.getAttribute(SHADE)) shadePending.set(el, shade);
+    return !!shade;
+  }
+  // Does el lie on such a layer, with nothing solid in between? (Asked of words below the window too,
+  // where the browser can't say what is under them.)
+  let shades = 0;
+  function onShade(el, fixOf) {
+    if (!shades && !shadePending.size) return false;
+    const b = el.getBoundingClientRect();
+    for (let a = el; a && a !== document.body && a !== root; a = composedParent(a)) {
+      if (a !== el && shadeAt(a, b.left + b.width / 2)) return true;
+      if (a !== el && fixOf(a) === 'flip') return false;
+      if (paintedColour(getComputedStyle(a))[3] > 0.6) return false;
+    }
+    return false;
+  }
+  // Does such a layer of e's lie at this point across the page?
+  function shadeAt(e, x) {
+    const shade = shadePending.has(e) ? shadePending.get(e) : e.getAttribute(SHADE);
+    return !!shade && shade.split(' ').some((p) => {
+      const s = getComputedStyle(e, '::' + p);
+      const from = e.getBoundingClientRect().left + (parseFloat(s.left) || 0);
+      return x >= from && x <= from + parseFloat(s.width);
+    });
   }
 
   // A filter also makes a block one flat layer: whatever inside it was raised above the
@@ -1259,6 +1344,32 @@
     }
   }
 
+  // And above the placed things before it: a badge in the corner of a product's picture (garmin.com)
+  // went under that picture.
+  function keepPlacedAbove(block) {
+    const b = block.getBoundingClientRect();
+    if (b.width < 60 || b.height < 40) return;
+    for (let a = block, depth = 0; a && a !== document.body && a !== root && depth < 6; a = composedParent(a), depth++) {
+      const s = getComputedStyle(a);
+      if (s.position !== 'static' || s.opacity !== '1' || s.transform !== 'none' || s.isolation === 'isolate' || s.mixBlendMode !== 'normal') return; // in front by design
+      let looked = 0;
+      for (let before = a.previousElementSibling; before && looked < 4; before = before.previousElementSibling) {
+        if (SKIP_TAGS.test(before.tagName)) continue;
+        looked++;
+        for (const e of [before, ...[...before.children].slice(0, 5)]) {
+          const es = getComputedStyle(e);
+          if (es.position === 'static' || (+es.zIndex || 0) !== 0 || e.hasAttribute(OVER)) continue;
+          const r = e.getBoundingClientRect();
+          const across = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+          const down = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+          if (across < 6 || down < 6 || !e.checkVisibility()) continue;
+          if (!e.textContent.trim() && across * down > b.width * b.height * 0.5 && e.querySelector('img, video')) continue; // a picture behind this one
+          overPending.add(e);
+        }
+      }
+    }
+  }
+
   // The lowest raised layer from elsewhere in the page that lies over part of this block (a card
   // on a photo): the block mustn't be raised past it.
   function layerOver(block) {
@@ -1340,6 +1451,39 @@
     const h = +(drawn[2] || w);
     return w <= 160 && h <= 160 && w * h < box.width * box.height * 0.35;
   }
+  // The softer white costs white lettering on a strong colour (a blue button) some contrast it
+  // can't spare; the colour is taken down a little to give it back. Inside a block that is kept,
+  // such a button needs no filter to keep its colour, but the white on it has lost as much:
+  // night.css gives it one for this alone.
+  function settleDeep(el, style, bg, box, kept, inverted, fixOf) {
+    const wanted = inverted ? kept : !kept && bg[3] > 0.9 && box.width >= 24 && box.height >= 14 && box.height <= innerHeight;
+    const tone = wanted && !style.backgroundImage.includes('url(') ? luminance(bg) : 0;
+    // (Dark words on a yellow one gain from it just as well: noredink.com.)
+    const deep = tone > 0.1 && tone < 0.75 && lightWords(el, style) === tone < 0.32 && (inverted || tone >= 0.32 || !deepAround(el, fixOf));
+    if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
+    else deepPending.delete(el);
+  }
+  // Is the lettering on this block light? It may be inside, in colours of its own: then most of it
+  // decides (a menu can begin with a hidden "skip to content" in the colour of the bar itself).
+  function lightWords(el, style) {
+    if (hasOwnText(el) || el.tagName === 'INPUT') return isLight(style.color);
+    let sum = 0;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n, i = 0; i < 40 && (n = walk.nextNode()); i++) {
+      const len = Math.min(n.data.trim().length, 60);
+      const p = n.parentElement;
+      if (len > 2 && p && !SKIP_TAGS.test(p.tagName) && p.checkVisibility()) sum += isLight(getComputedStyle(p).color) ? len : -len;
+    }
+    return sum >= 0;
+  }
+  // Has a block around it, up to the one that is kept as designed, had its colour taken down already?
+  function deepAround(el, fixOf) {
+    for (let a = composedParent(el); a && a !== root; a = composedParent(a)) {
+      if (deepPending.has(a) ? deepPending.get(a) : a.hasAttribute(DEEP)) return true;
+      if (fixOf(a) === 'flip') return false;
+    }
+    return false;
+  }
   const hasOwnText = (el) => {
     for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === Node.TEXT_NODE && n.data.trim()) return true;
     return false;
@@ -1372,7 +1516,7 @@
   function onDarkPage(el, fixOf) {
     for (let a = composedParent(el); a && a !== document.body && a !== root; a = composedParent(a)) {
       if (fixOf(a) === 'flip') return false;
-      if (fixOf(a) === 'cleared') return true;
+      if (/^(cleared|scrim|dims)$/.test(fixOf(a))) return true;
       const s = getComputedStyle(a);
       if (toRGBA(s.backgroundColor)[3] > 0.1 || s.backgroundImage !== 'none') return false;
     }
@@ -1525,6 +1669,7 @@
       // A see-through light panel that went dark, holding el: el goes with it.
       if (e !== el && fixOf(e) === 'flip' && e.contains(el) && toRGBA(getComputedStyle(e).backgroundColor)[3] > 0.4) return false;
       if (fixOf(e) === 'flip' && (!overlays.has(e) || bigPictures.has(e))) return !e.contains(el); // (its colour may be a ::before's)
+      if (light && e !== el && e.contains(el) && shadeAt(e, x)) return true;
       const s = getComputedStyle(e);
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
       bare = false;
@@ -1622,7 +1767,7 @@
     if (pseudo && (style.content === 'none' || !/absolute|fixed/.test(style.position))) return false;
     const bg = toRGBA(style.backgroundColor);
     if (pseudo) bg[3] *= +style.opacity; // Vuetify's dialogs: solid, at 46% opacity
-    if (bg[3] > 0.1 && bg[3] < 0.95 && isDark(bg)) return true;
+    if (bg[3] >= 0.1 && bg[3] < 0.95 && isDark(bg)) return true;
     if (!style.backgroundImage.includes('gradient(') || !coversBox(style)) return false;
     const stops = coloursIn(style.backgroundImage);
     if (toRGBA(style.backgroundColor)[3] >= 0.95 || stops.every((c) => c[3] >= 0.95)) return false; // solid: a block, not a layer
@@ -1717,7 +1862,9 @@
       if (style.position === 'static' || (+style.zIndex || 0) !== 0 || child.hasAttribute(OVER)) return;
       if (!(child.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
       for (let b = media; b && !b.contains(child); b = composedParent(b)) if (getComputedStyle(b).position !== 'static') return; // on top by design
-      child.setAttribute(OVER, '');
+      // (A picture as large as this one, with no words in it, is behind it: garmin.com's first card.)
+      if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect()) > m.width * m.height * 0.5 && child.querySelector('img, video')) return;
+      overPending.add(child);
     };
     // Is there something solid between the picture and what lies over it (eleadcrm.com's footer,
     // on a grey band that covers the lower half of a pattern)? Then the picture doesn't matter to it.
@@ -1805,7 +1952,7 @@
   // Null while it's still measuring; the element is looked at again once it answers.
   function imageInfo(url, el, whole = false) {
     if (!url || url.startsWith('blob:')) return null;
-    const store = whole ? wholeImageFacts : imageFacts;
+    const store = whole === 'page' ? pageImageFacts : whole ? wholeImageFacts : imageFacts;
     const known = store.get(url);
     if (known && !(known instanceof Set)) return known;
     if (known) {

@@ -68,6 +68,7 @@ const PAGES = {
   '/dark-cookies.html': () => page(`${text(40, 'Light text on a dark page. ')}<div style="position:fixed;left:0;right:0;bottom:0;height:160px;background:#fff;color:#111">We use cookies</div>`, 'body{background:#101014;color:#eee}'),
   '/nested.html': () => page(`<div style="position:relative;height:500px;background:url(/fixtures/bright.jpg) center/cover"><div id=ncard style="position:relative;background:#fff;width:400px;margin:0 80px;padding:40px"><button id=nred style="background:#c00;color:#fff;width:200px;height:46px;border:0">Sign in</button></div></div>${text(20)}`, 'body{margin:0}'),
   '/school.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/fixtures/bright.jpg) center/cover;min-height:900px}'),
+  '/school-photo.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school2>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/big-photo.jpg) center/cover;min-height:900px}'),
   '/floating-label.html': () => page(`<section id=lhero style="height:500px;background:url(/fixtures/photo.jpg) center/cover;padding:40px"><div style="width:300px;background:rgba(243,243,243,.9);padding:30px"><span style="position:fixed">User name</span><input style="margin-top:30px"></div></section>${text(20)}`, 'body{margin:0;padding:0}'),
   '/muted-dark.html': () => page(`<h1 style="color:#dfcf99">News</h1>${text(30, 'Dull gold words on a black page. ')}<p style="color:#585858">${'Small grey print. '.repeat(20)}</p>`, 'body{background:#000;color:#a38d6d}'),
   '/logo-card.html': () => page(`<div style="width:440px;height:520px;margin:180px auto 0;background:#fff;color:#111;padding:20px;box-sizing:border-box"><p>Sign in</p><img src="${B}/banner-dark-lettering.png" style="display:block;width:400px;height:150px;margin:50px 0"><button style="width:400px;height:150px;background:#00458c;color:#fff;border:0">Log in</button></div>`, 'body{margin:0;padding:0;background:#404040}'),
@@ -126,12 +127,41 @@ const PAGES = {
 <div id=maskicon style="width:40px;height:40px;background:rgb(68,71,70);-webkit-mask:url(/fixtures/icon-search.png) center/contain no-repeat;mask:url(/fixtures/icon-search.png) center/contain no-repeat"></div>${text(14)}`,
     '.win{display:inline-block;position:relative;width:18px;height:18px;overflow:hidden;vertical-align:middle}.strip{position:absolute;left:-3800px;top:-80px;width:9996px;height:286px}'),
   '/banner.html': () => page(`<img id=darkletters src="${B}/banner-dark-lettering.png" width=620 height=60>${text(10)}<div style="background:#1a2a44;padding:20px"><img id=whiteletters src="${B}/banner-white-lettering.png" width=620 height=60></div>${text(10)}`),
+  // A white card with grey words and a blue button on a bright picture, which is dimmed as a whole.
+  '/dimmed-card.html': () => page(`<div style="height:560px;background:url(/fixtures/bright.jpg) center/cover"><div style="background:#fff;width:420px;margin:0 auto;padding:30px"><p id=cardgrey style="color:#6c6e74;margin:0;font-weight:700">Grey words on a white card</p><button style="background:#2f5dff;color:#fff;border:0;width:300px;height:60px;font:700 20px sans-serif" id=cardblue>Continue with email</button></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // White words on strong colours: a blue that is only just dark enough, a button inside a dark bar,
+  // a bar drawn as a gradient; and black words on a green band.
+  '/strong-colours.html': () => page(`<header style="background:#23262b;color:#fff;padding:20px"><a id=inbar style="display:inline-block;background:#2563eb;color:#fff;padding:12px 30px;font:700 20px sans-serif">Join Insider</a></header>
+<nav style="background:#0a64ff;color:#333;padding:16px"><a style="position:absolute;clip:rect(0,0,0,0);color:#0a64ff">Skip to content</a><b id=innav style="color:#fff;font:700 20px sans-serif">Curriculum and products</b></nav>
+<p><a id=justblue style="display:inline-block;background:#006dac;color:#f4f8fa;padding:12px 30px;font:700 20px sans-serif">Find a lender</a></p>
+<p id=ingradient style="background:linear-gradient(90deg,#1a6fd0,#1a72d6);color:#fff;padding:12px 30px;font:700 20px sans-serif">White words on a gradient</p>
+<div style="background:#159b8e;padding:14px"><b id=ongreen style="color:#0f1111;font:700 20px sans-serif">Dark words on a green band</b></div><div style="background:#003aff;color:#fff;padding:20px"><a id=yellowbutton style="display:inline-block;background:#fec709;color:#004e95;padding:12px 30px;font:700 20px sans-serif">Sign up for free</a></div>${text(20)}`),
+  // A yellow bar inside a yellow bar, the words in a colour of their own.
+  '/two-bars.html': () => page(`<div style="background:#fc0;height:48px"><div id=innerbar style="background:#fc0;height:48px;color:#000"><b id=onyellow style="color:#373737;font:700 20px/48px sans-serif">10% off with a code</b></div></div>${text(20)}`),
+  // Small print in white straight on a popup's dimming layer.
+  '/words-on-dimming.html': () => page(`${text(20)}<div style="position:fixed;inset:0;background:rgba(0,0,0,.85)"><div style="background:#fff;width:500px;height:300px;margin:100px auto 20px">Popup</div><p id=smallprint style="color:#fff;text-align:center;font:700 18px sans-serif">Your privacy is important to us</p></div>`),
+  // Dark layers drawn by ::before: a bar behind a menu, and a gradient over a picture from elsewhere.
+  '/drawn-bar.html': () => page(`<header id=drawnbar style="position:sticky;top:0;z-index:40;height:80px"><b id=drawnwhite style="color:#f6f7f9;margin-left:300px;font:700 20px/80px sans-serif">Home</b> <b id=drawngrey style="color:#8f929b;font:700 20px/80px sans-serif">Genre</b></header><div style="background:#fff;color:#111;width:800px;margin:20px auto;padding:30px">${text(30)}</div>`,
+    'html,body{background:#0d0e11!important;margin:0;padding:0}#drawnbar::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(14,15,18,.86)}'),
+  '/drawn-gradient.html': () => page(`<div><div id=drawnhead style="position:absolute;top:0;left:0;right:0;height:84px;z-index:50"><b id=onshade style="color:#fff;margin-left:200px;font:700 20px/84px sans-serif">Build your own</b></div></div><div style="height:500px"><img src=/fixtures/photo.jpg style="width:100%;height:500px;display:block"></div>${text(20)}`,
+    'body{margin:0;padding:0}#drawnhead::before{content:"";position:absolute;top:0;left:0;right:0;height:180px;z-index:-1;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,0),rgba(0,0,0,.9))}'),
+  // A badge placed in the corner of a picture that comes after it, and a picture behind a card's words.
+  '/badges.html': () => page(`<div style="display:flex;gap:20px"><a style="position:relative;display:block;width:280px;height:420px"><div style="position:absolute;left:16px;top:16px"><div id=badge style="background:#000;color:#fff;width:90px;height:36px">Save $30</div></div><div><img src=/fixtures/photo.jpg width=280 height=240 style="display:block"></div><h3>A scale</h3></a>
+<div style="position:relative;width:280px;height:420px"><div id=cardback style="position:absolute;inset:0"><img src=/fixtures/photo.jpg style="width:100%;height:100%;display:block"></div><img src=/fixtures/photo.jpg?2 style="width:280px;height:420px;display:block"><div style="position:absolute;left:20px;top:200px;color:#fff"><h2 id=cardtitle>New year, new you</h2></div></div></div>${text(20)}`),
+  // A page that uses html::before to hand a note to its script, hidden, and has a photo behind it.
+  '/hidden-note.html': () => page(text(6), 'body{margin:0;background:#efefef url(/fixtures/photo.jpg) center/cover;min-height:900px}html::before{content:"wide";display:none}'),
+  // White at 98% over a picture; a dark column drawn by a whole page's ::before; a faint dimming.
+  '/veiled.html': () => page(`<main id=veiled style="height:400px;background:linear-gradient(rgba(255,255,255,.98),rgba(255,255,255,.98)),url(/fixtures/photo.jpg) center/cover"><h1 style="margin:0;padding:60px">Log in</h1></main>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/side-column.html': () => page(`<div id=site style="position:relative;background:#fff"><div style="position:relative;z-index:3;width:182px;float:left"><p id=incolumn style="color:#fff;font:700 18px sans-serif;margin:90px 20px 1200px">Downloads</p><p id=lowcolumn style="color:#fff;font:700 18px sans-serif;margin:20px">Archive</p></div><div style="margin-left:220px">${text(400)}</div></div>`, 'body{margin:0;padding:0}#site::before{content:"";position:absolute;top:0;left:0;width:182px;height:100%;min-height:100%;background:#000;z-index:2}'),
+  '/faint-dimming.html': () => page(`<div id=faintspot style="height:500px;background:#111;color:#fff;text-align:center">Dark section</div>${text(20)}<div style="position:fixed;inset:0;background:rgba(0,0,0,.1)"></div><div style="position:fixed;inset:0;background:rgba(0,0,0,.1)"><div style="background:#fff;width:300px;margin:300px auto">Cookies</div></div>`, 'body{margin:0;padding:0}'),
   '/local-probe.html': () => page(`<h1>A public page naming an address on this computer</h1>${text(20)}<img id=probe src="${B}/device/reboot.png" width=120 height=40>`),
   '/redirect.html': () => page(`<h1>Redirected pictures</h1>${text(20)}<img src="${B}/redirect-same.png" width=120 height=40><img src="${B}/redirect-other.png" width=120 height=40>`),
   '/endless.html': () => page(`<h1>A picture that never ends</h1>${text(20)}<img src="${B}/endless.png" width=120 height=40>`),
 };
 const serverA = http.createServer((req, res) => {
   const [path, q = ''] = req.url.split('?');
+  // (The bright picture as a photo of a real size, with padding after its end.)
+  if (path === '/big-photo.jpg') { res.writeHead(200, { 'content-type': 'image/jpeg' }); return res.end(Buffer.concat([fixture('bright.jpg'), Buffer.alloc(600 * 1024)])); }
   if (path.startsWith('/fixtures/') && existsSync(join(here, path.slice(1)))) { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(readFileSync(join(here, path.slice(1)))); }
   if (!PAGES[path]) { res.writeHead(404); return res.end('no such page'); }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(PAGES[path](q));
@@ -308,6 +338,8 @@ await tab.goto(A + '/nested.html'); await sleep(3500);
 }
 await tab.goto(A + '/school.html'); await sleep(5000);
 check('pages', 'a sign-in on a bright picture goes dark and keeps its light words', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread') && document.getElementById('school').dataset.nightreadFix === 'flip'));
+await tab.goto(A + '/school-photo.html'); await sleep(5000);
+check('pages', 'and so does one whose picture is a large photo', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread') && document.getElementById('school2').dataset.nightreadFix === 'flip'));
 await tab.goto(A + '/floating-label.html'); await sleep(3500);
 check('pages', 'a photo holding a floating field label is kept as it is', (await fix('lhero')) === 'flip');
 await tab.goto(A + '/muted-dark.html'); await sleep(3500);
@@ -436,6 +468,45 @@ await tab.goto(A + '/through-section.html'); await sleep(3500);
 check('pages', 'light words on such a picture stay light in a section with a colour of its own', await fix('thr2') === 'flip', await fix('thr2'));
 await tab.goto(A + '/top-band.html'); await sleep(3500);
 check('pages', "light words on a dark band in the page's own background stay light", await fix('onband') === 'flip', await fix('onband'));
+// How well words can be read: the contrast between the lightest and the darkest of what shows there.
+const reads = async (id) => {
+  const box = await tab.evaluate((id) => { const g = document.createRange(); g.selectNodeContents(document.getElementById(id)); const r = g.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }, id);
+  const png = (await tab.screenshot({ clip: box })).toString('base64');
+  return tab.evaluate(async (png) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data, l = []; const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    for (let i = 0; i < d.length; i += 4) l.push(0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]));
+    l.sort((a, b) => a - b); return (l[Math.floor(l.length * 0.97)] + 0.05) / (l[Math.floor(l.length * 0.03)] + 0.05);
+  }, png);
+};
+const readable = async (name, ...ids) => { const r = []; for (const id of ids) r.push(await reads(id)); check('pages', name, r.every((v) => v >= 4.5), r.map((v) => v.toFixed(1) + ':1').join(', ')); };
+await tab.goto(A + '/dimmed-card.html'); await sleep(4500);
+await readable('words and buttons on a card stay readable where the picture behind it is dimmed', 'cardgrey', 'cardblue');
+await tab.goto(A + '/strong-colours.html'); await sleep(3500);
+await readable('white words on a blue button, a gradient, and a button in a dark bar keep their contrast', 'justblue', 'ingradient', 'inbar', 'innav');
+await readable('dark words on a green band, and blue ones on a yellow button, keep theirs', 'ongreen', 'yellowbutton');
+await tab.goto(A + '/two-bars.html'); await sleep(3500);
+await readable('a yellow bar inside a yellow bar is judged by its words', 'onyellow');
+await tab.goto(A + '/words-on-dimming.html'); await sleep(3500);
+await readable("white words straight on a popup's dimming stay white", 'smallprint');
+await tab.goto(A + '/drawn-bar.html'); await sleep(3500);
+await readable('a dark bar drawn by ::before stays dark, its white and grey words light', 'drawnwhite', 'drawngrey');
+const bar = await shade('drawnbar');
+check('pages', 'and the bar itself is no light strip', bar < 0.3, `brightness ${bar.toFixed(2)}`);
+await tab.goto(A + '/drawn-gradient.html'); await sleep(3500);
+await readable('a dark gradient drawn by ::before over a picture is no white haze', 'onshade');
+await tab.goto(A + '/badges.html'); await sleep(3500);
+const inFront = await tab.evaluate(() => ['badge', 'cardtitle'].map((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 12, r.top + r.height / 2); return !!top && (top === e || e.contains(top)); }));
+check('pages', "a badge on a product's picture is not hidden by it", inFront[0]);
+check('pages', "nor is a card's title by the picture behind the card", inFront[1]);
+for (const [name, path, id] of [['a photo behind the page is covered even where the page hides html::before', 'hidden-note', null], ['a picture hidden by white at 98% counts as white', 'veiled', 'veiled'], ['a dark column drawn down the side of the page stays dark', 'side-column', 'site'], ["a popup's dimming at only 10% is no haze either", 'faint-dimming', 'faintspot']]) {
+  await tab.goto(A + `/${path}.html`); await sleep(3500);
+  if (!id) await tab.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<i id=bare style="position:fixed;left:600px;top:700px;width:30px;height:30px"></i>'); });
+  const seen = await shade(id || 'bare');
+  check('pages', name, seen < 0.15, `brightness ${seen.toFixed(2)}`);
+  if (path === 'side-column') { await readable('and white words on it stay white', 'incolumn'); await tab.evaluate(() => scrollTo(0, 1000)); await sleep(600); await readable('further down the page too', 'lowcolumn'); }
+}
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

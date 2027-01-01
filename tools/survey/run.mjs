@@ -41,6 +41,7 @@ const collect = () => { const text = [], words = [], out = [];
   const unseen = (q, el) => { const x = q.left + q.width / 2, y = q.top + q.height / 2; let pinned = false;
     for (let a = el; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.position === 'fixed' || a.tagName === 'DIALOG') pinned = true; if (c.overflowX === 'visible' && c.overflowY === 'visible') continue; const b = a.getBoundingClientRect(); if (x < b.left - 1 || x > b.right + 1 || y < b.top - 1 || y > b.bottom + 1) return true; }
     if (dimmed && !pinned) return true;
+    if (getComputedStyle(el).pointerEvents === 'none') return false; // (the browser can't say what covers these)
     for (let e = document.elementFromPoint(x, y); e && !e.contains(el) && !el.contains(e) && el.getRootNode() === document; e = e.parentElement) if (/^(IMG|VIDEO|CANVAS|IFRAME)$/.test(e.tagName) || see(getComputedStyle(e).backgroundColor) > 0.9) return true;
     return false; };
   // Text behind a popup's dimming, or under the popup, isn't there to be read.

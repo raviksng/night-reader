@@ -105,7 +105,7 @@ const userscript = `${meta}
   const messageListeners = [];
   const chrome = {
     runtime: {
-      sendMessage: (msg) => (msg?.type === 'image' ? imageFacts(msg.url, location.href, msg.whole === true) : Promise.resolve()),
+      sendMessage: (msg) => (msg?.type === 'image' ? imageFacts(msg.url, location.href, msg.whole) : Promise.resolve()),
       onMessage: { addListener: (fn) => messageListeners.push(fn) },
     },
     storage: {
@@ -150,12 +150,13 @@ const userscript = `${meta}
 
   const UNKNOWN = { ink: false, clear: 1 };
   const MAX_PLAIN_BYTES = 200 * 1024; // a JPEG bigger than this is a photo, not a plain backdrop
+  const MAX_PAGE_BYTES = 2 * 1024 * 1024; // the same for one that fills the window of a page with light words on it
   const factsByUrl = new Map();
   function imageFacts(rawUrl, pageUrl, whole) {
     // The address comes from the page, so it is checked first (see background.js).
     const url = safeImageUrl(rawUrl, pageUrl);
     if (!url) return Promise.resolve(UNKNOWN);
-    const key = (whole ? 'whole ' : '') + url; // a JPEG's pixels are read only when asked for
+    const key = (whole ? whole + ' ' : '') + url; // a JPEG's pixels are read only when asked for
     if (!factsByUrl.has(key)) {
       if (factsByUrl.size > 2000) factsByUrl.clear();
       factsByUrl.set(key, measure(url, whole).catch(() => UNKNOWN));
@@ -169,7 +170,7 @@ const userscript = `${meta}
     const type = res.type || res.blob?.type || '';
     if (!res.ok || !res.blob) return UNKNOWN;
     const jpeg = /^image\\/jpe?g/.test(type);
-    if (jpeg && !(whole && res.blob.size <= MAX_PLAIN_BYTES)) return { ink: false, clear: 0 }; // JPEGs have no transparency
+    if (jpeg && !(whole && res.blob.size <= (whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES))) return { ink: false, clear: 0 }; // JPEGs have no transparency
     if (!jpeg && !/^image\\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
     const size = 64;
     const bitmap = await createImageBitmap(res.blob);

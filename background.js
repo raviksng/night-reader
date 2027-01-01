@@ -43,7 +43,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return; // only Night Reader's own page script may ask
   if (msg?.type === 'image') {
-    imageFacts(msg.url, sender.url, msg.whole === true).then(reply);
+    imageFacts(msg.url, sender.url, msg.whole === 'page' ? 'page' : msg.whole === true).then(reply);
     return true; // reply comes later
   }
   if (msg?.type === 'state') showState(msg, sender);
@@ -73,6 +73,8 @@ function showState(msg, sender) {
 // not downloaded. The exception is a large picture with text laid over it: `whole` asks
 // for its pixels too, to tell a soft, plain backdrop from a photo (see pixelFacts). A
 // plain backdrop compresses to very little, so that download stops at MAX_PLAIN_BYTES.
+// A picture that fills the window of a page with light words on it decides whether that page
+// is dark at all: `whole` is then 'page', and it is read up to MAX_PAGE_BYTES.
 //
 // The address comes from the page, so it is not trusted. A page could name anything in
 // an <img>, and this request is made with the extension's reach, not the page's:
@@ -84,19 +86,21 @@ function showState(msg, sender) {
 const UNKNOWN = { ink: false, clear: 1 };
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_PLAIN_BYTES = 200 * 1024;
+const MAX_PAGE_BYTES = 2 * 1024 * 1024;
 const MAX_MS = 8000;
 const MAX_AT_ONCE = 6;
 const MAX_WAITING = 300;
 const factsByUrl = new Map();
 const wholeFactsByUrl = new Map(); // answers to requests that asked for a JPEG's pixels too
+const pageFactsByUrl = new Map(); // and for a big one's
 function imageFacts(rawUrl, pageUrl, whole) {
   const url = safeImageUrl(rawUrl, pageUrl);
   if (!url) return Promise.resolve(UNKNOWN);
-  const answers = whole ? wholeFactsByUrl : factsByUrl;
+  const answers = whole === 'page' ? pageFactsByUrl : whole ? wholeFactsByUrl : factsByUrl;
   if (!answers.has(url)) {
     if (answers.size > 2000) answers.clear();
     // What's already known will do, unless it came from a JPEG's first bytes alone.
-    const known = whole ? factsByUrl.get(url) : null;
+    const known = (whole === 'page' && wholeFactsByUrl.get(url)) || (whole ? factsByUrl.get(url) : null);
     const fresh = () => inTurn(() => measure(url, whole));
     answers.set(url, (known ? known.then((facts) => (facts.unread ? fresh() : facts)) : fresh()).catch(() => UNKNOWN));
   }
@@ -137,8 +141,8 @@ async function measure(url, whole) {
     if (jpeg && !whole) return { ...opaque, unread: true };
     if (!jpeg && !/^image\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
     // A JPEG too big to be a plain backdrop is a photo: stop there.
-    const most = jpeg ? MAX_PLAIN_BYTES : MAX_BYTES;
-    const tooBig = jpeg ? opaque : UNKNOWN;
+    const most = !jpeg ? MAX_BYTES : whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES;
+    const tooBig = jpeg ? { ...opaque, unread: true } : UNKNOWN;
     if (+res.headers.get('content-length') > most) return tooBig;
     const parts = [];
     let bytes = 0;

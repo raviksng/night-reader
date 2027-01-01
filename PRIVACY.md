@@ -32,7 +32,8 @@ A web page chooses which images it shows, so these requests are fenced in:
 - A page on the public web can't make Night Reader fetch anything from your own computer or
   your home or office network (addresses such as `localhost`, `192.168.x.x` or `printer.local`).
   Only a page that itself lives at such an address can have its own images checked.
-- A download stops at 4 MB (200 KB for a JPEG) or 8 seconds, whichever comes first, and at
+- A download stops at 4 MB (for a JPEG 200 KB, or 2 MB if it fills the window behind a
+  page's light text) or 8 seconds, whichever comes first, and at
   most six run at once.
   Redirects are not followed.
 - On a secure (https) page, the image is fetched securely too.
