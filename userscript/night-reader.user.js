@@ -2349,9 +2349,9 @@
             darkenedLayers.delete(layer);
             continue;
           }
-          if (fixOf(layer) !== 'flip' || layer.contains(el) || !(isBehind(layer) || layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || (holdsValue(layer) && getComputedStyle(el).position === 'absolute'))) continue;
-          const m = layer.getBoundingClientRect();
+          const m = boxOf(layer);
           if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom) continue;
+          if (fixOf(layer) !== 'flip' || layer.contains(el) || !(layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || isBehind(layer) || (holdsValue(layer) && getComputedStyle(el).position === 'absolute'))) continue;
           for (let a = el; a && !a.contains(layer); a = composedParent(a)) {
             if (a !== el && fixOf(a) === 'flip') return false;
             if (paintedColour(getComputedStyle(a))[3] > 0.6) return false;
