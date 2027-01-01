@@ -1409,8 +1409,11 @@
         // that Microsoft's sign-in for schools and firms has behind its photo.)
         const kept = !words && !hasOwnText(el) && box.height >= 300 && holdsOnlyPicture(el, box) ? 0 : contrastRatio(bg, text);
         const turned = contrastRatio(asInverted(bg), asInverted(text));
+        // (A large light grey has no colour worth keeping: dark, its words can be read just as well, and
+        // it may only be the ground for a lighter layer inside it, as at the top of aws.amazon.com/bedrock.)
+        const dullGrey = lum > 0.4 && box.height > 120 && Math.max(bg[0], bg[1], bg[2]) - Math.min(bg[0], bg[1], bg[2]) < 40 && turned >= 3;
         // (A yellow as light as a school's gold menu bar gets the same margin as inside a dark block.)
-        if (turned < (lum < 0.6 ? 4.5 : 5.5) && kept > turned) fix = 'flip';
+        if (!dullGrey && turned < (lum < 0.6 ? 4.5 : 5.5) && kept > turned) fix = 'flip';
       }
     } else if (inverted && (style.position !== 'fixed' || (!fillsWindow(box) && !!el.textContent.trim() && lightWords(el, style))) && image === 'none' && bg[3] > 0.3 && bg[3] <= 0.9 && isDark(bg) && !shape &&
       box.width >= 24 && box.height >= 14 && box.height <= innerHeight && (isLight(style.color) || !hasOwnText(el))) {
