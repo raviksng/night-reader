@@ -4260,3 +4260,101 @@
 {"rank":3591,"url":"https://www.atmosenergy.com","verdict":"pass","at":"2027-01-01T04:04Z","build":"e15316b3"}
 {"rank":3592,"url":"https://www.pristineauction.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T04:04Z","build":"e15316b3"}
 {"rank":3593,"url":"https://www.appliancepartspros.com","verdict":"pass","at":"2027-01-01T04:04Z","build":"e15316b3"}
+{"rank":3571,"url":"https://www.splashlearn.com","verdict":"pass","at":"2027-01-01T04:07Z","build":"e15316b3"}
+{"rank":3572,"url":"https://play.splashlearn.com","verdict":"pass","at":"2027-01-01T04:08Z","build":"e15316b3"}
+{"rank":41,"url":"https://apps.apple.com","verdict":"pass","at":"2027-01-01T04:19Z","build":"6af2c65d"}
+{"rank":352,"url":"https://krillion.io","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:20Z","build":"6af2c65d"}
+{"rank":619,"url":"https://aryion.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:20Z","build":"6af2c65d"}
+{"rank":835,"url":"https://store.taylorswift.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:20Z","build":"6af2c65d"}
+{"rank":997,"url":"https://forms.cloud.microsoft","verdict":"pass","at":"2027-01-01T04:21Z","build":"6af2c65d"}
+{"rank":1244,"url":"https://wearewayne.instructure.com","verdict":"pass","at":"2027-01-01T04:21Z","build":"6af2c65d"}
+{"rank":928,"url":"https://www.publix.org","verdict":"fail","reasons":["dark turned light","text harder"],"at":"2027-01-01T04:21Z","build":"6af2c65d"}
+{"rank":1540,"url":"https://www.meetup.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:21Z","build":"6af2c65d"}
+{"rank":1585,"url":"https://dasher.doordash.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:21Z","build":"6af2c65d"}
+{"rank":1721,"url":"https://modrinth.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:22Z","build":"6af2c65d"}
+{"rank":1771,"url":"https://myui.uiowa.edu","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:22Z","build":"6af2c65d"}
+{"rank":1996,"url":"https://link.me","verdict":"pass","at":"2027-01-01T04:22Z","build":"6af2c65d"}
+{"rank":2127,"url":"https://login.fiu.edu","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:23Z","build":"6af2c65d"}
+{"rank":2100,"url":"https://www.td.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:23Z","build":"6af2c65d"}
+{"rank":2141,"url":"https://auth.edmentum.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:23Z","build":"6af2c65d"}
+{"rank":2444,"url":"https://www.audacy.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:23Z","build":"6af2c65d"}
+{"rank":2535,"url":"https://bustime.mta.info","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:24Z","build":"6af2c65d"}
+{"rank":2617,"url":"https://stardewvalleywiki.com","verdict":"fail","reasons":["dark turned light"],"at":"2027-01-01T04:24Z","build":"6af2c65d"}
+{"rank":2629,"url":"https://musiclab.chromeexperiments.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:24Z","build":"6af2c65d"}
+{"rank":2838,"url":"https://www.solitairebliss.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:24Z","build":"6af2c65d"}
+{"rank":3161,"url":"https://stellar.mlsmatrix.com","verdict":"pass","at":"2027-01-01T04:25Z","build":"6af2c65d"}
+{"rank":3064,"url":"https://www.crocs.com","verdict":"pass","at":"2027-01-01T04:25Z","build":"6af2c65d"}
+{"rank":3217,"url":"https://modo.us","verdict":"pass","at":"2027-01-01T04:25Z","build":"6af2c65d"}
+{"rank":3195,"url":"https://job.myjobhelper.com","verdict":"could not test","kind":"dropped","why":"error timeout collect","at":"2027-01-01T04:25Z","build":"6af2c65d"}
+{"rank":3260,"url":"https://www.olivegarden.com","verdict":"pass","at":"2027-01-01T04:25Z","build":"6af2c65d"}
+{"rank":3321,"url":"https://www.vettix.org","verdict":"pass","at":"2027-01-01T04:26Z","build":"6af2c65d"}
+{"rank":3297,"url":"https://www.capitalgroup.com","verdict":"pass","at":"2027-01-01T04:26Z","build":"6af2c65d"}
+{"rank":3325,"url":"https://auth.gmfinancial.com","verdict":"pass","at":"2027-01-01T04:26Z","build":"6af2c65d"}
+{"rank":3342,"url":"https://rapidid.jefferson.kyschools.us","verdict":"pass","at":"2027-01-01T04:26Z","build":"6af2c65d"}
+{"rank":3336,"url":"https://www.fashionphile.com","verdict":"pass","at":"2027-01-01T04:26Z","build":"6af2c65d"}
+{"rank":3398,"url":"https://www.fpl.com","verdict":"pass","at":"2027-01-01T04:26Z","build":"6af2c65d"}
+{"rank":3463,"url":"https://buschgardens.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:27Z","build":"6af2c65d"}
+{"rank":3444,"url":"https://www.awaytravel.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:27Z","build":"6af2c65d"}
+{"rank":3577,"url":"https://www.yuntrack.com","verdict":"pass","at":"2027-01-01T04:27Z","build":"6af2c65d"}
+{"rank":3513,"url":"https://www.cjis.gov","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:27Z","build":"6af2c65d"}
+{"rank":3579,"url":"https://admin.servicefusion.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:28Z","build":"6af2c65d"}
+{"rank":352,"url":"https://krillion.io","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:38Z","build":"6eab1ab5"}
+{"rank":619,"url":"https://aryion.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:38Z","build":"6eab1ab5"}
+{"rank":835,"url":"https://store.taylorswift.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:39Z","build":"6eab1ab5"}
+{"rank":1540,"url":"https://www.meetup.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:40Z","build":"6eab1ab5"}
+{"rank":928,"url":"https://www.publix.org","verdict":"fail","reasons":["dark turned light","text harder"],"at":"2027-01-01T04:40Z","build":"6eab1ab5"}
+{"rank":1721,"url":"https://modrinth.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:40Z","build":"6eab1ab5"}
+{"rank":1585,"url":"https://dasher.doordash.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:40Z","build":"6eab1ab5"}
+{"rank":1771,"url":"https://myui.uiowa.edu","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:41Z","build":"6eab1ab5"}
+{"rank":2100,"url":"https://www.td.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:41Z","build":"6eab1ab5"}
+{"rank":2127,"url":"https://login.fiu.edu","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:41Z","build":"6eab1ab5"}
+{"rank":2141,"url":"https://auth.edmentum.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:41Z","build":"6eab1ab5"}
+{"rank":2444,"url":"https://www.audacy.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:42Z","build":"6eab1ab5"}
+{"rank":2535,"url":"https://bustime.mta.info","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:42Z","build":"6eab1ab5"}
+{"rank":2617,"url":"https://stardewvalleywiki.com","verdict":"fail","reasons":["dark turned light"],"at":"2027-01-01T04:42Z","build":"6eab1ab5"}
+{"rank":2629,"url":"https://musiclab.chromeexperiments.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:42Z","build":"6eab1ab5"}
+{"rank":2838,"url":"https://www.solitairebliss.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:43Z","build":"6eab1ab5"}
+{"rank":3444,"url":"https://www.awaytravel.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:43Z","build":"6eab1ab5"}
+{"rank":3463,"url":"https://buschgardens.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:44Z","build":"6eab1ab5"}
+{"rank":3513,"url":"https://www.cjis.gov","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T04:44Z","build":"6eab1ab5"}
+{"rank":3579,"url":"https://admin.servicefusion.com","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T04:44Z","build":"6eab1ab5"}
+{"rank":1,"url":"https://www.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":2,"url":"https://search.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":3,"url":"https://messages.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":5,"url":"https://script.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":4,"url":"https://play.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":6,"url":"https://support.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":7,"url":"https://meet.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":8,"url":"https://drive.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":9,"url":"https://news.google.com","verdict":"pass","at":"2027-01-01T04:45Z","build":"6eab1ab5"}
+{"rank":10,"url":"https://classroom.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":11,"url":"https://chat.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":12,"url":"https://business.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":14,"url":"https://photos.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":15,"url":"https://mail.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":16,"url":"https://workspace.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":18,"url":"https://accounts.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":19,"url":"https://myactivity.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":20,"url":"https://myaccount.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":21,"url":"https://translate.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":22,"url":"https://passwords.google.com","verdict":"pass","at":"2027-01-01T04:46Z","build":"6eab1ab5"}
+{"rank":24,"url":"https://calendar.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":23,"url":"https://one.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":25,"url":"https://sites.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":26,"url":"https://access.workspace.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":28,"url":"https://adssettings.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":27,"url":"https://admin.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":30,"url":"https://docs.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":29,"url":"https://gemini.google.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":31,"url":"https://www.facebook.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":32,"url":"https://business.facebook.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":33,"url":"https://m.facebook.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":34,"url":"https://adsmanager.facebook.com","verdict":"pass","at":"2027-01-01T04:47Z","build":"6eab1ab5"}
+{"rank":36,"url":"https://studio.youtube.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
+{"rank":35,"url":"https://www.youtube.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
+{"rank":39,"url":"https://m.youtube.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
+{"rank":37,"url":"https://tv.youtube.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
+{"rank":40,"url":"https://www.apple.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
+{"rank":41,"url":"https://apps.apple.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
+{"rank":43,"url":"https://www.instagram.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
+{"rank":42,"url":"https://maps.apple.com","verdict":"pass","at":"2027-01-01T04:48Z","build":"6eab1ab5"}
