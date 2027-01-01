@@ -61,7 +61,35 @@ always named as such.
 Run `--mode recheck` until every pass is from the current build. Only then is the pass rate a
 claim about one version.
 
+## Ready, but not in the build yet
+`ready.patch`, beside this file, holds eight fixes and their twelve checks, made on 1 January 2027
+on top of c079385. They were left out because that commit had changed the same code minutes before,
+and because with them the build took 1.38 to 1.39 times as long as 1.4.6 in the speed test
+(without them 1.34; the mark is 1.35). All 196 checks pass with it. Not done
+yet: `--mode fails` and `--mode recheck`.
+To take them in: `git apply --3way tools/survey/ready.patch`, find the missing few per cent of speed,
+go through steps 5 to 7 above, and delete the patch and this section with the same commit.
+The number of checks in README.md and docs/TESTING.md becomes 196.
+
+What they fix, each seen working on the site itself unless it says otherwise:
+- white menus and light cards on a dimmed photo were dimmed with it (app.gifthealth.com)
+- a dark SVG panel between a quarter and half of the window wide turned light (www.raymourflanigan.com)
+- words on a white button went missing while a popup had the page switched off (www.spyder.com)
+- a dark section with its edge cut by a mask turned light (ezdriveohio.com)
+- a page cut into a light and a dark part was light in one of them (app.time2track.com, app.jobtread.com)
+- words with a small icon of their own, beside a photo, stayed dark on dark (www.wendyswantstoknow.com)
+- a photo behind a whole page that can't be kept, because its block holds something fixed to the window,
+  showed as a negative; it is cleared to charcoal (Adobe's sign-in at experience.adobe.com,
+  www.ezpassnj.com; seen on a test page only)
+- a header's logo went under the photo pulled up behind it (student.nevadaschoolclimate.org; seen on a
+  test page only)
+
 ## Known, still open
+- Failed in the last round of 1 January 2027, not looked into yet: creators.spotify.com (the menu on its
+  black page goes missing), www.klaviyo.com (a light picture of a screen stays light),
+  dreamina.capcut.com (its menu was faint). rewardsnation.net is made of white JPEG slices, which keep
+  their own look. flingpals.com, bangtender.com, meltingme.com and spicywives.com share one
+  design; they are dating sites, so their pictures were not looked at, and their colours show no fault.
 - www.ezpassnj.com: the photo behind the page shows as a negative. Its block holds a header fixed to the
   window, which would scroll away if the block were kept as designed.
 - west.ultrahhc.com: a line of words that begins beside a photo and ends on it goes light as a whole, so
