@@ -8111,3 +8111,224 @@
 {"rank":41,"url":"https://apps.apple.com","verdict":"pass","at":"2027-01-01T19:47Z","build":"41ab03df"}
 {"rank":43,"url":"https://www.instagram.com","verdict":"pass","at":"2027-01-01T19:48Z","build":"41ab03df"}
 {"rank":42,"url":"https://maps.apple.com","verdict":"pass","at":"2027-01-01T19:48Z","build":"41ab03df"}
+{"rank":6501,"url":"https://conduit.psiphon.ca","verdict":"pass","at":"2027-01-01T19:49Z","build":"41ab03df"}
+{"rank":6503,"url":"https://www.bravotv.com","verdict":"pass","at":"2027-01-01T19:49Z","build":"41ab03df"}
+{"rank":6504,"url":"https://www.listal.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:50Z","build":"41ab03df"}
+{"rank":6505,"url":"https://classlink.discoveryeducation.com","verdict":"pass","at":"2027-01-01T19:50Z","build":"41ab03df"}
+{"rank":6502,"url":"https://www.guitarworld.com","verdict":"pass","at":"2027-01-01T19:50Z","build":"41ab03df"}
+{"rank":6506,"url":"https://www.wfla.com","verdict":"could not test","kind":"refused","why":"error page.evaluate: TypeError: Cannot read properties of un","at":"2027-01-01T19:50Z","build":"41ab03df"}
+{"rank":6507,"url":"https://www.uchealth.org","verdict":"pass","at":"2027-01-01T19:50Z","build":"41ab03df"}
+{"rank":6508,"url":"https://dailyvoice.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T19:50Z","build":"41ab03df"}
+{"rank":6509,"url":"https://mtdiablousd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:51Z","build":"41ab03df"}
+{"rank":6510,"url":"https://napavalleyusd.asp.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:51Z","build":"41ab03df"}
+{"rank":6511,"url":"https://rosevillejuhsd.asp.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:51Z","build":"41ab03df"}
+{"rank":6512,"url":"https://centralunified.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:51Z","build":"41ab03df"}
+{"rank":6513,"url":"https://lasvirgenesusd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:52Z","build":"41ab03df"}
+{"rank":6514,"url":"https://saddlebackvalleyusd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:52Z","build":"41ab03df"}
+{"rank":6515,"url":"https://redlands.asp.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:52Z","build":"41ab03df"}
+{"rank":6516,"url":"https://portervilleusd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:52Z","build":"41ab03df"}
+{"rank":6517,"url":"https://mercedcitysd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:53Z","build":"41ab03df"}
+{"rank":6518,"url":"https://turlockusd.asp.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:53Z","build":"41ab03df"}
+{"rank":6519,"url":"https://tularejuhsd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:53Z","build":"41ab03df"}
+{"rank":6520,"url":"https://losbanosusd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:53Z","build":"41ab03df"}
+{"rank":6521,"url":"https://montebellousd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:54Z","build":"41ab03df"}
+{"rank":6522,"url":"https://santaclarausd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:54Z","build":"41ab03df"}
+{"rank":6524,"url":"https://www.onetonline.org","verdict":"pass","at":"2027-01-01T19:54Z","build":"41ab03df"}
+{"rank":6525,"url":"https://www.marcus.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:54Z","build":"41ab03df"}
+{"rank":6526,"url":"https://www.campingworld.com","verdict":"pass","at":"2027-01-01T19:54Z","build":"41ab03df"}
+{"rank":6523,"url":"https://maderausd.aeries.net","verdict":"fail","reasons":["not dark"],"at":"2027-01-01T19:54Z","build":"41ab03df"}
+{"rank":6527,"url":"https://catcourses.ucmerced.edu","verdict":"pass","at":"2027-01-01T19:55Z","build":"41ab03df"}
+{"rank":6529,"url":"https://forum.blu-ray.com","verdict":"pass","at":"2027-01-01T19:55Z","build":"41ab03df"}
+{"rank":6530,"url":"https://www.hotschedules.com","verdict":"pass","at":"2027-01-01T19:55Z","build":"41ab03df"}
+{"rank":6528,"url":"https://www.kare11.com","verdict":"pass","at":"2027-01-01T19:55Z","build":"41ab03df"}
+{"rank":6531,"url":"https://www.myregistry.com","verdict":"pass","at":"2027-01-01T19:55Z","build":"41ab03df"}
+{"rank":6532,"url":"https://www.ck12.org","verdict":"could not test","kind":"refused","why":"refused","at":"2027-01-01T19:55Z","build":"41ab03df"}
+{"rank":6533,"url":"https://democraticunderground.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:56Z","build":"41ab03df"}
+{"rank":6534,"url":"https://auth.myrecipes.com","verdict":"could not test","kind":"other","why":"not a web page (text/plain)","at":"2027-01-01T19:56Z","build":"41ab03df"}
+{"rank":6535,"url":"https://sigmund.headway.co","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:56Z","build":"41ab03df"}
+{"rank":6537,"url":"https://www.sunglasshut.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T19:56Z","build":"41ab03df"}
+{"rank":6538,"url":"https://mc.manuscriptcentral.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:56Z","build":"41ab03df"}
+{"rank":6539,"url":"https://www.kubb.tv","verdict":"pass","at":"2027-01-01T19:56Z","build":"41ab03df"}
+{"rank":6540,"url":"https://canvas.udayton.edu","verdict":"pass","at":"2027-01-01T19:56Z","build":"41ab03df"}
+{"rank":6541,"url":"https://www.ticketweb.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T19:57Z","build":"41ab03df"}
+{"rank":6542,"url":"https://www.fjallraven.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:57Z","build":"41ab03df"}
+{"rank":6543,"url":"https://auth.tiaa.org","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2027-01-01T19:57Z","build":"41ab03df"}
+{"rank":6536,"url":"https://us.elegoo.com","verdict":"fail","reasons":["dark turned light"],"at":"2027-01-01T19:57Z","build":"41ab03df"}
+{"rank":6545,"url":"https://www.broadway.com","verdict":"pass","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6546,"url":"https://www.benjaminmoore.com","verdict":"pass","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6544,"url":"https://www.tallahassee.com","verdict":"pass","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6547,"url":"https://sidelineswap.com","verdict":"pass","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6548,"url":"https://www-awa.aleks.com","verdict":"pass","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6549,"url":"https://engine.reliaslearning.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6550,"url":"https://www.dove.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6551,"url":"https://www.cadillac.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6552,"url":"https://kdvr.com","verdict":"could not test","kind":"refused","why":"error page.evaluate: TypeError: Cannot read properties of un","at":"2027-01-01T19:58Z","build":"41ab03df"}
+{"rank":6553,"url":"https://www.irobot.com","verdict":"could not test","kind":"other","why":"human check or refusal","at":"2027-01-01T19:59Z","build":"41ab03df"}
+{"rank":6554,"url":"https://ultimateclassicrock.com","verdict":"pass","at":"2027-01-01T19:59Z","build":"41ab03df"}
+{"rank":6555,"url":"https://app.veeqo.com","verdict":"pass","at":"2027-01-01T19:59Z","build":"41ab03df"}
+{"rank":6556,"url":"https://gedecomix.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:59Z","build":"41ab03df"}
+{"rank":6557,"url":"https://www.jeep.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T19:59Z","build":"41ab03df"}
+{"rank":6558,"url":"https://www.democratandchronicle.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T19:59Z","build":"41ab03df"}
+{"rank":6559,"url":"https://hrous.top","verdict":"pass","at":"2027-01-01T19:59Z","build":"41ab03df"}
+{"rank":6560,"url":"https://partnerportal.ezcater.com","verdict":"pass","at":"2027-01-01T20:00Z","build":"41ab03df"}
+{"rank":6561,"url":"https://www.drmartens.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:00Z","build":"41ab03df"}
+{"rank":6562,"url":"https://www.burton.com","verdict":"pass","at":"2027-01-01T20:00Z","build":"41ab03df"}
+{"rank":6564,"url":"https://www.topps.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:00Z","build":"41ab03df"}
+{"rank":6565,"url":"https://matrix.fmlsd.mlsmatrix.com","verdict":"pass","at":"2027-01-01T20:00Z","build":"41ab03df"}
+{"rank":6563,"url":"https://my.juno.com","verdict":"could not test","kind":"other","why":"error page.screenshot: Timeout 25000ms exceeded.","at":"2027-01-01T20:00Z","build":"41ab03df"}
+{"rank":6567,"url":"https://sef.mlsmatrix.com","verdict":"pass","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6566,"url":"https://ntrdd.mlsmatrix.com","verdict":"pass","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6569,"url":"https://portal.mazdausa.com","verdict":"pass","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6570,"url":"https://www.yeggi.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6568,"url":"https://www.hawaiinewsnow.com","verdict":"pass","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6571,"url":"https://app.prizepicks.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6572,"url":"https://jasonbakerhomes.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6573,"url":"https://signin.scopelyexplore.com","verdict":"pass","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6574,"url":"https://www.kohler.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6575,"url":"https://m.popmart.com","verdict":"pass","at":"2027-01-01T20:01Z","build":"41ab03df"}
+{"rank":6577,"url":"https://www.aapc.com","verdict":"pass","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6578,"url":"https://straw.page","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6576,"url":"https://www.tfw2005.com","verdict":"pass","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6579,"url":"https://www.cpr.org","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6580,"url":"https://wimychart.ascension.org","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6581,"url":"https://healthcare.ascension.org","verdict":"pass","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6582,"url":"https://www.christianity.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6583,"url":"https://www.celebritynetworth.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6584,"url":"https://mylust.com","verdict":"adult","at":"2027-01-01T20:02Z","build":"41ab03df"}
+{"rank":6585,"url":"https://www.marykay.com","verdict":"pass","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6586,"url":"https://www.ironplanet.com","verdict":"pass","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6587,"url":"https://lms.boddlelearning.com","verdict":"pass","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6588,"url":"https://www.bang.com","verdict":"adult","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6589,"url":"https://brainly.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6590,"url":"https://shop.bombas.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6591,"url":"https://www.bergdorfgoodman.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6593,"url":"https://services.flhsmv.gov","verdict":"could not test","kind":"other","why":"nothing to see (status 503)","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6592,"url":"https://www.storagetreasures.com","verdict":"pass","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6594,"url":"https://unify.performancematters.com","verdict":"pass","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6595,"url":"https://schools.procareconnect.com","verdict":"pass","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6597,"url":"https://ft.ual.com","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://ft.ual.c","at":"2027-01-01T20:03Z","build":"41ab03df"}
+{"rank":6598,"url":"https://wh40k.lexicanum.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:04Z","build":"41ab03df"}
+{"rank":6599,"url":"https://app.monarch.com","verdict":"pass","at":"2027-01-01T20:04Z","build":"41ab03df"}
+{"rank":6600,"url":"https://models.spriters-resource.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:04Z","build":"41ab03df"}
+{"rank":6596,"url":"https://ccs.ual.com","verdict":"could not test","kind":"dropped","why":"error timeout collect","at":"2027-01-01T20:04Z","build":"41ab03df"}
+{"rank":6601,"url":"https://www.dragonkind.com","verdict":"pass","at":"2027-01-01T20:04Z","build":"41ab03df"}
+{"rank":6602,"url":"https://nationaldaycalendar.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:04Z","build":"41ab03df"}
+{"rank":6603,"url":"https://printblur.com","verdict":"could not test","kind":"refused","why":"not a web page (text/plain)","at":"2027-01-01T20:04Z","build":"41ab03df"}
+{"rank":6605,"url":"https://ro.co","verdict":"pass","at":"2027-01-01T20:05Z","build":"41ab03df"}
+{"rank":6606,"url":"https://start.ro.co","verdict":"pass","at":"2027-01-01T20:05Z","build":"41ab03df"}
+{"rank":6604,"url":"https://www.telemundo.com","verdict":"pass","at":"2027-01-01T20:05Z","build":"41ab03df"}
+{"rank":6608,"url":"https://reanime.cz","verdict":"pass","at":"2027-01-01T20:05Z","build":"41ab03df"}
+{"rank":6609,"url":"https://www.kink.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:05Z","build":"41ab03df"}
+{"rank":6610,"url":"https://www.richelieu.com","verdict":"pass","at":"2027-01-01T20:05Z","build":"41ab03df"}
+{"rank":6611,"url":"https://sxsy33.com","verdict":"could not test","kind":"other","why":"nr: nothing to see (status 200)","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6607,"url":"https://topstepx.com","verdict":"could not test","kind":"other","why":"page.goto: Timeout 40000ms exceeded.","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6612,"url":"https://www.silive.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6613,"url":"https://shop.crackerbarrel.com","verdict":"pass","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6614,"url":"https://mychart.utsouthwestern.edu","verdict":"pass","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6615,"url":"https://login.modo.us","verdict":"pass","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6617,"url":"https://vndb.org","verdict":"pass","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6618,"url":"https://www.newsinformi.com","verdict":"pass","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6616,"url":"https://www.maccosmetics.com","verdict":"pass","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6619,"url":"https://www.rocketmortgage.com","verdict":"could not test","kind":"refused","why":"refused","at":"2027-01-01T20:06Z","build":"41ab03df"}
+{"rank":6620,"url":"https://modesens.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:07Z","build":"41ab03df"}
+{"rank":6621,"url":"https://auth.self.inc","verdict":"pass","at":"2027-01-01T20:07Z","build":"41ab03df"}
+{"rank":6623,"url":"https://practicegroup.drchrono.com","verdict":"pass","at":"2027-01-01T20:07Z","build":"41ab03df"}
+{"rank":6624,"url":"https://identity.hy-vee.com","verdict":"pass","at":"2027-01-01T20:07Z","build":"41ab03df"}
+{"rank":6625,"url":"https://www.premiumoutlets.com","verdict":"could not test","kind":"other","why":"error page.evaluate: TypeError: Cannot read properties of un","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6626,"url":"https://www.travelzoo.com","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.trav","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6622,"url":"https://www.expressnews.com","verdict":"pass","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6627,"url":"https://growtherapy.com","verdict":"pass","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6628,"url":"https://www.tlc.com","verdict":"pass","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6629,"url":"https://www.wilson.com","verdict":"pass","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6630,"url":"https://www.vin.com","verdict":"pass","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6631,"url":"https://www.surlatable.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:08Z","build":"41ab03df"}
+{"rank":6632,"url":"https://www.fox6now.com","verdict":"pass","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6633,"url":"https://www.livesoccertv.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6634,"url":"https://buseta.wmata.com","verdict":"could not test","kind":"other","why":"nothing to see (status 503)","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6635,"url":"https://jani.com","verdict":"pass","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6636,"url":"https://www.quotev.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6637,"url":"https://www.fastweb.com","verdict":"pass","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6638,"url":"https://careers.unitedhealthgroup.com","verdict":"pass","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6639,"url":"https://login.openathens.net","verdict":"pass","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6640,"url":"https://www.wellnessliving.com","verdict":"pass","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6641,"url":"https://www.webull.com","verdict":"pass","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6642,"url":"https://token.woa.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:09Z","build":"41ab03df"}
+{"rank":6643,"url":"https://iwiki.woa.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6644,"url":"https://zhiyan.woa.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6646,"url":"https://thrivemarket.com","verdict":"pass","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6647,"url":"https://openfront.io","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6645,"url":"https://www.rapidtables.com","verdict":"pass","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6648,"url":"https://schools.mybrightwheel.com","verdict":"pass","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6649,"url":"https://www.thedailymeal.com","verdict":"pass","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6650,"url":"https://www.daz3d.com","verdict":"pass","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6651,"url":"https://www.drhorton.com","verdict":"pass","at":"2027-01-01T20:10Z","build":"41ab03df"}
+{"rank":6652,"url":"https://trellis.law","verdict":"pass","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6653,"url":"https://epicmychart.nychhc.org","verdict":"pass","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6654,"url":"https://fox2now.com","verdict":"could not test","kind":"refused","why":"error page.evaluate: TypeError: Cannot read properties of un","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6655,"url":"https://fox59.com","verdict":"could not test","kind":"refused","why":"error page.evaluate: TypeError: Cannot read properties of un","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6656,"url":"https://mynorthwest.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6657,"url":"https://sports.mynorthwest.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6659,"url":"https://loansphereservicingdigital.bkiconnect.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6658,"url":"https://www.themirror.com","verdict":"pass","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6660,"url":"https://www.vitacost.com","verdict":"pass","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6661,"url":"https://koa.com","verdict":"pass","at":"2027-01-01T20:11Z","build":"41ab03df"}
+{"rank":6662,"url":"https://shop.a24films.com","verdict":"pass","at":"2027-01-01T20:12Z","build":"41ab03df"}
+{"rank":6663,"url":"https://www.tixr.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2027-01-01T20:12Z","build":"41ab03df"}
+{"rank":6664,"url":"https://www.jackboxgames.com","verdict":"pass","at":"2027-01-01T20:12Z","build":"41ab03df"}
+{"rank":6665,"url":"https://www.elnuevodia.com","verdict":"could not test","kind":"other","why":"nr: error page.screenshot: Timeout 25000ms exceeded.","at":"2027-01-01T20:12Z","build":"41ab03df"}
+{"rank":6667,"url":"https://d2l.iup.edu","verdict":"pass","at":"2027-01-01T20:13Z","build":"41ab03df"}
+{"rank":6666,"url":"https://www.clarionledger.com","verdict":"pass","at":"2027-01-01T20:13Z","build":"41ab03df"}
+{"rank":6668,"url":"https://www.empower.com","verdict":"pass","at":"2027-01-01T20:13Z","build":"41ab03df"}
+{"rank":6669,"url":"https://www.411.com","verdict":"pass","at":"2027-01-01T20:13Z","build":"41ab03df"}
+{"rank":6671,"url":"https://www.loyalfans.com","verdict":"pass","at":"2027-01-01T20:13Z","build":"41ab03df"}
+{"rank":6672,"url":"https://www.dickblick.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2027-01-01T20:13Z","build":"41ab03df"}
+{"rank":6670,"url":"https://www.mmafighting.com","verdict":"pass","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6673,"url":"https://www.fox9.com","verdict":"pass","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6674,"url":"https://abc11.com","verdict":"pass","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6675,"url":"https://www.sandals.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6676,"url":"https://www.playerauctions.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6677,"url":"https://www.hunker.com","verdict":"pass","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6678,"url":"https://mychart.umms.org","verdict":"pass","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6679,"url":"https://www.openevidence.com","verdict":"could not test","kind":"human","why":"nothing to see (status 403)","at":"2027-01-01T20:14Z","build":"41ab03df"}
+{"rank":6681,"url":"https://pjmedia.com","verdict":"pass","at":"2027-01-01T20:15Z","build":"41ab03df"}
+{"rank":6682,"url":"https://www.soundtrap.com","verdict":"pass","at":"2027-01-01T20:15Z","build":"41ab03df"}
+{"rank":6683,"url":"https://www.bop.gov","verdict":"pass","at":"2027-01-01T20:15Z","build":"41ab03df"}
+{"rank":6684,"url":"https://www.whats-on-netflix.com","verdict":"pass","at":"2027-01-01T20:15Z","build":"41ab03df"}
+{"rank":6685,"url":"https://app.schoox.com","verdict":"pass","at":"2027-01-01T20:15Z","build":"41ab03df"}
+{"rank":6680,"url":"https://www.fox10phoenix.com","verdict":"fail","reasons":["text harder"],"at":"2027-01-01T20:15Z","build":"41ab03df"}
+{"rank":6687,"url":"https://www.mariowiki.com","verdict":"pass","at":"2027-01-01T20:16Z","build":"41ab03df"}
+{"rank":6688,"url":"https://www.bluettipower.com","verdict":"pass","at":"2027-01-01T20:16Z","build":"41ab03df"}
+{"rank":6686,"url":"https://www.beamng.com","verdict":"fail","reasons":["dark turned light"],"at":"2027-01-01T20:16Z","build":"41ab03df"}
+{"rank":6689,"url":"https://www.whosampled.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:16Z","build":"41ab03df"}
+{"rank":6690,"url":"https://m.nuvid.com","verdict":"adult","at":"2027-01-01T20:16Z","build":"41ab03df"}
+{"rank":6692,"url":"https://www.servicechannel.com","verdict":"pass","at":"2027-01-01T20:16Z","build":"41ab03df"}
+{"rank":6691,"url":"https://www.riu.com","verdict":"pass","at":"2027-01-01T20:16Z","build":"41ab03df"}
+{"rank":6693,"url":"https://www.alternatehistory.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6695,"url":"https://www.carsforsale.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6694,"url":"https://momence.com","verdict":"pass","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6697,"url":"https://www.gmfinancial.com","verdict":"pass","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6696,"url":"https://comicbookmovie.com","verdict":"pass","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6699,"url":"https://www.dealmoon.com","verdict":"could not test","kind":"other","why":"page.goto: Download is starting","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6698,"url":"https://www.8newsnow.com","verdict":"could not test","kind":"refused","why":"error page.evaluate: TypeError: Cannot read properties of un","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6700,"url":"https://forums.stevehoffman.tv","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6701,"url":"https://thatpervert.com","verdict":"adult","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6702,"url":"https://www.postcrossing.com","verdict":"pass","at":"2027-01-01T20:17Z","build":"41ab03df"}
+{"rank":6703,"url":"https://www.soundcore.com","verdict":"pass","at":"2027-01-01T20:18Z","build":"41ab03df"}
+{"rank":6705,"url":"https://www.play-asia.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:18Z","build":"41ab03df"}
+{"rank":6706,"url":"https://thekrazycouponlady.com","verdict":"pass","at":"2027-01-01T20:18Z","build":"41ab03df"}
+{"rank":6707,"url":"https://www.pandahall.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:18Z","build":"41ab03df"}
+{"rank":6708,"url":"https://saas-onboarding.incodesmile.com","verdict":"could not test","kind":"other","why":"nothing to see (status 200)","at":"2027-01-01T20:18Z","build":"41ab03df"}
+{"rank":6704,"url":"https://www.ksdk.com","verdict":"could not test","kind":"other","why":"error page.screenshot: Timeout 25000ms exceeded.","at":"2027-01-01T20:18Z","build":"41ab03df"}
+{"rank":6709,"url":"https://www.ashleymadison.com","verdict":"could not test","kind":"refused","why":"human check or refusal","at":"2027-01-01T20:19Z","build":"41ab03df"}
+{"rank":6710,"url":"https://top.gg","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:19Z","build":"41ab03df"}
+{"rank":6711,"url":"https://www.wthr.com","verdict":"could not test","kind":"other","why":"error timeout collect","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6712,"url":"https://www.wbaltv.com","verdict":"could not test","kind":"other","why":"error page.screenshot: Timeout 25000ms exceeded.","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6714,"url":"https://www.ferguson.com","verdict":"could not test","kind":"dropped","why":"page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.ferg","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6713,"url":"https://websim.com","verdict":"pass","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6715,"url":"https://www.moneylion.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6716,"url":"https://offers.moneylion.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6717,"url":"https://www.tickpick.com","verdict":"could not test","kind":"human","why":"human check or refusal","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6718,"url":"https://www.transamerica.com","verdict":"could not test","kind":"refused","why":"nothing to see (status 403)","at":"2027-01-01T20:20Z","build":"41ab03df"}
+{"rank":6719,"url":"https://www.fox2detroit.com","verdict":"pass","at":"2027-01-01T20:21Z","build":"41ab03df"}
+{"rank":6721,"url":"https://www.symbolab.com","verdict":"pass","at":"2027-01-01T20:21Z","build":"41ab03df"}
+{"rank":6720,"url":"https://kutv.com","verdict":"pass","at":"2027-01-01T20:21Z","build":"41ab03df"}
