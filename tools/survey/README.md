@@ -58,19 +58,19 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-- zoom.us shows different front pages to different visitors. On the one that begins "Find out what's
-  possible when work connects", the dark blue top of the page turns light blue and its white words
-  can't be read. (1.4.6 as it stood before 1 January 2027 does the same.) Look at this first.
-- mychart.atlantichealth.org: three white cards, each with a small picture as its background, stay
-  white while their words turn light. They lie in a block that was darkened inside one that is kept.
-  Many hospitals use this sign-in, so look at this second. mychart.fairview.org: grey words on the
-  panel of the same sign-in lose contrast.
-- a.carehealthsource.com: a headline at the top of a block whose background picture only begins below
-  it stays dark on dark.
+- mychart.atlantichealth.org: three white cards, each holding a drawing on white, stay white while
+  their words turn light. The drawings come through a redirect, which isn't followed, for safety, so
+  nothing says that they are white. (The other MyChart sign-ins that failed pass since 1 January 2027.)
+- www.raymourflanigan.com: a dark banner that is an SVG file turns light. SVG files go dark with the
+  page, and nothing reads what is in them. (Look at this first if more sites turn out to have it.)
+- www.redwingshoes.com passes, but two white logos at the left of its black bar can't be seen.
+- www.therapyportal.com: a teal page with a white cookie notice is left as it is.
+- emgr.efsllc.com: the grey and red bars at its top turn light. Not looked into yet.
+- www.prideofdetroit.com and www.publix.org show another advertisement or slide at every visit, and
+  www.sperry.com a popup that dims the page: nothing in their pictures is unreadable because of Night Reader.
 - app.jobtread.com: a page background in two colours, light and dark, cut at a slant: the light half
   stays light.
 - www.exponenthr.com: blue-green words on a gold button come out at about 3.7:1, kept or turned.
-- www.eventticketscenter.com and kiwifarms.st: not looked into yet.
 - job.myjobhelper.com: behind its cookie notice, a light section further down stays light, and the
   words of its two cards were missing from the picture. (On 1 January 2027 it didn't answer in time.)
 - www.awaytravel.com: its cookie box goes dark now, but the words behind the dimming of that box
@@ -80,7 +80,7 @@ claim about one version.
 - admin.servicefusion.com: half of its sign-in is a light page embedded from another site.
 - White or dark words lose a little contrast on things that aren't a plain colour: a wooden bar
   drawn as a picture (solitairebliss.com), a dimmed bright picture (td.com, store.taylorswift.com),
-  a darkened photo (www.cjis.gov), grey words on a pale tint (www.publix.org, aryion.com). Plain colours and gradients were fixed on 31 December 2026.
+  a darkened photo (www.cjis.gov), grey words on a pale tint (aryion.com). Plain colours and gradients were fixed on 31 December 2026.
 - meetup.com: dark words on a small coloured label that is a picture turn light with the page.
   Words over pictures under 150 by 100 pixels aren't handled.
 - modrinth.com: cards that keep sliding along the foot of a bright picture get a mix of light and

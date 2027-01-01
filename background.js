@@ -86,7 +86,7 @@ function showState(msg, sender) {
 const UNKNOWN = { ink: false, clear: 1 };
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_PLAIN_BYTES = 200 * 1024;
-const MAX_PAGE_BYTES = 2 * 1024 * 1024;
+const MAX_PAGE_BYTES = 3 * 1024 * 1024;
 const MAX_MS = 8000;
 const MAX_AT_ONCE = 6;
 const MAX_WAITING = 300;
@@ -156,11 +156,30 @@ async function measure(url, whole) {
     const ctx = new OffscreenCanvas(size, size).getContext('2d');
     ctx.drawImage(bitmap, 0, 0);
     bitmap.close();
-    return pixelFacts(ctx.getImageData(0, 0, size, size).data);
+    return { ...pixelFacts(ctx.getImageData(0, 0, size, size).data), ...drawnSize(new Uint8Array(await new Blob(parts).slice(0, 32).arrayBuffer())) };
   } finally {
     clearTimeout(timer);
     stop.abort(); // ends a download that was cut short; does nothing to a finished one
   }
+}
+
+// How large a picture is by itself, as its first bytes say: a small icon beside a line of text
+// isn't a photo behind it. (Not worked out for JPEGs, which are hardly ever icons.)
+function drawnSize(b) {
+  const type = pictureType(b);
+  const at = (i, n, little) => { // n bytes from i as one number
+    let v = 0;
+    for (let k = 0; k < n; k++) v = v * 256 + (b[little ? i + n - 1 - k : i + k] || 0);
+    return v;
+  };
+  if (type === 'image/png') return { w: at(16, 4), h: at(20, 4) };
+  if (type === 'image/gif') return { w: at(6, 2, true), h: at(8, 2, true) };
+  if (type !== 'image/webp') return {};
+  const kind = String.fromCharCode(...b.slice(12, 16));
+  if (kind === 'VP8X') return { w: at(24, 3, true) + 1, h: at(27, 3, true) + 1 };
+  if (kind === 'VP8 ') return { w: at(26, 2, true) & 0x3fff, h: at(28, 2, true) & 0x3fff };
+  if (kind === 'VP8L') return { w: (at(21, 2, true) & 0x3fff) + 1, h: ((at(22, 3, true) >> 6) & 0x3fff) + 1 };
+  return {};
 }
 
 function pictureType(b) {

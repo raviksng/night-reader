@@ -150,7 +150,7 @@ const userscript = `${meta}
 
   const UNKNOWN = { ink: false, clear: 1 };
   const MAX_PLAIN_BYTES = 200 * 1024; // a JPEG bigger than this is a photo, not a plain backdrop
-  const MAX_PAGE_BYTES = 2 * 1024 * 1024; // the same for one that fills the window of a page with light words on it
+  const MAX_PAGE_BYTES = 3 * 1024 * 1024; // the same for one that fills the window of a page with light words on it
   const factsByUrl = new Map();
   function imageFacts(rawUrl, pageUrl, whole) {
     // The address comes from the page, so it is checked first (see background.js).
@@ -178,7 +178,7 @@ const userscript = `${meta}
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(bitmap, 0, 0, size, size);
-    return pixelFacts(ctx.getImageData(0, 0, size, size).data);
+    return { ...pixelFacts(ctx.getImageData(0, 0, size, size).data), w: bitmap.width, h: bitmap.height };
   }
 
   // Pages can't read the pixels of images from other sites, so the Userscripts app

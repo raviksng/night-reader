@@ -25,6 +25,8 @@ const endless = { open: 0, byPage: 0, byExtension: 0, extensionRequests: 0 };
 let A, B;
 const text = (n, s = 'Plain dark text on a white page. ') => `<p>${s.repeat(n)}</p>`;
 const page = (body, css = '') => `<!doctype html><html><head><meta charset=utf-8><title>check</title><style>body{font:16px sans-serif;margin:0;padding:24px;background:#fff;color:#111}${css}</style></head><body>${body}</body></html>`;
+// A small picture with no see-through parts: an icon on white.
+const SMALL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAQMAAACQp+OdAAAABlBMVEX///++KDzoMNJJAAAAi0lEQVR42rXRMQ6CQBAF0MdAIoUJ2FlylPVGHpGjcATstiCsBYmh2MroNP9n3nTDP2fICDwvx6ItZSHoGAnuXAkmgiDR0DKjmUPj1UtCwHQEhA5GoYf+TJ8yQlel6YgafVcW2Ku0wlalDFnYYD3TDotQDNmsReIhmCkEi+POpZSVYGOlpUi30y9+Pm9EiCAn18KVZAAAAABJRU5ErkJggg==';
 // A dark drawing, as an SVG file.
 const ART = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40" preserveAspectRatio="none"><rect width="100" height="40" fill="#0b1a33"/></svg>');
 const PAGES = {
@@ -182,6 +184,25 @@ const PAGES = {
   '/tall-photo.html': (q) => page(`<div id=tall style="height:1700px;background:#fff url(/fixtures/${q || 'photo.jpg'}) center/cover"><header style="background:#fff;height:120px;text-align:center"><b id=talltitle style="font:700 24px/120px sans-serif">School portal</b></header><div style="width:700px;margin:40px auto;padding:30px;background:rgba(33,60,107,.9);color:#fff"><p id=onnavy>Parents who have registered may log in here.</p></div></div>`, 'body{margin:0;padding:0}'),
   // A large file that fills most of the window with a light photo.
   '/light-hero.html': () => page(`<img id=lighthero src="/big-photo.jpg" style="display:block;width:100%;height:600px">${text(20)}`, 'body{margin:0;padding:0}'),
+  // A dark section with glows in light colours at its edges, its headline filled with a gradient (diamondartclub.com);
+  // and one whose many-coloured gradient, dark in part, is drawn by ::before (zoom.us), holding a loading screen that goes away.
+  '/glow.html': () => page(`<section id=glow style="height:380px;color:#fff;background:radial-gradient(ellipse 63% 50% at 24% 123%,#ffd2ac,#ed9c97 26%,#a14d77 50%,transparent 94%),radial-gradient(ellipse 55% 127% at 78% -9%,#8ac1e7,#5e8ec3 51%,transparent 95%),linear-gradient(116deg,#191832 5%,#151c45 44%,#181d3a)"><h1 style="margin:0;padding:60px">Diamond painting <em id=filled style="background:linear-gradient(90deg,#ffe9c9,#ffc9d9);-webkit-background-clip:text;background-clip:text;color:transparent">you will love</em></h1></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/glow-behind.html': () => page(`<section id=glowbehind style="position:relative;isolation:isolate;height:420px;color:#fff"><div id=loading style="position:fixed;inset:0;z-index:5;background:#1e2c67"></div><h1 style="margin:0;padding:60px">Find out what is possible</h1></section>${text(20)}<script>addEventListener('load', () => setTimeout(() => { loading.style.display = 'none'; }, 700))</script>`, 'body{margin:0;padding:0}#glowbehind::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 400% 240% at 50% 100%,#fff,#fff 10%,#c7c5fd 16%,rgba(154,103,250,.6) 17%,#264cab 28%,#00031d 45%,#00031d)}'),
+  // Words beside small pictures drawn at their own size, on a light panel that covers a photo drawn by ::after (MyChart's sign-ins).
+  '/beside-icons.html': () => page(`<div id=covered style="position:relative;z-index:1;height:600px;width:1000px;margin:auto"><main style="position:relative;height:600px;background:rgba(255,255,255,.8)">${[1, 2, 3].map((n) => `<div style="background:url(${SMALL}) no-repeat;height:120px;width:420px"><span id=beside${n} style="display:block;padding:8px 0 0 80px">Get answers to your questions from the comfort of your own home</span></div>`).join('')}</main></div>`, 'body{margin:0;padding:0}#covered::after{content:"";position:absolute;inset:0;z-index:-1;background:url(/fixtures/bright.jpg) center/cover}'),
+  // Words kept in front of their picture: where the layer over it lies inside a layer of its own, and where the picture is raised itself.
+  '/layers.html': (q) => page(`<header style="position:relative;height:420px;color:#fff"><div style="height:420px"><div style="position:relative;z-index:${q ? 4 : 1};padding:120px 60px"><h1 id=infront style="margin:0">Build powerful forms in minutes</h1></div></div><div style="position:absolute;inset:0;z-index:${q || 0}"><img src=/fixtures/photo.jpg style="width:100%;height:420px;object-fit:cover"><div style="position:absolute;inset:0;z-index:${q ? 3 : 1};background:rgba(0,0,0,.3)"></div></div></header>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A dark bar with links raised above a second bar that comes from elsewhere and lies over the first (redwingshoes.com).
+  '/bar-over-bar.html': () => page(`<div><div id=lowbar style="background:#211e25;height:40px"><ul style="position:relative;z-index:2;margin:0;width:200px;padding:0 20px"><a id=raisedlink style="color:#fff;line-height:40px">Find a store</a></ul></div></div><div style="position:absolute;top:0;left:0;right:0;height:40px;z-index:1;background:#211e25;color:#fff;text-align:center;line-height:40px">Free shipping</div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A dark gradient sized with calc() under the words on a video (enterprisecarsales.com), and one hung from an element of no height (wheeloffortune.com).
+  '/calc-gradient.html': () => page(`<div id=calc style="position:relative;height:420px;background:linear-gradient(rgba(0,0,0,0) 47%,rgba(0,0,0,.6) 74%) 0 0/100% calc(100% - 48px)"><h1 style="color:#fff;margin:0;padding:260px 60px 0">Drive what you love</h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/hung-shadow.html': () => page(`<div id=hung style="position:relative;width:100%;height:0"></div><div style="height:420px;background:#000"></div>${text(20)}`, 'body{margin:0;padding:0}#hung::after{content:"";position:absolute;top:0;left:0;right:0;height:125px;z-index:1;background:linear-gradient(#000 -50%,rgba(255,255,255,0))}'),
+  // A picture that begins below the headline of its own block (a.carehealthsource.com); a drawing on white behind a card's words.
+  '/part-picture.html': () => page(`<div id=partly style="height:560px;background:url(/fixtures/photo.jpg) 0 128px/cover no-repeat"><h2 id=above style="margin:0;padding:40px;height:48px">Find options in your area</h2><p id=onpart style="margin:80px 40px">Words on the picture</p></div><div id=papercard style="width:420px;height:260px;background:url(/fixtures/drawing-on-white.png) center/cover no-repeat"><p>Log in to see your account</p></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/pale-photo.html': () => page(`<div id=palephoto style="height:760px;background:url(/fixtures/photo-light.jpg) center/cover"><h1 style="margin:0;padding:60px">Make an appointment</h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/collage.html': () => page(`<div id=collage style="background:#3f403f url(/fixtures/sunset.jpg) 0 0/500px auto;padding:30px 0"><div id=collagecard style="background:#fff;width:900px;margin:auto;padding:30px">${text(330)}</div></div>`, 'body{margin:0;padding:0}'),
+  // A popup that arrives deep in the page, its dimming holding the popup itself (Klaviyo).
+  '/deep-popup.html': () => page(`${text(20)}<div><div id=portal></div></div>`),
 };
 const serverA = http.createServer((req, res) => {
   const [path, q = ''] = req.url.split('?');
@@ -567,6 +588,41 @@ check('pages', 'a bright one still goes dark with the page', await fix('tall') =
 await tab.goto(A + '/light-hero.html'); await sleep(4000);
 const heroDim = await tab.evaluate(() => document.getElementById('lighthero').getAttribute('data-nightread-dim'));
 check('pages', 'a light photo filling most of the window is taken down even if it is a big file', heroDim === 'undo', String(heroDim));
+await tab.goto(A + '/glow.html'); await sleep(3500);
+check('pages', 'a dark section with light glows at its edges stays dark', (await fix('glow')) === 'flip', `treated as ${await fix('glow')}`);
+check('pages', 'and its headline, filled with a light gradient, stays light', (await fix('glow')) === 'flip' && (await fix('filled')) === null, `treated as ${await fix('filled')}`);
+await tab.goto(A + '/glow-behind.html'); await sleep(4500);
+check('pages', 'a dark gradient drawn behind light words stays dark, once its loading screen has gone', (await fix('glowbehind')) === 'flip', `treated as ${await fix('glowbehind')}`);
+await tab.goto(A + '/beside-icons.html'); await sleep(4000);
+check('pages', 'words beside a small icon turn light with the page', (await turns('beside1')) % 2 === 0 && (await turns('beside3')) % 2 === 0, `${await turns('beside1')} turns`);
+check('pages', 'a photo hidden by a see-through light panel goes dark with it', (await fix('covered')) === null, `treated as ${await fix('covered')}`);
+for (const [q, what] of [['', 'over a picture with a layer of its own over it'], ['?1', 'over a picture that is raised itself']]) {
+  await tab.goto(A + '/layers.html' + q); await sleep(4000);
+  check('pages', `a headline stays in front, ${what}`, await tab.evaluate(() => { const r = document.getElementById('infront').getBoundingClientRect(); return document.elementFromPoint(r.left + 40, r.top + r.height / 2)?.id === 'infront'; }));
+}
+await tab.goto(A + '/bar-over-bar.html'); await sleep(8000);
+check('pages', 'links raised above a second bar over their own stay in front of it', await tab.evaluate(() => { const r = document.getElementById('raisedlink').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.id === 'raisedlink'; }));
+check('pages', 'and their bar stays dark', (await fix('lowbar')) === 'cleared', `treated as ${await fix('lowbar')}`);
+await tab.goto(A + '/calc-gradient.html'); await sleep(3500);
+check('pages', 'a dark gradient not quite as tall as its block stays dark', (await fix('calc')) === 'flip', `treated as ${await fix('calc')}`);
+await tab.goto(A + '/hung-shadow.html'); await sleep(3500);
+const hungShade = await shade('hung');
+check('pages', 'a shadow hung from an element of no height does not turn light', hungShade < 0.3, `brightness ${hungShade.toFixed(2)}`);
+await tab.goto(A + '/part-picture.html'); await sleep(4000);
+check('pages', 'a headline above the picture of its block turns light', (await turns('above')) % 2 === 0, `${await turns('above')} turns`);
+check('pages', 'and words on that picture keep their colour', (await turns('onpart')) % 2 === 1, `${await turns('onpart')} turns`);
+check('pages', "a drawing on white behind a card's words goes dark", (await fix('papercard')) === null, `treated as ${await fix('papercard')}`);
+await tab.goto(A + '/pale-photo.html'); await sleep(4000);
+check('pages', 'a pale photo that fills the window is dimmed', await tab.evaluate(() => document.getElementById('palephoto').getAttribute('data-nightread-dim') === 'undo'));
+await tab.goto(A + '/collage.html'); await sleep(4000);
+check('pages', 'a dark picture tiled behind a whole page stays dark', (await fix('collage')) === 'flip' && (await fix('collagecard')) === 'flip', `treated as ${await fix('collage')}`);
+await tab.goto(A + '/deep-popup.html'); await sleep(7000);
+const atOnce = await tab.evaluate(async () => {
+  document.getElementById('portal').innerHTML = '<div><div id=deep role=dialog style="position:fixed;inset:0;background-color:rgba(20,20,20,.6)"><form style="background:#fff;width:400px;margin:150px auto;padding:30px">Sign up for our news</form></div></div>';
+  await null; await null;
+  return document.getElementById('deep').getAttribute('data-nightread-fix');
+});
+check('pages', "a popup's dimming deep in the page is ready the moment it arrives", atOnce === 'scrim', `treated as ${atOnce}`);
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;
