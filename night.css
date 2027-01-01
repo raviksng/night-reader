@@ -110,7 +110,7 @@
 
   /* Black logos and icons on a clear background (FIX="ink") stay inverted with the
      page, so they show up light instead of vanishing into the charcoal. */
-  html[data-nightread] img[data-nightread-fix="ink"] {
+  html[data-nightread] img[data-nightread-fix="ink"][data-nightread-fix="ink"][data-nightread-fix="ink"][data-nightread-fix="ink"] {
     filter: none !important;
   }
 

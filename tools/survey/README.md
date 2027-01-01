@@ -58,20 +58,21 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-- Found in the last round on 1 January 2027 and not looked into yet, only their pictures:
-  *.myfollett.com (four school sign-ins share it, so look at this first): the dark hills of the
-  landscape behind the sign-in turn light. www.centerwellpharmacy.com: words beside a picture that
-  fills only the right of their block stay dark on dark. www.new-innov.com: a band that goes from
-  dark blue to light green is turned upside down. www.multistate.us: the dark shading over its opening
-  photo turns light. evereve.com: a pale picture across the page stays bright.
+- www.ezpassnj.com: the photo behind the page shows as a negative. Its block holds a header fixed to the
+  window, which would scroll away if the block were kept as designed.
+- west.ultrahhc.com: a line of words that begins beside a photo and ends on it goes light as a whole, so
+  its end is hard to read on the light photo.
+- www.disturbia.us shows its cookie notice, which dims the page, on one visit and not on the next.
+- m.adam4adamsfw.com: not looked at (an adult site).
 - www.nectarsleep.com: Ravi saw dark words on dark buttons ("Choose your material"). It has not happened
   here in many visits. Words left dark after what was under them changed are put right since
   1 January 2027 (content.js, mend), which may be the cause, but that isn't proven.
 - mychart.atlantichealth.org: three white cards, each holding a drawing on white, stay white while
   their words turn light. The drawings come through a redirect, which isn't followed, for safety, so
   nothing says that they are white. (The other MyChart sign-ins that failed pass since 1 January 2027.)
-- www.raymourflanigan.com: a dark banner that is an SVG file turns light. SVG files go dark with the
-  page, and nothing reads what is in them. (Look at this first if more sites turn out to have it.)
+- www.raymourflanigan.com: a dark panel that is an SVG file turns light. Since 1 January 2027 an SVG
+  file with large dark areas is kept like a photo, but only one that reaches across half the window
+  is read, and this one is narrower.
 - www.redwingshoes.com passes, but two white logos at the left of its black bar can't be seen.
 - www.therapyportal.com: a teal page with a white cookie notice is left as it is.
 - emgr.efsllc.com: the grey and red bars at its top turn light. Not looked into yet.

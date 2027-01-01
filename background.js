@@ -43,9 +43,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return; // only Night Reader's own page script may ask
   if (msg?.type === 'image') {
-    imageFacts(msg.url, sender.url, msg.whole === 'page' ? 'page' : msg.whole === true).then(reply);
+    imageFacts(msg.url, sender.url, /^(page|svg)$/.test(msg.whole) ? msg.whole : msg.whole === true).then(reply);
     return true; // reply comes later
   }
+  // An SVG file the page's script has drawn (see svgFacts there): 64 by 64 pixels.
+  if (msg?.type === 'pixels') reply(Array.isArray(msg.data) && msg.data.length === 64 * 64 * 4 ? pixelFacts(msg.data) : UNKNOWN);
   if (msg?.type === 'state') showState(msg, sender);
 });
 
@@ -87,6 +89,8 @@ const UNKNOWN = { ink: false, clear: 1 };
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_PLAIN_BYTES = 200 * 1024;
 const MAX_PAGE_BYTES = 3 * 1024 * 1024;
+const MAX_SVG_BYTES = 400 * 1024;
+const MAX_GIF_START = 1536 * 1024; // enough of an enormous animation to see its first picture
 const MAX_MS = 8000;
 const MAX_AT_ONCE = 6;
 const MAX_WAITING = 300;
@@ -96,6 +100,8 @@ const pageFactsByUrl = new Map(); // and for a big one's
 function imageFacts(rawUrl, pageUrl, whole) {
   const url = safeImageUrl(rawUrl, pageUrl);
   if (!url) return Promise.resolve(UNKNOWN);
+  // (An SVG file can only be drawn by a page, so it is handed back as text. The page's script remembers the answer.)
+  if (whole === 'svg') return inTurn(() => measure(url, whole)).catch(() => UNKNOWN);
   const answers = whole === 'page' ? pageFactsByUrl : whole ? wholeFactsByUrl : factsByUrl;
   if (!answers.has(url)) {
     if (answers.size > 2000) answers.clear();
@@ -138,25 +144,32 @@ async function measure(url, whole) {
     if (!type || /^(application|binary)\/octet-stream/.test(type)) type = pictureType(first.value || []);
     const jpeg = /^image\/jpe?g/.test(type);
     const opaque = { ink: false, clear: 0 }; // all there is to say about a JPEG without reading it
-    if (jpeg && !whole) return { ...opaque, unread: true };
-    if (!jpeg && !/^image\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
+    if (jpeg && !whole) return { ...opaque, unread: true, ...jpegSize(first.value || []) };
+    const svg = whole === 'svg' && /^image\/svg\+xml/.test(type);
+    if (!jpeg && !svg && !(whole !== 'svg' && /^image\/(png|webp|gif|avif)/.test(type))) return UNKNOWN;
     // A JPEG too big to be a plain backdrop is a photo: stop there.
-    const most = !jpeg ? MAX_BYTES : whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES;
-    const tooBig = jpeg ? { ...opaque, unread: true } : UNKNOWN;
-    if (+res.headers.get('content-length') > most) return tooBig;
+    let most = svg ? MAX_SVG_BYTES : !jpeg ? MAX_BYTES : whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES;
+    const tooBig = jpeg ? { ...opaque, unread: true, ...jpegSize(first.value || []) } : /^image\/gif/.test(type) ? { ...UNKNOWN, unread: true } : UNKNOWN;
+    // (The start of a big animation holds its first picture: evereve.com's opening section.)
+    const length = res.headers.get('content-length');
+    const start = !!whole && /^image\/gif/.test(type) && (!length || +length > most);
+    if (start) most = MAX_GIF_START;
+    else if (+length > most) return tooBig;
     const parts = [];
     let bytes = 0;
     for (let next = first; !next.done; next = await reader.read()) {
       const { value } = next;
-      if ((bytes += value.length) > most) return tooBig;
+      if ((bytes += value.length) > most && !start) return tooBig;
       parts.push(value);
+      if (bytes > most) break;
     }
+    if (svg) return { svg: await new Blob(parts).text() };
     const size = 64;
     const bitmap = await createImageBitmap(new Blob(parts, { type }), { resizeWidth: size, resizeHeight: size });
     const ctx = new OffscreenCanvas(size, size).getContext('2d');
     ctx.drawImage(bitmap, 0, 0);
     bitmap.close();
-    return { ...pixelFacts(ctx.getImageData(0, 0, size, size).data), ...drawnSize(new Uint8Array(await new Blob(parts).slice(0, 32).arrayBuffer())) };
+    return { ...pixelFacts(ctx.getImageData(0, 0, size, size).data), ...drawnSize(new Uint8Array(await new Blob(parts).slice(0, 65536).arrayBuffer())) };
   } finally {
     clearTimeout(timer);
     stop.abort(); // ends a download that was cut short; does nothing to a finished one
@@ -164,7 +177,7 @@ async function measure(url, whole) {
 }
 
 // How large a picture is by itself, as its first bytes say: a small icon beside a line of text
-// isn't a photo behind it. (Not worked out for JPEGs, which are hardly ever icons.)
+// isn't a photo behind it. (For a JPEG, see jpegSize.)
 function drawnSize(b) {
   const type = pictureType(b);
   const at = (i, n, little) => { // n bytes from i as one number
@@ -172,6 +185,7 @@ function drawnSize(b) {
     for (let k = 0; k < n; k++) v = v * 256 + (b[little ? i + n - 1 - k : i + k] || 0);
     return v;
   };
+  if (type === 'image/jpeg') return jpegSize(b);
   if (type === 'image/png') return { w: at(16, 4), h: at(20, 4) };
   if (type === 'image/gif') return { w: at(6, 2, true), h: at(8, 2, true) };
   if (type !== 'image/webp') return {};
@@ -229,6 +243,15 @@ function isLocalHost(hostname) {
 // #endregion
 
 // #region pixel-facts (shared with the Safari script, which tools/build.mjs builds)
+// How large a JPEG is, from its first bytes: a photo can fill only part of its block.
+function jpegSize(b) {
+  for (let i = 2; i + 9 < b.length && b[i] === 0xff; i += 2 + b[i + 2] * 256 + b[i + 3]) {
+    const kind = b[i + 1];
+    if (kind >= 0xc0 && kind <= 0xcf && kind !== 0xc4 && kind !== 0xc8 && kind !== 0xcc) return { w: b[i + 7] * 256 + b[i + 8], h: b[i + 5] * 256 + b[i + 6] };
+  }
+  return {};
+}
+
 // { ink, clear, flat, soft, paper, glare } from a square sample of an image's RGBA pixels: ink = mostly
 // dark marks on a largely clear background; clear = the transparent share; flat = a strip
 // of colour rather than a picture (every row the same, or every column), the kind of image
@@ -242,6 +265,8 @@ function isLocalHost(hostname) {
 // paper = a drawing in a few plain colours on white (a school's pattern behind its sign-in),
 // which goes dark like a page would; a photo on white has many more colours.
 // glare = the share of it that is close to white.
+// dusk = the share of it that would come out light if it were turned with the page;
+// massed = it is made of areas, not of lettering or thin lines.
 // lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
 // coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
 // recorded pages: banners with dark lettering had 47% to 57% dark pixels, banners with
@@ -266,6 +291,8 @@ function pixelFacts(data) {
   let light = 0; // summed brightness
   let white = 0; // samples close to white
   let blank = 0; // samples as good as pure white
+  let dusk = 0; // samples darker than mid-tone
+  let edges = 0; // samples where something drawn meets nothing
   const inks = new Map(); // the colours of everything else, roughly
   let change = 0; // summed difference between each sample and the ones right of and below it
   for (let i = 0; i < data.length; i += 4) {
@@ -280,6 +307,8 @@ function pixelFacts(data) {
     const right = (i / 4 + 1) % side ? i + 4 : i;
     const below = i + side * 4 < data.length ? i + side * 4 : i;
     for (let c = 0; c < 3; c++) change += Math.abs(data[i + c] - data[right + c]) + Math.abs(data[i + c] - data[below + c]);
+    if ((data[i + 3] < 128) !== (data[right + 3] < 128) || (data[i + 3] < 128) !== (data[below + 3] < 128)) edges++;
+    if (data[i + 3] >= 128 && brightness < 0.2) dusk++;
     if (data[i + 3] < 16) clear++;
     else if (data[i + 3] >= 128) {
       solid++;
@@ -300,6 +329,8 @@ function pixelFacts(data) {
     deep: solid >= total * 0.9 && light / total < 0.42,
     gloom: solid >= total * 0.5 && light / total < 0.1,
     chalk: clear >= total * 0.15 && solid > 0 && white >= solid * 0.6,
+    dusk: dusk / total,
+    massed: solid > 0 && edges <= solid * 0.25,
   };
 }
 
