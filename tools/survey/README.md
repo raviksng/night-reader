@@ -62,6 +62,17 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
+- New in the round that ended at 14:56 UTC on 1 January 2027, not fixed yet. The first three have a known cause:
+  - www.ispot.tv: a page in green behind white words turns light. `.wrapper::before` draws it, 800% as large
+    as the page so that it can move, and `coversBox` takes only 100%, cover and auto.
+  - www.theweathernetwork.com: cards in white at 60% over a photo go dark, but the dark words on them are kept
+    for the photo. `overPicture` takes a panel for a background only above 60%.
+  - csaa-insurance.aaa.com: a light page with no background of its own, over a film that fills the window, is
+    taken for a dark one because most of its words are white (`pageLooksDark`, `drawnOnPicture`).
+  - gumroad.com came without its style sheets here, so a small drawing filled the window.
+  - udn.com: its list of news had not loaded yet in one of the two pictures.
+  - www.cms.gov, pacer.psc.uscourts.gov and www.penguinrandomhouse.com failed in the round, and every word on
+    them was readable when they were opened again.
 - dreamina.capcut.com shows another design at every visit; in one of them its menu is faint, over a film.
 - rewardsnation.net is made of white JPEG slices, which keep their own look. flingpals.com, bangtender.com,
   meltingme.com and spicywives.com share one design; they are dating sites, so their pictures were not
