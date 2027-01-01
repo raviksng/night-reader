@@ -138,7 +138,8 @@
     // Mostly light text on a page that never sets a background colour, drawn instead on
     // a full-window picture (like a night sky the content scrolls over), is dark too.
     const setsBackground = [document.body, root].some((el) => paintedColour(getComputedStyle(el))[3] > 0.9);
-    if (!setsBackground && (text ?? 0) > 0.6 && drawnOnPicture()) return !pagePictureIsBright();
+    // (Not if large light cards lie on it: csaa-insurance.aaa.com, over a film.)
+    if (!setsBackground && (text ?? 0) > 0.6 && drawnOnPicture()) return !pagePictureIsBright() && lightArea() < 0.15;
     // Some apps leave the page background alone and cover all of it with a dark
     // wrapper instead, which (unlike a dark banner) is as tall as the page.
     // (With a large light card on it, that card decides here too: login.fiu.edu's sign-in.)
@@ -331,7 +332,8 @@
       let shown = null;
       let base = null;
       gradients.forEach((g, i) => {
-        if (!coversBox({ backgroundSize: sizes[i % sizes.length] })) return;
+        const size = sizes[i % sizes.length];
+        if (!coversBox({ backgroundSize: size }) && !(isOversized(size) && isEven(g))) return;
         const solid = solidGradient(g);
         if (solid) shown = base = solid;
         else if (shown) {
@@ -344,6 +346,13 @@
     }
     return toRGBA(style.backgroundColor);
   }
+  // A gradient drawn larger than its block, so that it can move across it (ispot.tv: 800%), shows
+  // only a part of itself. Which part doesn't matter as long as all of it is dark, or none.
+  const isOversized = (size) => /^(100|[1-9]\d{2,})(\.\d+)?%( ((100|[1-9]\d{2,})(\.\d+)?%|auto))?$/.test(size);
+  const isEven = (image) => {
+    const stops = coloursIn(image).map(luminance);
+    return stops.every((l) => l < 0.2) || Math.max(...stops) - Math.min(...stops) < 0.25;
+  };
   // A gradient lying over an element's picture that hides it all but completely (a school
   // district's white at 98% over a photo): that colour is the background, not the photo.
   function veilOver(style) {
@@ -682,7 +691,7 @@
     }
     for (const el of parkedMedia) {
       if (!el.isConnected) parkedMedia.delete(el);
-      else if (el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+      else if (el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !isFaint(el)) {
         parkedMedia.delete(el);
         checked.delete(el);
         if (!queue.has(el)) queue.set(el, false); // what's laid over it is looked at now
@@ -785,6 +794,7 @@
     const setPending = pending.set.bind(pending);
     pending.set = (el, fix) => {
       invertedMemo.clear();
+      if (/^(cleared|scrim|dims)$/.test(fix || '')) gaveUp = true;
       return setPending(el, fix);
     };
     const alone = new Set(); // elements looked at without their contents
@@ -1044,7 +1054,7 @@
       // SVG images (and thumbnails made from them) invert along with the page, as night.css
       // says, and so does a label on one, like a place name on a map; so do PDFs.
       // (Unless light words lie on it: then it is a dark backdrop, and stays one.)
-      const asPage = (el.tagName === 'IMG' && looksSvg(url) && !darkArt.has(el) && !isDarkSvg(url, el)) || isPdf(el);
+      const asPage = (el.tagName === 'IMG' && looksSvg(url) && !darkArt.has(el) && !isDarkSvg(url, el) && !(inverted && isWhiteSvg(url, el, fixOf))) || isPdf(el);
       let fix = null;
       let backdrop = false;
       if ((el.tagName === 'IMG' || el.tagName === 'VIDEO') && inverted) {
@@ -1172,12 +1182,13 @@
     for (let c = el.firstElementChild, n = 0; c && n < 4; c = c.nextElementSibling, n++) {
       if (!(c instanceof SVGSVGElement)) continue;
       const r = c.getBoundingClientRect();
+      if (r.width >= innerWidth * 0.5 && r.height >= 150) settleDrawing(c, r, insideInverted() !== (fixOf(el) === 'flip'), el, pending, fixOf);
       // (A name drawn in white, in a menu over a film or a dark block, is as wide as a word: creators.spotify.com.)
       if (r.width >= 6 && r.width <= MARK_MAX * 4 && r.height >= 6 && r.height <= MARK_MAX) settleIcon(c, drawingTone(c));
     }
     // (A whole section can have its edge cut by a mask: ezdriveohio.com.)
     const shape = (image !== 'none' || colour !== 'rgba(0, 0, 0, 0)') && isShape(style) && !(el.childElementCount && el.textContent.trim());
-    const ownTone = !overlays.has(el) && (image !== 'none' || shape) ? iconTone(el, style) : null;
+    const ownTone = !overlays.has(el) && (image !== 'none' || shape) ? iconTone(el, style, fixOf) : null;
     if (ownTone) {
       settleIcon(el, ownTone);
       return;
@@ -1233,7 +1244,9 @@
     // Not every picture is a photo. One tiled along a single side, or one that is really a
     // strip of colour saved as an image (the same in every row or every column), is a
     // texture or a column background: it goes dark with the page like any other background.
-    const texture = !!imageUrl && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%|\b([4-9]\d\d|\d{4})px/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat && !imageInfo(imageUrl, el).deep));
+    // (A dark bar behind light words is no texture either, however low it is: emgr.efsllc.com's menu.)
+    const darkBar = !!imageUrl && insideInverted() && isDarkBar(el, style, imageUrl);
+    const texture = !!imageUrl && !darkBar && ((/^repeat-[xy]$/.test(style.backgroundRepeat) && !/cover|contain|100%|\b([4-9]\d\d|\d{4})px/.test(style.backgroundSize)) || (!isJpeg(imageUrl) && !!imageInfo(imageUrl, el)?.flat && !imageInfo(imageUrl, el).deep));
     // Once tagged as a backdrop its computed colour is night.css's override, not its own.
     const bg = (/^(scrim|cleared)$/.test(el.getAttribute(FIX)) && scrimColour.get(el)) || paintedColour(style);
     // Nor is a mostly see-through picture laid over a solid colour of the element's own
@@ -1303,7 +1316,7 @@
     if (photo) {
       // Skip icon sprites and page-wide textures; keep anything photo-sized. A logo set
       // as a background image is still a logo, so dark ink stays inverted.
-      const photoSized = box.width >= 48 && box.height >= 48 && (!(box.width > innerWidth * 0.9 && box.height > innerHeight * 1.5) || isPagePhoto(imageUrl, el, style, box) ||
+      const photoSized = darkBar || box.width >= 48 && box.height >= 48 && (!(box.width > innerWidth * 0.9 && box.height > innerHeight * 1.5) || isPagePhoto(imageUrl, el, style, box) ||
         (bg[3] > 0.9 && isDark(bg) && !!imageInfo(imageUrl, el, true)?.deep)); // (a dark collage tiled behind a whole page is a dark page: kiwifarms.st)
       const ink = (box.width <= 600 && box.height <= 300 && isInk(imageUrl, el)) || (isBanner(box) && isLettering(imageUrl, el));
       // A mostly see-through picture (decorative stripes, a cut-out) isn't a backdrop:
@@ -1318,7 +1331,7 @@
       const seeThrough = !isJpeg(imageUrl) && !unread && !(box.width >= innerWidth * 0.6 && drawsDarkLayer(style)) && (facts?.clear ?? 0) > 0.1 && !onDarkPage(el, fixOf);
       // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
       // (A plain backdrop isn't kept either: it goes dark with the page.)
-      if (inverted && photoSized && !ink && !seeThrough) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) || (isOpaque(imageUrl, el) && isBackdrop(imageUrl, el, box)) || (facts?.paper && el.textContent.trim()) ? null : 'flip';
+      if (inverted && photoSized && !ink && !seeThrough && !isLightTile(style, imageUrl, el, box)) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) || (isOpaque(imageUrl, el) && isBackdrop(imageUrl, el, box)) || (facts?.paper && el.textContent.trim()) ? null : 'flip';
     } else if (bg[3] > (inverted || isLight(style.color) ? 0.9 : 0.55) && box.width >= 24 && box.height >= 14 && !shape && !isIconInWindow(el, box)) {
       // Anything from a button or code block up to a whole dark page wrapper.
       const lum = luminance(bg);
@@ -1611,7 +1624,9 @@
           }
           if ((+es.zIndex || 0) !== 0 || e.hasAttribute(OVER)) continue;
           if (across < 6 || down < 6 || !e.checkVisibility()) continue;
-          if (!e.textContent.trim() && across * down > b.width * b.height * 0.5 && e.querySelector('img, video')) continue; // a picture behind this one
+          // A picture behind this one, or an empty band of colour (raised, it would cover the card that
+          // comes later: passport.amazon.jobs).
+          if (!e.textContent.trim() && across * down > b.width * b.height * 0.5 && (e.querySelector('img, video') || paintedColour(es)[3] > 0.9)) continue;
           overPending.add(e);
         }
       }
@@ -1660,8 +1675,13 @@
   // theme: a menu of white icons over a sunset). Returns 'light', 'dark' or null for an element
   // that is nothing but a small icon: a drawing, a cut-out filled with colour, or a picture.
   const MARK_MAX = 72;
-  function iconTone(el, style) {
+  function iconTone(el, style, fixOf) {
     const r = el.getBoundingClientRect();
+    // (A name in white drawn as an SVG file is as wide as a word, like one drawn in the page itself.)
+    if (r.width >= 8 && r.width <= MARK_MAX * 4 && r.height >= 8 && r.height <= MARK_MAX && style.backgroundImage.startsWith('url(') && toRGBA(style.backgroundColor)[3] < 0.1 && !hasOwnText(el)) {
+      const file = /url\("?(.*?)"?\)/.exec(style.backgroundImage)[1];
+      if (looksSvg(file)) return isWhiteSvg(file, el, fixOf) ? 'light' : null;
+    }
     if (r.width < 6 || r.height < 6 || r.width > MARK_MAX || r.height > MARK_MAX || hasOwnText(el)) return null;
     if (isShape(style)) return isLight(style.backgroundColor) ? 'light' : 'dark';
     const url = /url\("?(.*?)"?\)/.exec(style.backgroundImage)?.[1];
@@ -1670,6 +1690,17 @@
       return facts?.chalk ? 'light' : facts?.ink ? 'dark' : null;
     }
     return null;
+  }
+  // A white logo that is an SVG file, where light things were at home: on a dark page, on a dark block
+  // that had to give up its colour (help.disneyplus.com), or on a photo. Its pixels are asked for only there.
+  // (On most pages there is no such place, so none of them is looked at any further.)
+  let gaveUp = false; // has any block on this page given up its colour, or become a popup's dimming?
+  function isWhiteSvg(url, el, fixOf) {
+    if (!looksSvg(url) || !(gaveUp || shades || shadePending.size || bigPictures.size || (darkPage ??= baseCarriesLightText()))) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.width > 600 || r.height > 200) return false;
+    if (!onDarkPage(el, fixOf) && !onShade(el, fixOf) && !(overBigPicture(el) && overPicture(el, fixOf, true))) return false;
+    return !!imageInfo(url, el, 'svg')?.chalk;
   }
   function drawingTone(svg) {
     const mark = svg.querySelector('path,circle,rect,line,polyline,polygon,use,ellipse');
@@ -1681,7 +1712,7 @@
   // What a text box holds is drawn in its own colour too.
   const holdsValue = (el) => (el.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|image|hidden)$/.test(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
 
-  const coversBox = (style) => style.backgroundSize.split(', ').every((size) => /^(auto|cover|contain|100%|calc\(100% - \d\dpx\))( (auto|100%|calc\(100% - \d\dpx\)))?$/.test(size));
+  const coversBox = (style) => style.backgroundSize.split(', ').every((size) => /^(auto|cover|contain|100%|\d{4,}(\.\d+)?px|calc\(100% - \d\dpx\))( (auto|100%|\d{4,}(\.\d+)?px|calc\(100% - \d\dpx\)))?$/.test(size));
   // (Words that lie on a background of their own say nothing about el's: the black "Home" tab that
   // the gold menu bar of myui.uiowa.edu begins with. They will do only if there are no others.)
   function firstWords(el) {
@@ -2022,7 +2053,10 @@
       const s = getComputedStyle(e);
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
       bare = false;
-      if (paintedColour(s)[3] > 0.6) {
+      // (A light panel that lets less than half of the photo through goes dark, and dark words on it
+      // turn with it: theweathernetwork.com's cards, white at 60%.)
+      const ground = paintedColour(s);
+      if (ground[3] > 0.6 || (!light && ground[3] >= 0.5 && luminance(ground) > 0.5)) {
         if (e !== el && e.contains(el) && throughPointer(el, x, y, fixOf, light, e)) return true;
         // (Something behind the whole page lies behind such a picture as well: Google Sites.)
         if (!e.contains(el) && isBehind(e) && throughPointer(el, x, y, fixOf, light)) return true;
@@ -2039,11 +2073,25 @@
   // The browser leaves out what the pointer passes through, as many backdrops are set to be
   // (zoom.us). Where nothing solid was found in front of the page itself, or of the block
   // `within` that has a background of its own (calendly.com), look for one of those.
+  // From where to where across the page a picture shows, for something outside the carousel that cuts it
+  // off (udn.com: the next slide would reach under the list of news beside it).
+  function shownAcross(media, child) {
+    let { left, right } = media.getBoundingClientRect();
+    for (let a = composedParent(media), n = 0; a && a !== document.body && a !== root && n < 8 && !a.contains(child); a = composedParent(a), n++) {
+      const r = a.getBoundingClientRect();
+      if ((r.left <= left && r.right >= right) || getComputedStyle(a).overflowX === 'visible') continue;
+      left = Math.max(left, r.left);
+      right = Math.min(right, r.right);
+    }
+    return [left, right];
+  }
   function throughPointer(el, x, y, fixOf, light, within = null) {
     for (const p of bigPictures) {
       if (p.contains(el) || !p.isConnected || (within && !within.contains(p)) || getComputedStyle(p).pointerEvents !== 'none') continue;
       const m = p.getBoundingClientRect();
       if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom || isFaint(p)) continue;
+      const [left, right] = shownAcross(p, el);
+      if (x <= left || x >= right) continue;
       if (!(p.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !isBehind(p)) continue;
       // (While a popup has the rest of the page switched off, the browser names nothing at all there: the
       // words on spyder.com's white buttons lie on the buttons, not on the photo behind them.)
@@ -2185,7 +2233,9 @@
     // Pictures must be photo-sized; a block kept dark can be a thin bar, like a promo strip
     // whose colour is a separate layer behind its text.
     const big = behind === 'solid' ? m.width >= 120 && m.height >= 16 : m.width >= 150 && m.height >= 100;
-    const shown = media.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    // (Nor has one shown as a faint tint: the page shows through it, so what lies on it goes with the
+    // page, encyclopedia.ushmm.org. It may still be fading in, so it is remembered as well.)
+    const shown = media.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (behind === 'solid' || !big || !isFaint(media));
     // A picture that isn't shown yet has nothing over it to keep. But once it is shown (its
     // slide comes round, its tab is opened) the question comes back, so it is remembered.
     if (!shown && behind !== 'solid' && (big || !m.width || !m.height) && parkedMedia.size < MAX_PARKED_MEDIA) parkedMedia.add(media);
@@ -2220,21 +2270,37 @@
     // (Only the part of the picture that shows counts: one taller than the frame it is cut off by
     // doesn't lie under the text below that frame, vettix.org.)
     const seen = { top: m.top, bottom: m.bottom };
+    const sides = []; // the blocks around it that cut it off at the left or right, and where they are
     if (behind !== 'solid') {
       for (let a = composedParent(media), n = 0; a && a !== document.body && a !== root && n < 8; a = composedParent(a), n++) {
         const r = a.getBoundingClientRect();
+        if ((r.left > m.left + 1 || r.right < m.right - 1) && getComputedStyle(a).overflowX !== 'visible') sides.push([a, r]);
         if ((r.top <= seen.top && r.bottom >= seen.bottom) || getComputedStyle(a).overflowY === 'visible') continue;
         const top = Math.max(seen.top, r.top);
         const bottom = Math.min(seen.bottom, r.bottom);
         if (bottom > top) Object.assign(seen, { top, bottom });
       }
     }
-    const overlapWith = (c) => Math.max(0, Math.min(c.right, m.right) - Math.max(c.left, m.left)) *
-      Math.max(0, Math.min(c.bottom, seen.bottom) - Math.max(c.top, seen.top));
+    // (Nor does the part of a slide that its carousel cuts off at the side lie under what is beside that
+    // carousel: udn.com's list of news. What is on the slide itself is cut off along with it.)
+    const across = (child) => {
+      let { left, right } = m;
+      for (const [a, r] of sides) {
+        if (a.contains(child)) continue;
+        left = Math.max(left, r.left);
+        right = Math.min(right, r.right);
+      }
+      return [left, right];
+    };
+    const overlapWith = (c, child) => {
+      const [left, right] = across(child);
+      return Math.max(0, Math.min(c.right, right) - Math.max(c.left, left)) * Math.max(0, Math.min(c.bottom, seen.bottom) - Math.max(c.top, seen.top));
+    };
     // A box that reaches well past the picture is judged by where its words are (fpl.com: a
     // headline beside a photo, in a box as wide as both).
     const wordsOver = (child, c) => {
-      if (overlapWith(c) > c.width * c.height * 0.9) return true;
+      if (overlapWith(c, child) > c.width * c.height * 0.9) return true;
+      const [left, right] = across(child);
       let over = 0;
       const walk = document.createTreeWalker(child, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
@@ -2246,7 +2312,7 @@
         if (t.width < 8 || t.height < 8 || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const x = t.left + t.width / 2;
         const y = t.top + t.height / 2;
-        over += (x > m.left && x < m.right && y > seen.top && y < seen.bottom ? 1 : -1) * t.width * t.height;
+        over += (x > left && x < right && y > seen.top && y < seen.bottom ? 1 : -1) * t.width * t.height;
       }
       return over >= 0;
     };
@@ -2258,7 +2324,7 @@
           for (const child of a.children) {
             if (child === prev || overlays.has(child) || mustNotFlip(child)) continue;
             const c = child.getBoundingClientRect();
-            if (!c.width || !c.height || overlapWith(c) < c.width * c.height * 0.5) continue;
+            if (!c.width || !c.height || overlapWith(c, child) < c.width * c.height * 0.5) continue;
             const style = getComputedStyle(child);
             const onTop = style.position !== 'static' || !!(prev.compareDocumentPosition(child) & Node.DOCUMENT_POSITION_FOLLOWING);
             if (onTop && style.backgroundImage === 'none' && toRGBA(style.backgroundColor)[3] <= 0.1 && child.textContent.trim() && !shielded(child) && wordsOver(child, c)) far.push(child);
@@ -2276,7 +2342,7 @@
       if (!(child.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
       for (let b = media; b && !b.contains(child); b = composedParent(b)) if (getComputedStyle(b).position !== 'static') return; // on top by design
       // (A picture as large as this one, with no words in it, is behind it: garmin.com's first card.)
-      if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect()) > m.width * m.height * 0.5 && child.querySelector('img, video')) return;
+      if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect(), child) > m.width * m.height * 0.5 && child.querySelector('img, video')) return;
       overPending.add(child);
     };
     // Is there something solid between the picture and what lies over it (eleadcrm.com's footer,
@@ -2316,7 +2382,7 @@
           children.push(...child.children);
           continue;
         }
-        if (!c.width || !c.height || overlapWith(c) < c.width * c.height * 0.5) continue;
+        if (!c.width || !c.height || overlapWith(c, child) < c.width * c.height * 0.5) continue;
         const style = getComputedStyle(child);
         const wanted = child.textContent.trim()
           ? behind !== 'video' || luminance(toRGBA(style.color)) > 0.4
@@ -2411,7 +2477,11 @@
       if (!inView(el)) continue;
       const r = m.getBoundingClientRect();
       const e = el.getBoundingClientRect();
-      const there = m.isConnected && m.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.left < e.right && r.right > e.left && r.top < e.bottom && r.bottom > e.top;
+      let there = m.isConnected && m.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.left < e.right && r.right > e.left && r.top < e.bottom && r.bottom > e.top;
+      if (there) {
+        const [left, right] = shownAcross(m, el); // (a carousel may have been set up since)
+        there = left < e.right && right > e.left;
+      }
       const words = there ? null : hasOwnText(el) ? el : firstWords(el);
       if (!words || reason(words)) over.strikes = 0;
       else if (!over.strikes++) found = true;
@@ -2466,9 +2536,9 @@
   // kept as a photo is. Only a page can draw one, so that is done here: as an image, in which
   // nothing runs and nothing else is loaded.
   const MAX_SVG_ADDRESS = 400000;
-  async function svgFacts(url) {
+  async function svgFacts(url, most = MAX_SVG_ADDRESS) {
     const data = /^data:image\/svg\+xml/i.test(url);
-    if (data && url.length > MAX_SVG_ADDRESS) return null;
+    if (data && url.length > most) return null;
     const text = data ? '' : (await chrome.runtime.sendMessage({ type: 'image', url, whole: 'svg' }))?.svg;
     if (!data && !text) return null;
     const drawing = new Image();
@@ -2497,12 +2567,59 @@
     darkSvgs.set(url, facts);
     return true;
   }
+  // A drawing in the page itself can be as large and as dark as one of those files (the red and purple
+  // waves behind platform.scholastic.com's sign-in). It is measured the same way, from a copy that says
+  // its colours outright, as they may come from the page's style rules.
+  const drawings = new WeakMap(); // drawing -> its facts, or null while they are being measured
+  const MAX_SHAPES = 300;
+  const MAX_DRAWING = 1500000; // (one can hold a picture of its own, as those waves do)
+  function settleDrawing(svg, r, inverted, holder, pending, fixOf) {
+    if (!drawings.has(svg)) {
+      drawings.set(svg, null);
+      measureDrawing(svg, r).then((facts) => {
+        drawings.set(svg, facts || {});
+        if (!facts?.massed) return;
+        checked.delete(holder);
+        lookAgain(holder);
+        pump();
+      }, () => drawings.set(svg, {}));
+      return;
+    }
+    const facts = drawings.get(svg);
+    // (One with words of its own has to fill its place: the names beside a chart lie on the page.)
+    // (Nor is a light one with dark parts kept: dark words on it turn light with the page.)
+    if (!facts?.massed || facts.paper || facts.dusk < 0.15 || facts.dusk < (1 - facts.clear) * (facts.words ? 0.3 : 0.5) || (facts.words && facts.clear > 0.02)) return;
+    const fix = inverted && !isFaint(svg) ? 'flip' : null;
+    if (fix === fixOf(svg)) return;
+    pending.set(svg, fix);
+    if (fix) keepNextAbove(svg);
+  }
+  async function measureDrawing(svg, r) {
+    const shapes = svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,g,stop,use,text');
+    if (!shapes.length || shapes.length > MAX_SHAPES) return null;
+    const copy = svg.cloneNode(true);
+    const copies = copy.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,g,stop,use,text');
+    shapes.forEach((shape, i) => {
+      const s = getComputedStyle(shape);
+      const own = shape.tagName === 'stop' ? { 'stop-color': s.stopColor, 'stop-opacity': s.stopOpacity } :
+        { fill: s.fill, stroke: s.stroke, 'stroke-width': s.strokeWidth, opacity: s.opacity, 'fill-opacity': s.fillOpacity, display: s.display };
+      copies[i].removeAttribute('class');
+      copies[i].setAttribute('style', Object.entries(own).map(([k, v]) => `${k}:${v}`).join(';'));
+    });
+    copy.removeAttribute('class');
+    copy.removeAttribute('style');
+    copy.setAttribute('width', Math.round(r.width));
+    copy.setAttribute('height', Math.round(r.height));
+    copy.setAttribute('color', getComputedStyle(svg).color);
+    const facts = await svgFacts('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy)), MAX_DRAWING);
+    return facts && { ...facts, words: !!svg.querySelector('text') };
+  }
   const isJpeg = (url) => /\.jpe?g([?#]|$)/i.test(url || '');
   const isInk = (url, el) => !!url && !isJpeg(url) && !!imageInfo(url, el)?.ink;
   // A wordmark banner is several times wider than it is tall (a site's name across its
   // header). Dark lettering there is often drawn next to a coloured emblem, which keeps the
   // image from counting as ink; left as designed, the lettering would be black on charcoal.
-  const isBanner = (box) => box.height >= 8 && box.height <= 160 && box.width <= 1600 && box.width >= box.height * 4;
+  const isBanner = (box) => box.height >= 8 && box.height <= 220 && box.width <= 1600 && box.width >= box.height * 4;
   const isLettering = (url, el) => !!url && !isJpeg(url) && !!imageInfo(url, el)?.lettering;
   const isOpaque = (url, el) => isJpeg(url) || imageInfo(url, el)?.clear < 0.02;
   // A picture that is light all over with nothing in it: the pale gradient behind a page's
@@ -2514,6 +2631,29 @@
     const facts = box.width >= innerWidth * 0.6 && box.height >= 300 ? imageInfo(url, el, true) : null;
     return !!facts && (facts.soft || !!facts.paper);
   };
+
+  // A bar of a menu drawn as a dark picture, as long as the bar or repeated along it.
+  function isDarkBar(el, style, url) {
+    if (!el.textContent.trim()) return false;
+    const box = el.getBoundingClientRect();
+    if (box.width < 200 || box.height < 14 || box.height > 160 || !lightWords(el, style)) return false;
+    const facts = imageInfo(url, el, true);
+    // (One that couldn't be measured is taken for dark if nothing can shine through it: light words were put on it.)
+    if (facts && facts.flat === undefined && !facts.w) return isJpeg(url);
+    if (!facts?.deep || !facts.w) return false;
+    return !/^auto/.test(style.backgroundSize) || (box.height <= facts.h * 1.3 && (/^repeat(-x)?$/.test(style.backgroundRepeat) || facts.w >= box.width * 0.8));
+  }
+
+  // A small light picture repeated across a block (paper, linen: the foot of frances.oregon.gov) is a
+  // texture, not a photo, however rough it is.
+  const MAX_TILE = 400;
+  function isLightTile(style, url, el, box) {
+    if (style.backgroundRepeat !== 'repeat' || !/^auto( auto)?$/.test(style.backgroundSize)) return false;
+    const small = (f) => f?.w && f.h && f.w <= MAX_TILE && f.h <= MAX_TILE && (box.width >= f.w * 2 || box.height >= f.h * 2);
+    if (!small(imageInfo(url, el))) return false;
+    const facts = imageInfo(url, el, isJpeg(url));
+    return facts?.glare >= 0.9 && !(facts.clear > 0.02);
+  }
 
   // One picture stretched behind a whole page that is taller than the window (the sign-in of the
   // Focus school portals) is a photo too, not a texture, unless it is a bright one: kept as

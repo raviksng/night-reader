@@ -33,6 +33,8 @@ const ART = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
 const SVGS = {
   '/hills.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" preserveAspectRatio="none"><path fill="#bcd9ec" d="M0 0H100V50H0Z"/><path fill="#44709f" d="M0 25L30 18L60 28L100 20V50H0Z"/><path fill="#122a55" d="M0 38L40 30L100 42V50H0Z"/></svg>',
   '/lines.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" preserveAspectRatio="none"><path fill="#fff" d="M0 0H100V50H0Z"/><path fill="none" stroke="#122a55" stroke-width=".5" d="M5 5H95V45H5ZM20 5V45M50 5V45"/></svg>',
+  '/name.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40"><path fill="#fff" d="M4 4H120V36H4Z"/></svg>',
+  '/black-name.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40"><path fill="#111" d="M4 4H120V36H4Z"/></svg>',
   '/grid.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><path fill="none" stroke="#eee" d="M0 100H1280M0 300H1280M0 500H1280M200 0V800M600 0V800"/></svg>',
 };
 // An animation of some 5 MB: its one picture, light all over, and then nothing but comments.
@@ -137,7 +139,7 @@ const PAGES = {
 <div id=menus style="height:30px">File &nbsp; Edit &nbsp; View &nbsp; Insert</div></div>
 <div id=maskicon style="width:40px;height:40px;background:rgb(68,71,70);-webkit-mask:url(/fixtures/icon-search.png) center/contain no-repeat;mask:url(/fixtures/icon-search.png) center/contain no-repeat"></div>${text(14)}`,
     '.win{display:inline-block;position:relative;width:18px;height:18px;overflow:hidden;vertical-align:middle}.strip{position:absolute;left:-3800px;top:-80px;width:9996px;height:286px}'),
-  '/banner.html': () => page(`<img id=darkletters src="${B}/banner-dark-lettering.png" width=620 height=60>${text(10)}<div style="background:#1a2a44;padding:20px"><img id=whiteletters src="${B}/banner-white-lettering.png" width=620 height=60></div>${text(10)}`),
+  '/banner.html': () => page(`<img id=darkletters src="${B}/banner-dark-lettering.png" width=620 height=60>${text(10)}<div style="background:#1a2a44;padding:20px"><img id=whiteletters src="${B}/banner-white-lettering.png" width=620 height=60></div>${text(10)}<img id=tallletters src="${B}/banner-dark-lettering.png?tall" width=900 height=190>`),
   // A white card with grey words and a blue button on a bright picture, which is dimmed as a whole.
   '/dimmed-card.html': () => page(`<div style="height:560px;background:url(/fixtures/bright.jpg) center/cover"><div style="background:#fff;width:420px;margin:0 auto;padding:30px"><p id=cardgrey style="color:#6c6e74;margin:0;font-weight:700">Grey words on a white card</p><button style="background:#2f5dff;color:#fff;border:0;width:300px;height:60px;font:700 20px sans-serif" id=cardblue>Continue with email</button></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
   // White words on strong colours: a blue that is only just dark enough, a button inside a dark bar,
@@ -263,6 +265,31 @@ const PAGES = {
   '/gradients.html': () => page(`<div id=lighttodark style="height:220px;background:linear-gradient(0deg,#82cecc 0%,#144e7a 100%);color:#fff;padding:20px"><h2>The leader in its field</h2></div><section style="position:relative;height:240px"><video style="position:absolute;z-index:-1;width:100%;height:240px"></video><div id=tinted style="height:240px;background:linear-gradient(244deg,rgb(73,145,173),rgba(38,61,70,0));color:#2a2d3c"><h2 style="margin:0;padding:40px;color:#fff">Making the extraordinary expected</h2></div></section><div style="background:#2d2f2a;color:#fff;padding:20px"><div id=tan style="width:660px;height:240px;background:rgb(230,204,167);color:rgb(61,81,72)"><h2 style="margin:0;padding:30px">Wrap-up sale</h2></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
   // Dark words beside a photo that fills only part of its block: sized as a share of it (centerwellpharmacy.com), or to fit its height (west.ultrahhc.com); and words with a small icon of their own there (wendyswantstoknow.com).
   '/part-sized.html': () => page(`<div style="height:420px;background:url(/fixtures/photo.jpg) 100% 0/50% auto no-repeat"><h2 id=besideshare style="margin:0;padding:60px;width:360px;color:#003da5">Welcome to your pharmacy</h2></div><div style="height:180px;background:url(/fixtures/photo.jpg) 100% 0/contain no-repeat"><p id=besidefit style="margin:0;padding:40px;width:360px">Help desk office hours</p></div><div style="height:200px;background:url(/fixtures/photo.jpg) 100% 0/40% auto no-repeat;padding:30px"><span id=besideicon style="display:inline-block;padding:4px 0 4px 44px;background:url(/fixtures/icon-search.png) 0 50%/18px 20px no-repeat;width:240px">Restaurant number</span></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // White words on dark colours that move across the page, drawn 800% as large as it by ::before, a dark layer over them by ::after that is ten windows high (ispot.tv); and a white button
+  // that fills with black under the pointer, which is drawn twice as wide as it is.
+  '/moving-gradient.html': () => page(`<div id=mover style="position:relative"><section style="height:400px;color:#fff;padding:60px"><h1 id=onmover style="margin:0">Measure what was on air</h1></section>${text(60, 'White words further down the page. ').replace('<p>', '<p style="color:#fff">')}</div><a id=filler style="display:inline-block;padding:20px 40px;color:#111;background:linear-gradient(90deg,#fff 50%,#111 50%) 0 0/200% 100%">See a demonstration</a>`, 'body{margin:0;padding:0}#mover::before{content:" ";position:absolute;inset:0;z-index:-2;background:linear-gradient(45deg,#005a70,#3e5489,#006a56,#007a14) 50% 50%/800% 800%}#mover::after{content:" ";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.3),transparent 50vh) 0 0/100% 1000vh no-repeat}'),
+  // White logos that are SVG files, as a picture and as a background, on a dark bar that holds something fixed to the window (help.disneyplus.com); a black one on the page.
+  '/white-name.html': () => page(`<header id=gaveup style="position:relative;height:110px;background:#002d62;color:#fff"><div style="position:fixed;top:0;left:700px;width:300px;height:50px">Fixed to the window</div><img id=whitename src=/name.svg width=160 height=40 style="position:absolute;left:20px;top:20px"><a id=whitenamebg style="position:absolute;left:220px;top:20px;width:160px;height:40px;background:url(/name.svg) 0 0/160px 40px no-repeat"></a></header><img id=blackname src=/black-name.svg width=160 height=40>${text(20)}`, 'body{margin:0;padding:0}'),
+  // Dark words on a light photo shown as a faint tint (encyclopedia.ushmm.org), and on one that is only fading in.
+  '/faint-photo.html': () => page(`<section style="position:relative;height:360px"><img src=/fixtures/photo-light.jpg style="position:absolute;inset:0;width:100%;height:360px;opacity:.23"><div style="position:relative;padding:60px"><h1 id=onfaint style="margin:0">Search the encyclopedia</h1></div></section><section style="position:relative;height:360px"><img id=fading src=/fixtures/photo-light.jpg style="position:absolute;inset:0;width:100%;height:360px;opacity:.1;transition:opacity 1.2s"><div style="position:relative;padding:60px"><h1 id=onfading style="margin:0">A photo that fades in</h1></div></section>${text(20)}<script>setTimeout(() => { document.getElementById('fading').style.opacity = 1; }, 7000);</script>`, 'body{margin:0;padding:0}'),
+  // A dark logo bar inside a dark band that is placed behind it, and a card that comes after both (passport.amazon.jobs).
+  '/band-behind.html': () => page(`<div style="position:absolute;left:0;right:0;top:0;height:260px;background:#121e2f"></div><div style="width:800px;margin:0 auto"><div style="height:60px;background:#121e2f;color:#fff"><b style="position:relative">Name of the firm</b></div><div id=bandcard style="position:relative;width:400px;height:320px;margin:30px auto;background:#fff"><p id=bandwords style="margin:0;padding:30px">Sign in or make an account</p></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // Large waves in strong colours, drawn in the page itself (platform.scholastic.com); a chart in full colours with words of its own
+  // (worldpopulationreview.com); a name in black letters as wide as the page; and a light drawing with dark words of the page on it.
+  '/big-drawings.html': () => page(`<div style="position:relative;height:300px"><svg id=waves width=1280 height=300 viewBox="0 0 128 30" preserveAspectRatio="none" style="position:absolute;left:0;top:0;pointer-events:none"><path class=wavered d="M0 0H128V20Q64 30 40 8T0 4Z"/></svg></div>
+<div><svg id=chart width=1000 height=300 viewBox="0 0 1000 300"><rect width=600 height=300 fill="#20488a"/><rect x=600 width=400 height=150 fill="#22795f"/><rect x=600 y=150 width=400 height=150 fill="#e3a869"/><text x=20 y=40 fill="#fff">India</text></svg></div>
+<div><svg id=widename width=1200 height=160 viewBox="0 0 120 16"><path fill="#111" d="${Array.from({ length: 14 }, (_, i) => `M${i * 8 + 2} 1h2v14h-2zM${i * 8 + 5.5} 1h1.5v14h-1.5z`).join('')}"/></svg></div>
+<div style="position:relative;height:300px"><svg id=paledrawing width=1280 height=300 viewBox="0 0 128 30" preserveAspectRatio="none" style="position:absolute;left:0;top:0"><path fill="#dfe9f5" d="M0 0H128V30H0Z"/><path fill="#16305c" d="M0 22H128V30H0Z"/></svg><h2 style="position:relative;margin:0;padding:40px">Dark words on the sky</h2></div>${text(20)}`, 'body{margin:0;padding:0}.wavered{fill:#f00000}'),
+  // The foot of a page on a light, rough texture, a small picture repeated (frances.oregon.gov).
+  '/light-tile.html': () => page(`${text(6)}<footer id=tiled style="height:300px;padding:30px;background:url(/fixtures/light-texture.png)"><p id=ontile>Contact the department</p></footer>`, 'body{margin:0;padding:0}'),
+  // Cards in white at 60%, dark words on them, over a photo from elsewhere in the page (theweathernetwork.com).
+  '/glass-cards.html': () => page(`<div style="position:absolute;left:0;top:0;width:100%;height:600px;z-index:-1"><img src=/fixtures/photo-light.jpg style="width:100%;height:600px;display:block"></div><main style="height:1400px"><div style="height:80px"></div><section style="width:700px;margin:0 40px"><div id=glass style="background:rgba(255,255,255,.6);padding:40px;height:120px"><p id=onglass style="margin:0">Montreal, a city in Canada</p></div></section></main>`, 'body{margin:0;padding:0;background:none}'),
+  // White cards, and many white words in a blue one, over a film that fills the window; the page sets no colour (csaa-insurance.aaa.com).
+  '/cards-on-film.html': () => page(`<div style="position:fixed;inset:0;z-index:-1"><video style="width:100%;height:100%;object-fit:cover"></video></div><div id=filmcard style="background:#fff;width:640px;height:340px;margin:40px;padding:20px"><h2>Peace of mind</h2></div><footer style="background:#00308f;color:#fff;margin:40px;padding:20px">${text(8, 'White words in a blue card. ')}</footer>`, 'body{margin:0;padding:0;background:none}'),
+  // A list of news beside a carousel, which cuts off the next slide that would reach under it (udn.com); that slide has dark words of its own.
+  '/beside-carousel.html': () => page(`<section style="position:relative;height:320px"><div style="width:800px;height:320px;overflow:hidden"><div style="display:flex;width:2400px">${[1, 2].map((i) => `<div style="position:relative;width:800px;height:320px"><img src=/fixtures/photo-light.jpg style="display:block;width:800px;height:320px"><h3 id=slide${i} style="position:absolute;left:40px;top:30px;margin:0">Words on slide ${i}</h3></div>`).join('')}</div></div><div style="position:absolute;left:830px;top:0;width:400px;height:300px;z-index:1"><p id=besidewords>The first of the latest news</p><p>The second of the latest news</p></div></section><section style="position:relative;height:320px;margin-top:10px"><div id=latecarousel style="width:800px;height:320px"><div style="position:absolute;left:800px;top:0;width:800px;height:320px"><img src=/fixtures/photo-light.jpg style="display:block;width:800px;height:320px;pointer-events:none"></div></div><div style="position:absolute;left:830px;top:0;width:400px;height:300px;z-index:1"><p id=besidelate>The first of the older news</p><p>The second of the older news</p></div></section>${text(20)}<script>setTimeout(() => { const c = document.getElementById('latecarousel'); c.style.position = 'relative'; c.style.overflow = 'hidden'; }, 3000);</script>`, 'body{margin:0;padding:0}'),
+  // White words of a menu on a low dark bar drawn as a picture, as long as the bar (emgr.efsllc.com) or repeated along it.
+  '/picture-bars.html': () => page(`<div id=longbar style="width:1000px;height:30px;color:#fff;background:url(/fixtures/dark-bar.png) no-repeat"><b id=onlongbar>Sign in to the system</b></div><div id=repeatedbar style="height:30px;margin-top:20px;color:#222;background:url(/fixtures/dark-bar.png) repeat-x"><a id=onrepeatedbar style="color:#fff">Home of the system</a></div>${text(20)}`, 'body{margin:0;padding:0}'),
   // A popup that arrives deep in the page, its dimming holding the popup itself (Klaviyo).
   '/deep-popup.html': () => page(`${text(20)}<div><div id=portal></div></div>`),
 };
@@ -514,6 +541,7 @@ check('pages', 'a dark pop-up dialog stays dark', dlg.dark < 0.3, `brightness ${
 check('pages', 'a light pop-up dialog goes dark with the page', dlg.light < 0.3, `brightness ${dlg.light.toFixed(2)}`);
 await tab.goto(A + '/banner.html'); await sleep(3500);
 check('pages', 'a banner with dark lettering beside coloured emblems turns light', await fix('darkletters') === 'ink', await fix('darkletters'));
+check('pages', 'so does one that is nearly 200 pixels high (frances.oregon.gov)', await fix('tallletters') === 'ink', await fix('tallletters'));
 check('pages', 'a banner with white lettering is left as designed', await fix('whiteletters') !== 'ink', await fix('whiteletters'));
 await tab.goto(A + '/far-header.html?shaded'); await sleep(3500);
 check('pages', 'a see-through header laid over a shaded banner from elsewhere in the page keeps its colours', await fix('farheader') === 'flip', await fix('farheader'));
@@ -764,6 +792,44 @@ check('pages', 'a page cut into a light and a dark part is dark in both', halves
 await readable('and white words on its dark part stay white', 'ondarkpart');
 await tab.goto(A + '/two-tone-wrapper.html'); await sleep(4000);
 check('pages', 'so is one cut that way by a wrapper', (await fix('cutwrapper')) === 'cleared', `treated as ${await fix('cutwrapper')}`);
+await tab.goto(A + '/moving-gradient.html'); await sleep(4000);
+const mover = await shade('mover');
+check('pages', 'dark colours drawn larger than the page, to move across it, stay dark', mover < 0.5 && (await tab.evaluate(() => document.getElementById('mover').getAttribute('data-nightread-shade'))) === 'before after', `brightness ${mover.toFixed(2)}`);
+await readable('and white words on them stay white', 'onmover');
+check('pages', 'a white button that fills with black under the pointer goes dark', (await shade('filler')) < 0.3, `brightness ${(await shade('filler')).toFixed(2)}`);
+await tab.goto(A + '/white-name.html'); await sleep(4500);
+const names = [await shade('whitename'), await shade('whitenamebg'), await shade('blackname')];
+check('pages', 'a white logo that is an SVG file stays white on a dark bar that gave up its colour', (await fix('gaveup')) === 'cleared' && names[0] > 0.7, `bar ${await fix('gaveup')}, brightness ${names[0].toFixed(2)}`);
+check('pages', 'so does one set as a background', names[1] > 0.7, `brightness ${names[1].toFixed(2)}`);
+check('pages', 'and a black one on the page turns light', names[2] > 0.7, `brightness ${names[2].toFixed(2)}`);
+await tab.goto(A + '/faint-photo.html'); await sleep(4500);
+await readable('dark words on a photo shown as a faint tint turn light', 'onfaint');
+await sleep(6500);
+await readable('and on one that has faded in since they can be read', 'onfading');
+await tab.goto(A + '/band-behind.html'); await sleep(4000);
+await readable('a card stays in front of an empty dark band that comes before it', 'bandwords');
+await tab.goto(A + '/big-drawings.html'); await sleep(5000);
+check('pages', 'a large drawing in a strong red, in the page itself, does not turn pink', (await fix('waves')) === 'flip', `treated as ${await fix('waves')}`);
+check('pages', 'nor does a chart in full colours with its own words', (await fix('chart')) === 'flip', `treated as ${await fix('chart')}`);
+check('pages', 'a name in black letters as wide as the page turns light', (await fix('widename')) === null, `treated as ${await fix('widename')}`);
+check('pages', 'and a light drawing goes dark', (await fix('paledrawing')) === null, `treated as ${await fix('paledrawing')}`);
+await tab.goto(A + '/light-tile.html'); await sleep(4000);
+const tiled = await shade('tiled');
+check('pages', 'a light texture, a small picture repeated, goes dark', tiled < 0.3, `brightness ${tiled.toFixed(2)}`);
+await readable('and the words on it turn light', 'ontile');
+await tab.goto(A + '/glass-cards.html'); await sleep(4500);
+await readable('dark words on a see-through white card over a photo turn light with the card', 'onglass');
+await tab.goto(A + '/cards-on-film.html'); await sleep(5000);
+const filmCard = await shade('filmcard');
+check('pages', 'large white cards over a film go dark, however many white words the page has', (await on()) && filmCard < 0.3, `brightness ${filmCard.toFixed(2)}`);
+await tab.goto(A + '/beside-carousel.html'); await sleep(8500);
+await readable('words beside a carousel turn light, though its next slide would reach under them', 'besidewords');
+await readable('also where the carousel is set up later, once the words have been kept for that slide', 'besidelate');
+check('pages', 'and the words on its slides are kept with their photos', (await turns('slide1')) % 2 === 1 && (await turns('slide2')) % 2 === 1, `${await turns('slide1')} and ${await turns('slide2')} turns`);
+await tab.goto(A + '/picture-bars.html'); await sleep(4000);
+const bars = [await shade('longbar'), await shade('repeatedbar')];
+check('pages', 'a low dark bar drawn as a picture behind light words stays dark', bars.every((v) => v < 0.5), `brightness ${bars.map((v) => v.toFixed(2)).join(' and ')}`);
+await readable('and the words on it stay light', 'onlongbar', 'onrepeatedbar');
 await tab.goto(A + '/deep-popup.html'); await sleep(7000);
 const atOnce = await tab.evaluate(async () => {
   document.getElementById('portal').innerHTML = '<div><div id=deep role=dialog style="position:fixed;inset:0;background-color:rgba(20,20,20,.6)"><form style="background:#fff;width:400px;margin:150px auto;padding:30px">Sign up for our news</form></div></div>';

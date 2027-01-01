@@ -70,6 +70,16 @@ for x, y in [(0, 60), (140, 140), (1060, 140), (1200, 60)]:
     d.regular_polygon((x, y, 80), 6, outline=(0, 160, 90), width=14)
 paper.save(out + 'drawing-on-white.png')
 
+# Rough light paper, a small picture to be repeated across a block.
+grain = random.Random(5)
+paper = Image.new('RGB', (100, 100)); paper.putdata([(v, v, v - 4) for v in (grain.randint(226, 250) for _ in range(100 * 100))])
+paper.save(out + 'light-texture.png')
+
+# A dark bar behind a menu: the same in every column, lighter at the top.
+bar = Image.new('RGB', (1000, 30)); d = ImageDraw.Draw(bar)
+for y in range(30): d.line([(0, y), (999, y)], fill=(80 - y, 80 - y, 84 - y))
+bar.save(out + 'dark-bar.png')
+
 # Roughly what Night Reader's measure makes of each picture (the thresholds of pixelFacts).
 linear = [(c / 255 / 12.92) if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in range(256)]
 for name in sorted(os.listdir(out)):

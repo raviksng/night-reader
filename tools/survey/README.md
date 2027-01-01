@@ -62,17 +62,20 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-- New in the round that ended at 14:56 UTC on 1 January 2027, not fixed yet. The first three have a known cause:
-  - www.ispot.tv: a page in green behind white words turns light. `.wrapper::before` draws it, 800% as large
-    as the page so that it can move, and `coversBox` takes only 100%, cover and auto.
-  - www.theweathernetwork.com: cards in white at 60% over a photo go dark, but the dark words on them are kept
-    for the photo. `overPicture` takes a panel for a background only above 60%.
-  - csaa-insurance.aaa.com: a light page with no background of its own, over a film that fills the window, is
-    taken for a dark one because most of its words are white (`pageLooksDark`, `drawnOnPicture`).
-  - gumroad.com came without its style sheets here, so a small drawing filled the window.
-  - udn.com: its list of news had not loaded yet in one of the two pictures.
-  - www.cms.gov, pacer.psc.uscourts.gov and www.penguinrandomhouse.com failed in the round, and every word on
-    them was readable when they were opened again.
+- Pages inside the page. The whole of www.musixmatch.com, half of admin.servicefusion.com's sign-in and most of
+  public.govdelivery.com's are a light page embedded in another (an iframe). Night Reader shows embedded pages
+  as they are and doesn't run inside them. To darken those it would have to run in every frame, advertisements
+  and films included, which costs time on every page. Not decided.
+- www.cms.gov: the magnifying glass in its round search button, top right, is dark on dark blue. It lies over
+  the button from elsewhere in the form, and which element draws it hasn't been found yet.
+- www.theweathernetwork.com: the words on its see-through cards turn light with them since 1 January 2027, but the
+  smallest grey ones lose contrast, as the photo shines through.
+- www.ispot.tv passes since 1 January 2027, but a dark card in the drawing beside its opening words still turns light.
+- gumroad.com, hao.360.com and rog.asus.com passed on 1 January 2027 without a fix made for them, so they may fail
+  again: gumroad.com had come without its style sheets, and on hao.360.com the words over the picture at the top had
+  turned light in one visit.
+- business.officedepot.com: bright red comes out as a duller, darker red (see rog.asus.com below); everything on it can be read.
+- pacer.psc.uscourts.gov and www.penguinrandomhouse.com fail again and again, and every word on them can be read.
 - dreamina.capcut.com shows another design at every visit; in one of them its menu is faint, over a film.
 - rewardsnation.net is made of white JPEG slices, which keep their own look. flingpals.com, bangtender.com,
   meltingme.com and spicywives.com share one design; they are dating sites, so their pictures were not
@@ -82,8 +85,6 @@ claim about one version.
 - student.nevadaschoolclimate.org: the logo and the words of the header lie under the photo pulled up behind
   them. They aren't placed, and giving them a layer could move what is in them, so that isn't done.
 - www.onet.pl fails one time and passes the next: the page behind its cookie notice changes.
-- White logos that are SVG files (help.disneyplus.com) turn dark on a dark block that had to give up its
-  colour. Drawings in the page itself are kept.
 - west.ultrahhc.com: a line of words that begins beside a photo and ends on it goes light as a whole, so
   its end is hard to read on the light photo.
 - m.adam4adamsfw.com: not looked at (an adult site).
@@ -95,7 +96,6 @@ claim about one version.
   nothing says that they are white. (The other MyChart sign-ins that failed pass since 1 January 2027.)
 - www.redwingshoes.com passes, but two white logos at the left of its black bar can't be seen.
 - www.therapyportal.com: a teal page with a white cookie notice is left as it is.
-- emgr.efsllc.com: the grey and red bars at its top turn light. Not looked into yet.
 - www.prideofdetroit.com, www.publix.org and www.raymourflanigan.com show another advertisement or slide at
   every visit, and www.sperry.com and www.spyder.com a popup that dims the page: nothing in their pictures is unreadable because of Night Reader.
 - www.exponenthr.com: blue-green words on a gold button come out at about 3.7:1, kept or turned.
@@ -105,7 +105,6 @@ claim about one version.
   (a modal dialog's ::backdrop) are still counted by the test.
 - buschgardens.com: dark words on a lime and a yellow button turn light on olive and brown, and
   their thin letters lose contrast.
-- admin.servicefusion.com: half of its sign-in is a light page embedded from another site.
 - White or dark words lose a little contrast on things that aren't a plain colour: a wooden bar
   drawn as a picture (solitairebliss.com), a dimmed bright picture (td.com, store.taylorswift.com),
   a darkened photo (www.cjis.gov), grey words on a pale tint (aryion.com). Plain colours and gradients were fixed on 31 December 2026.

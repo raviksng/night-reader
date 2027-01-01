@@ -308,7 +308,7 @@ function pixelFacts(data) {
     const below = i + side * 4 < data.length ? i + side * 4 : i;
     for (let c = 0; c < 3; c++) change += Math.abs(data[i + c] - data[right + c]) + Math.abs(data[i + c] - data[below + c]);
     if ((data[i + 3] < 128) !== (data[right + 3] < 128) || (data[i + 3] < 128) !== (data[below + 3] < 128)) edges++;
-    if (data[i + 3] >= 128 && brightness < 0.2) dusk++;
+    if (data[i + 3] >= 128 && (brightness < 0.2 || (brightness < 0.3 && comesOutLight(data[i], data[i + 1], data[i + 2])))) dusk++;
     if (data[i + 3] < 16) clear++;
     else if (data[i + 3] >= 128) {
       solid++;
@@ -332,6 +332,16 @@ function pixelFacts(data) {
     dusk: dusk / total,
     massed: solid > 0 && edges <= solid * 0.25,
   };
+}
+
+// Pure red is as bright as mid-grey, but turned with the page it comes out pink (platform.scholastic.com).
+// (The same arithmetic as night.css's page filter: invert, hue-rotate, contrast.)
+function comesOutLight(r, g, b) {
+  const turn = (x, y, z) => {
+    const v = (x * (255 - r) + y * (255 - g) + z * (255 - b)) / 255;
+    return LINEAR[Math.round(255 * (0.5 + 0.78 * (Math.min(1, Math.max(0, v)) - 0.5)))];
+  };
+  return 0.2126 * turn(-0.574, 1.43, 0.144) + 0.7152 * turn(0.426, 0.43, 0.144) + 0.0722 * turn(0.426, 1.43, -0.856) > 0.3;
 }
 
 // sRGB byte -> linear light, for relative luminance.
