@@ -21,7 +21,9 @@ a popup's dimming. If the same words could be seen on the page as designed, they
 then Night Reader hid them. (Until 31 December 2026 some of these were counted. Ten sites passed
 for that correction alone, on the same build, and are not counted as fixed: wordunscrambler.me,
 dashboard.mailerlite.com, rivian.com, mtb.com, my.equifax.com, signin.my.equifax.com, ufc.com,
-tasteofhome.com, tastingtable.com, arcteryx.com.)
+tasteofhome.com, tastingtable.com, arcteryx.com. Since 1 January 2027 the same goes for dimming
+that `<body>` draws itself: www.splashlearn.com and play.splashlearn.com passed for that alone, also
+on the same build, and are not counted as fixed.)
 
 ## Files
 - `results.jsonl`: every test, one line each. It only grows; the last line for a site counts.
@@ -52,22 +54,24 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-- stellar.mlsmatrix.com: a page on two dark colours with a white card in the middle: the card goes
-  dark, but the dark background turns light. Probably shared by other sign-ins. Look at this first.
+- myui.uiowa.edu: a gold menu bar turns brown and its words fade. Strong yellows are kept where
+  that reads better, but the bar's first words are a black "Home" tab, and the bar is judged by those.
+  Look at this first: `firstWords` in content.js should skip words with a background of their own.
 - job.myjobhelper.com: behind its cookie notice, a light section further down stays light, and the
-  words of its two cards were missing from the picture.
-- modo.us and olivegarden.com failed only because they showed another page, or no cookie notice, in
-  one of the two pictures. Test them again.
+  words of its two cards were missing from the picture. (On 1 January 2027 it didn't answer in time.)
+- www.awaytravel.com: its cookie box goes dark now, but the words behind the dimming of that box
+  (a modal dialog's ::backdrop) are still counted by the test.
+- buschgardens.com: dark words on a lime and a yellow button turn light on olive and brown, and
+  their thin letters lose contrast.
+- admin.servicefusion.com: half of its sign-in is a light page embedded from another site.
 - White or dark words lose a little contrast on things that aren't a plain colour: a wooden bar
-  drawn as a picture (solitairebliss.com), a dimmed bright picture (td.com), grey words on a pale
-  tint (www.publix.org, aryion.com). Plain colours and gradients were fixed on 31 December 2026.
+  drawn as a picture (solitairebliss.com), a dimmed bright picture (td.com, store.taylorswift.com),
+  a darkened photo (www.cjis.gov), grey words on a pale tint (www.publix.org, aryion.com). Plain colours and gradients were fixed on 31 December 2026.
 - meetup.com: dark words on a small coloured label that is a picture turn light with the page.
   Words over pictures under 150 by 100 pixels aren't handled.
 - modrinth.com: cards that keep sliding along the foot of a bright picture get a mix of light and
   dark words.
 - auth.edmentum.com: a footer that starts on a pattern and ends below it: the words below go dark.
-- wearewayne.instructure.com: a sign-in on a large bright picture stays bright, and the words in
-  its empty fields can't be read. (Other ClassLink sign-ins were fixed by reading large photos.)
 - stripe.com: on a busy computer, a section that starts dark and turns white while the page loads
   can stay bright for several seconds.
 - krillion.io: a dark page with a light sky at the top.
@@ -80,8 +84,7 @@ claim about one version.
   followed, for safety), so it shows as a negative.
 - y2mate.gs passes, but the white half of its logo, an SVG file on a dark band, can't be seen.
 - bustime.mta.info: a map made of picture tiles stays light.
-- dasher.doordash.com, store.taylorswift.com, musiclab.chromeexperiments.com, www.crocs.com,
-  forms.cloud.microsoft: light pictures fill most of the first screen, and pictures keep their own
-  look. (A JPEG over 200 KB isn't read, so it isn't dimmed either.)
-- myui.uiowa.edu: not looked into yet.
+- dasher.doordash.com, musiclab.chromeexperiments.com: light pictures fill most of the first screen,
+  and pictures keep their own look. (One that takes up nearly half the window is dimmed, whatever
+  the size of its file; a JPEG over 200 KB in a smaller place isn't read, so it isn't.)
 - Gmail with a photo theme is covered by a check (`mail-theme`), not yet confirmed in a real inbox.

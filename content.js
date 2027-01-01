@@ -13,6 +13,7 @@
   const DIM = 'data-nightread-dim';
   const BASE = 'data-nightread-base';
   const SHADE = 'data-nightread-shade';
+  const CAST = 'data-nightread-cast';
   const host = location.hostname;
   // A private (Incognito) window leaves nothing behind: nothing is saved from one.
   const privateWindow = !!chrome.extension?.inIncognitoContext;
@@ -86,10 +87,14 @@
       const url = /url\("?(.*?)"?\)/.exec(own.backgroundImage)?.[1];
       bodyPhoto = !!url && !looksSvg(url) && coversBox(own) && (toRGBA(getComputedStyle(root).backgroundColor)[3] > 0.1 || getComputedStyle(root).backgroundImage !== 'none');
     }
-    const base = !dark && !!document.body && (bodyPhoto || (isDark(paintedColour(getComputedStyle(root))) && isDark(pageBackground()) &&
-      !getComputedStyle(document.body).backgroundImage.includes('url(')));
-    if (base !== root.hasAttribute(BASE)) root.toggleAttribute(BASE, base);
+    const page = document.body ? pageBackground() : null;
+    const base = !dark && !!page && (bodyPhoto || (isDark(page) && !getComputedStyle(document.body).backgroundImage.includes('url(')));
+    if (base === root.hasAttribute(BASE)) return;
+    // (Once cleared it can't be read any more, so it is remembered where <html> doesn't say it too.)
+    bodyColour = base && !bodyPhoto && !isDark(paintedColour(getComputedStyle(root))) ? page : null;
+    root.toggleAttribute(BASE, base);
   }
+  let bodyColour = null; // a dark <body> on a light <html> (stellar.mlsmatrix.com), as the page drew it
 
   function pageLooksDark() {
     // Chrome's PDF viewer sits on a grey page, but the PDF itself is white.
@@ -333,6 +338,7 @@
   function pageBackground() {
     const curtain = bodyCurtain();
     if (curtain) return curtain.colour;
+    if (bodyColour && active && root.hasAttribute(BASE)) return bodyColour;
     for (const el of [document.body, root]) {
       const c = paintedColour(getComputedStyle(el));
       if (c[3] > 0.9) return c;
@@ -481,13 +487,23 @@
   }
 
   // Shadow DOM can't see the page's stylesheets, so each shadow root adopts this.
+  // (Firefox draws dialogs inside the page's filter: see night.css, top-layer.)
+  const TOP_LAYER = CSS.supports('-moz-appearance', 'none') ? '' : `
+    :is(:modal, :popover-open):not(#nr#nr) { filter: var(--nightread-dark) !important; }
+    :modal[${FIX}="shell"] > *:not([${FIX}="flip"]) { filter: var(--nightread-dark) !important; }
+    :modal[${FIX}="shell"] > [${FIX}="flip"] { filter: none !important; }
+    :is(:modal, :popover-open)[${FIX}="flip"]:not(#nr#nr) { filter: none !important; }
+    :is(:modal, :popover-open)[${FIX}="flip"][${BACKDROP}]:not(#nr#nr) {
+      backdrop-filter: var(--nightread-backdrop) !important;
+      -webkit-backdrop-filter: var(--nightread-backdrop) !important;
+    }`;
   const shadowSheet = new CSSStyleSheet();
   shadowSheet.replaceSync(`@media screen {
     :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object),
     [${FIX}="flip"] { filter: var(--nightread-undo) !important; }
     [${FIX}="flip"] [${FIX}="flip"] { filter: var(--nightread-dark) !important; }
     [${FIX}="flip"] [${FIX}="flip"] [${FIX}="flip"] { filter: var(--nightread-undo) !important; }
-    [${FIX}="flip"][${DEEP}]:not(#nr) { filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important; }
+    [${FIX}="flip"][${DEEP}]:not(#nr, :modal, :popover-open) { filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important; }
     [${DEEP}]:not([${FIX}="flip"]) { filter: brightness(0.9) contrast(1.24) !important; }
     [${SHADE}~="before"]:not([${FIX}="flip"])::before, [${SHADE}~="after"]:not([${FIX}="flip"])::after { filter: var(--nightread-undo) !important; }
     [${FIX}="flip"] :is(img, video, iframe, embed, object) { filter: none !important; }
@@ -515,6 +531,7 @@
     [${FIX}="flip"][${LIFT}="still"] { position: relative !important; }
     [${BEHIND}] { clip-path: var(--nightread-cut) !important; }
     [${ABOVE}] { isolation: isolate !important; }
+    [${CAST}]:not([${FIX}="flip"]) { box-shadow: var(--nightread-cast) !important; }${TOP_LAYER}
   }`);
 
   const observer = new MutationObserver((records) => {
@@ -774,6 +791,12 @@
       wroteStyle = true;
     }
     behindPending.clear();
+    for (const [el, cast] of castPending) {
+      el.style.setProperty('--nightread-cast', cast);
+      el.setAttribute(CAST, '');
+      wroteStyle = true;
+    }
+    castPending.clear();
     for (const el of overPending) el.setAttribute(OVER, '');
     overPending.clear();
     for (const el of abovePending) el.setAttribute(ABOVE, '');
@@ -788,6 +811,20 @@
   function dimAsMuch(el) {
     const own = scrimColour.get(el)?.[3] ?? 0;
     if (own >= 0.1) el.style.setProperty('--nightread-scrim', Math.min(0.85, own).toFixed(2));
+  }
+
+  // Some popups dim the page with a shadow that reaches past the window on every side
+  // (capitalgroup.com's cookie notice). Dark, it would invert into a white haze over everything.
+  const castPending = new Map(); // popup -> the shadow to give it instead
+  function dimByShadow(el, style) {
+    let found = false;
+    const cast = style.boxShadow.replace(/(rgba?\([^)]*\)) (0px 0px 0px (\d+)[\d.]*px)/g, (all, colour, size, reach) => {
+      const c = toRGBA(colour);
+      if (+reach < Math.min(innerWidth, innerHeight) * 0.9 || c[3] < 0.1 || !isDark(c)) return all;
+      found = true;
+      return `rgb(255 255 255 / ${c[3]}) ${size}`;
+    });
+    if (found) castPending.set(el, cast);
   }
 
   // The next element after everything inside the walker's current one, or null at the end.
@@ -846,7 +883,7 @@
         watch(shadow);
         queue.set(shadow, true);
       }
-    }
+    } else if (el.localName.includes('-')) awaitShadow(el);
     if (el === document.body) {
       // Its own ::before or ::after can be a popup's dimming (dlsite.com) or the page's dark
       // backdrop; neither may turn light.
@@ -945,6 +982,7 @@
     if (style.position === 'fixed') {
       // One that sets no place of its own (a floating field label, progressive.com) stays
       // where it is inside a filtered block, so the block can still have its filter.
+      if (style.boxShadow !== 'none' && !el.hasAttribute(CAST)) dimByShadow(el, style);
       if (staysPut(el)) sized?.add(el);
       else if (onScreen(el)) unflipAround(() => false);
       else parkedFixed.add(el);
@@ -1163,7 +1201,8 @@
         const text = toRGBA(words ? getComputedStyle(words).color : style.color);
         const kept = contrastRatio(bg, text);
         const turned = contrastRatio(asInverted(bg), asInverted(text));
-        if (turned < 4.5 && kept > turned) fix = 'flip';
+        // (A yellow as light as a school's gold menu bar gets the same margin as inside a dark block.)
+        if (turned < (lum < 0.6 ? 4.5 : 5.5) && kept > turned) fix = 'flip';
       }
     } else if (inverted && style.position !== 'fixed' && image === 'none' && bg[3] > 0.3 && bg[3] <= 0.9 && isDark(bg) && !isShape(style) &&
       box.width >= 24 && box.height >= 14 && box.height <= innerHeight && (isLight(style.color) || !hasOwnText(el))) {
@@ -1187,12 +1226,13 @@
     if (fix === 'flip' && photo) noteBigPicture(el);
     if (fix === 'flip' && !photo && fixOf(el) !== 'flip') {
       if (inverted) rereadLightText(box);
-      else if (box.width >= 200 && box.height >= 100 && style.position === 'absolute') {
-        // A light layer behind the content of a block that is kept (ssa.gov's opening section):
-        // it goes dark, so the text lying on it has to turn light.
+      else if ((box.width >= 200 && box.height >= 100 && style.position === 'absolute') || holdsValue(el)) {
+        // A light layer behind the content of a block that is kept (ssa.gov's opening section), or a
+        // field with its label lying over it (gmfinancial.com's sign-in): it goes dark, so the text
+        // lying on it has to turn light.
         darkenedLayers.add(el);
         const around = composedParent(el);
-        if (around) recheckInside(around.contains(el) && around.parentElement ? around.parentElement : around);
+        if (around) recheckInside(!holdsValue(el) && around.contains(el) && around.parentElement ? around.parentElement : around);
       }
     }
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
@@ -1218,7 +1258,8 @@
     if (!(style.position === 'fixed' && fillsWindow(box)) && box.width >= innerWidth * 0.5 && box.height >= 30) {
       const drawn = ['::before', '::after'].filter((p) => {
         const s = getComputedStyle(el, p);
-        if (s.content === 'none' || s.position !== 'absolute' || s.backgroundImage.includes('url(') || s.filter !== 'none' && !el.hasAttribute(SHADE)) return false;
+        // (Or fixed to the window: the slanted blue panel on many RapidIdentity sign-ins.)
+        if (s.content === 'none' || !/^(absolute|fixed)$/.test(s.position) || s.backgroundImage.includes('url(') || s.filter !== 'none' && !el.hasAttribute(SHADE)) return false;
         const high = parseFloat(s.height);
         if (high < Math.min(box.height * 0.9, 200) || parseFloat(s.width) < (high >= innerHeight * 0.9 ? 100 : box.width * 0.4)) return false;
         const colour = paintedColour(s);
@@ -1247,7 +1288,7 @@
     const shade = shadePending.has(e) ? shadePending.get(e) : e.getAttribute(SHADE);
     return !!shade && shade.split(' ').some((p) => {
       const s = getComputedStyle(e, '::' + p);
-      const from = e.getBoundingClientRect().left + (parseFloat(s.left) || 0);
+      const from = (s.position === 'fixed' ? 0 : e.getBoundingClientRect().left) + (parseFloat(s.left) || 0);
       return x >= from && x <= from + parseFloat(s.width);
     });
   }
@@ -1550,9 +1591,23 @@
       lookAgain(el);
     }
   }
+  // Where el's words are. Its box can be far wider (a short headline beside a photo, in a box that
+  // reaches across it: fpl.com).
+  function wordsBox(el) {
+    const t = el.getBoundingClientRect();
+    if (!hasOwnText(el)) return t;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const w = range.getBoundingClientRect();
+    const left = Math.max(t.left, w.left);
+    const top = Math.max(t.top, w.top);
+    const width = Math.min(t.right, w.right) - left;
+    const height = Math.min(t.bottom, w.bottom) - top;
+    return width > 0 && height > 0 ? new DOMRect(left, top, width, height) : t;
+  }
   function overBigPicture(el) {
     if (!bigPictures.size) return false;
-    const t = el.getBoundingClientRect();
+    const t = wordsBox(el);
     if (!t.width || t.top >= innerHeight || t.bottom <= 0) return false;
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
@@ -1614,7 +1669,7 @@
     return !!facts && !facts.ink && (facts.clear < 0.9 || facts.flat === undefined);
   };
   function overPicture(el, fixOf, light = false) {
-    const t = el.getBoundingClientRect();
+    const t = wordsBox(el);
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
     if (!t.width || !t.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
@@ -1722,7 +1777,7 @@
         darkenedLayers.delete(layer);
         continue;
       }
-      if (fixOf(layer) !== 'flip' || layer.contains(el) || !(isBehind(layer) || layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+      if (fixOf(layer) !== 'flip' || layer.contains(el) || !(isBehind(layer) || layer.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || (holdsValue(layer) && getComputedStyle(el).position === 'absolute'))) continue;
       const m = layer.getBoundingClientRect();
       if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom) continue;
       for (let a = el; a && !a.contains(layer); a = composedParent(a)) {
@@ -1835,8 +1890,39 @@
     // of them children of <body>. So the children of the ancestors the search below doesn't
     // reach are looked at too, but kept only when they paint nothing themselves (anything
     // with a background of its own is judged by that), hold text, and are placed on top.
+    // (Only the part of the picture that shows counts: one taller than the frame it is cut off by
+    // doesn't lie under the text below that frame, vettix.org.)
+    const seen = { top: m.top, bottom: m.bottom };
+    if (behind !== 'solid') {
+      for (let a = composedParent(media), n = 0; a && a !== document.body && a !== root && n < 8; a = composedParent(a), n++) {
+        const r = a.getBoundingClientRect();
+        if ((r.top <= seen.top && r.bottom >= seen.bottom) || getComputedStyle(a).overflowY === 'visible') continue;
+        const top = Math.max(seen.top, r.top);
+        const bottom = Math.min(seen.bottom, r.bottom);
+        if (bottom > top) Object.assign(seen, { top, bottom });
+      }
+    }
     const overlapWith = (c) => Math.max(0, Math.min(c.right, m.right) - Math.max(c.left, m.left)) *
-      Math.max(0, Math.min(c.bottom, m.bottom) - Math.max(c.top, m.top));
+      Math.max(0, Math.min(c.bottom, seen.bottom) - Math.max(c.top, seen.top));
+    // A box that reaches well past the picture is judged by where its words are (fpl.com: a
+    // headline beside a photo, in a box as wide as both).
+    const wordsOver = (child, c) => {
+      if (overlapWith(c) > c.width * c.height * 0.9) return true;
+      let over = 0;
+      const walk = document.createTreeWalker(child, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let n, i = 0; i < 20 && (n = walk.nextNode()); ) {
+        if (n.data.trim().length < 3 || !n.parentElement || SKIP_TAGS.test(n.parentElement.tagName)) continue;
+        i++;
+        range.selectNodeContents(n);
+        const t = range.getBoundingClientRect();
+        if (t.width < 8 || t.height < 8 || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const x = t.left + t.width / 2;
+        const y = t.top + t.height / 2;
+        over += (x > m.left && x < m.right && y > seen.top && y < seen.bottom ? 1 : -1) * t.width * t.height;
+      }
+      return over >= 0;
+    };
     const laidOverFromAfar = (prev, a) => {
       const far = [];
       if (behind === 'solid' || behind === 'video' || m.width < Math.min(innerWidth, 1200) * 0.6 || m.height < 160) return far;
@@ -1848,7 +1934,7 @@
             if (!c.width || !c.height || overlapWith(c) < c.width * c.height * 0.5) continue;
             const style = getComputedStyle(child);
             const onTop = style.position !== 'static' || !!(prev.compareDocumentPosition(child) & Node.DOCUMENT_POSITION_FOLLOWING);
-            if (onTop && style.backgroundImage === 'none' && toRGBA(style.backgroundColor)[3] <= 0.1 && child.textContent.trim() && !shielded(child)) far.push(child);
+            if (onTop && style.backgroundImage === 'none' && toRGBA(style.backgroundColor)[3] <= 0.1 && child.textContent.trim() && !shielded(child) && wordsOver(child, c)) far.push(child);
           }
         }
         if (a === document.body) break;
@@ -1916,7 +2002,7 @@
           continue;
         }
         keepAbove(child, style);
-        if (wanted && !shielded(child)) found.push(child);
+        if (wanted && !shielded(child) && wordsOver(child, c)) found.push(child);
       }
     }
     found.push(...laidOverFromAfar(prev, a));
@@ -1998,7 +2084,9 @@
   // A picture filling most of the window's width that is mostly white (a phone on a white
   // ground, a hazy sky) lights up the room however well the rest of the page is darkened, so
   // it is taken down by a quarter. Smaller pictures, and darker ones, are left alone.
-  const glares = (url, el, box) => box.width >= innerWidth * 0.6 && box.height >= 300 && imageInfo(url, el, true)?.glare >= 0.45;
+  // (One that takes up nearly half the window is read even if it is a big file: fashionphile.com.)
+  const glares = (url, el, box) => box.width >= innerWidth * 0.6 && box.height >= 300 &&
+    imageInfo(url, el, box.width * Math.min(box.height, innerHeight) >= innerWidth * innerHeight * 0.45 ? 'page' : true)?.glare >= 0.45;
 
   // Dark lettering and links kept as designed on such a picture go down with it, or a blue link
   // would lose its contrast (apple.com). Light lettering stays as it is.
@@ -2106,6 +2194,33 @@
       checked.delete(el);
       queue.set(el, false);
     }
+  }
+
+  // One that arrives after the last of those looks (a cookie notice made as a web component:
+  // awaytravel.com) is asked a few more times, by itself.
+  const MAX_AWAITED = 200;
+  const awaited = new WeakSet();
+  let newcomers = null;
+  function awaitShadow(el) {
+    if (awaited.has(el)) return;
+    awaited.add(el);
+    if (!newcomers) {
+      const these = (newcomers = new Set());
+      setTimeout(() => (newcomers = null), 200);
+      for (const ms of [400, 1000, 2500, 6000]) {
+        setTimeout(() => {
+          for (const e of these) {
+            if (e.isConnected && !shadowOf(e)) continue;
+            these.delete(e);
+            if (!active || !e.isConnected) continue;
+            checked.delete(e);
+            queue.set(e, false);
+          }
+          pump();
+        }, ms);
+      }
+    }
+    if (newcomers.size < MAX_AWAITED) newcomers.add(el);
   }
 
   // Sites that are already dark (or follow macOS dark mode) are left alone. Judged

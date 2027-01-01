@@ -157,6 +157,26 @@ const PAGES = {
   '/local-probe.html': () => page(`<h1>A public page naming an address on this computer</h1>${text(20)}<img id=probe src="${B}/device/reboot.png" width=120 height=40>`),
   '/redirect.html': () => page(`<h1>Redirected pictures</h1>${text(20)}<img src="${B}/redirect-same.png" width=120 height=40><img src="${B}/redirect-other.png" width=120 height=40>`),
   '/endless.html': () => page(`<h1>A picture that never ends</h1>${text(20)}<img src="${B}/endless.png" width=120 height=40>`),
+  // A white <html> under a <body> in two dark colours, with a white card (an MLS sign-in).
+  '/white-html.html': () => page(`<div id=corner style="height:60px;padding:20px;color:#fff"><b id=oncorner>White words on the dark page</b></div><div id=formcard style="background:#fff;color:#111;width:700px;margin:auto;padding:30px">${text(24)}</div>`, 'html{background:#fff}body{margin:0;padding:0;min-height:100vh;background:linear-gradient(200deg,#430097 50%,#201b56 50%)}'),
+  // A dark panel fixed to the window, drawn by ::before, beside a white sign-in card.
+  '/fixed-panel.html': () => page(`<div class=wrap><div id=motto style="position:fixed;left:40px;top:300px;color:#fff;font:700 30px sans-serif;z-index:5">Believe in yourself</div><div style="position:relative;z-index:6;background:#fff;color:#111;width:420px;margin:100px 0 0 820px;padding:30px">${text(12)}</div><i id=onpanel style="position:absolute;left:60px;top:500px;width:40px;height:40px"></i></div>`, 'body{margin:0;padding:0}.wrap{position:relative;min-height:800px;z-index:2}.wrap::before{content:"";position:fixed;left:0;top:-100px;width:760px;height:1000px;background:#003594;z-index:2;transform:skewX(-20deg)}'),
+  // A photo taller than the frame it is cut off by, with words right below that frame.
+  '/cropped-photo.html': () => page(`<div style="height:360px;overflow:hidden"><img src="/fixtures/photo.jpg" style="display:block;width:100%;height:640px"></div><div style="height:0"></div><div style="padding:8px 30px"><p id=belowframe>Dark words on the white page, below the picture</p></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A headline beside a photo, in a box that reaches across it.
+  '/beside-photo.html': () => page(`<div style="position:relative;height:430px;background:#f7f8f9"><div style="position:relative;float:right;width:61%"><img src="/fixtures/photo.jpg" style="display:block;width:100%;height:430px"></div><div style="position:relative;top:110px;padding-left:60px;color:#666"><h1 id=beside style="margin:0;color:#000;font-size:30px">Find ways to save</h1><p id=besidetoo style="width:340px;color:#333">Small changes at home can lower your bills.</p></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A field on a blue band, with its label lying over it.
+  '/field-label.html': () => page(`<div style="background:#005dab;color:#fff;padding:40px"><p>Manage your account</p><div style="position:relative;width:320px"><input style="display:block;width:320px;height:50px;border:0;background:#fff;color:#494949;box-sizing:border-box"><label id=fieldlabel style="position:absolute;left:15px;top:14px;color:#494949;pointer-events:none">Email Address</label></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A cookie notice as a modal dialog inside a web component.
+  '/shadow-dialog.html': () => page(`${text(20)}<cookie-box></cookie-box><script>customElements.define('cookie-box', class extends HTMLElement { connectedCallback() { const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<dialog style="border:0;background:#fff;color:#111;width:400px;height:240px;padding:40px">We use cookies.</dialog>'; r.querySelector('dialog').showModal(); } });</script>`),
+  // The same, arriving long after the page has loaded, and given its shadow root only later.
+  '/late-dialog.html': () => page(`${text(20)}<script>addEventListener('load', () => setTimeout(() => { const e = document.createElement('cookie-box'); document.body.append(e); setTimeout(() => { const r = e.attachShadow({ mode: 'open' }); r.innerHTML = '<dialog style="border:0;background:#fff;color:#111;width:400px;height:240px;padding:40px">We use cookies.</dialog>'; r.querySelector('dialog').showModal(); }, 700); }, 6000));</script>`),
+  // A popup that dims the page with its own shadow, reaching past the window.
+  '/shadow-dimming.html': () => page(`<i id=behindpopup style="position:absolute;left:700px;top:60px;width:40px;height:40px"></i>${text(20)}<div style="position:fixed;left:0;right:0;bottom:0;height:200px;background:#fff;color:#111;box-shadow:rgba(0,0,0,.5) 0 0 0 100vmax,rgba(0,0,0,.15) 0 -2px 12px">We use cookies.</div>`),
+  // A gold menu bar with dark words.
+  '/gold-bar.html': () => page(`<nav id=goldbar style="background:#ffcd00;height:50px;padding:0 30px"><b id=ongold style="color:#1e1e1e;font:700 18px/50px sans-serif">Courses and registration</b></nav>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A large file that fills most of the window with a light photo.
+  '/light-hero.html': () => page(`<img id=lighthero src="/big-photo.jpg" style="display:block;width:100%;height:600px">${text(20)}`, 'body{margin:0;padding:0}'),
 };
 const serverA = http.createServer((req, res) => {
   const [path, q = ''] = req.url.split('?');
@@ -507,6 +527,31 @@ for (const [name, path, id] of [['a photo behind the page is covered even where 
   check('pages', name, seen < 0.15, `brightness ${seen.toFixed(2)}`);
   if (path === 'side-column') { await readable('and white words on it stay white', 'incolumn'); await tab.evaluate(() => scrollTo(0, 1000)); await sleep(600); await readable('further down the page too', 'lowcolumn'); }
 }
+
+for (const [name, path, id] of [['a dark <body> on a white <html> stays dark', 'white-html', 'corner'], ['and the white card on it goes dark', 'white-html', 'formcard'], ['a dark panel fixed to the window by ::before stays dark', 'fixed-panel', 'onpanel'], ["a popup's dimming drawn by its own shadow is no white haze", 'shadow-dimming', 'behindpopup']]) {
+  await tab.goto(A + `/${path}.html`); await sleep(3500);
+  const seen = await shade(id); check('pages', name, seen < 0.3, `brightness ${seen.toFixed(2)}`);
+}
+await tab.goto(A + '/white-html.html'); await sleep(3500);
+await readable('white words on that dark <body> stay white', 'oncorner');
+await tab.goto(A + '/cropped-photo.html'); await sleep(3500);
+await readable('words below a photo that is cut off above them turn light', 'belowframe');
+await tab.goto(A + '/beside-photo.html'); await sleep(3500);
+await readable('a headline beside a photo, in a box that reaches across it, turns light', 'beside', 'besidetoo');
+await tab.goto(A + '/field-label.html'); await sleep(3500);
+await readable('a label lying over a field on a blue band can be read', 'fieldlabel');
+for (const [name, path, wait] of [['a modal dialog inside a web component goes dark', 'shadow-dialog', 3500], ['so does one that arrives late, and gets its contents later still', 'late-dialog', 9000]]) {
+await tab.goto(A + `/${path}.html`); await sleep(wait);
+await tab.evaluate(() => { const r = document.querySelector('cookie-box').shadowRoot.querySelector('dialog').getBoundingClientRect(); document.body.insertAdjacentHTML('beforeend', `<i id=ondialog style="position:fixed;left:${r.left + 300}px;top:${r.top + 150}px;width:30px;height:30px"></i>`); });
+const inside = await shade('ondialog');
+check('pages', name, inside < 0.3, `brightness ${inside.toFixed(2)}`);
+}
+await tab.goto(A + '/gold-bar.html'); await sleep(3500);
+const gold = await reads('ongold');
+check('pages', 'dark words on a gold bar keep more of their contrast than brown would leave them', gold >= 5.5, `${gold.toFixed(1)}:1`);
+await tab.goto(A + '/light-hero.html'); await sleep(4000);
+const heroDim = await tab.evaluate(() => document.getElementById('lighthero').getAttribute('data-nightread-dim'));
+check('pages', 'a light photo filling most of the window is taken down even if it is a big file', heroDim === 'undo', String(heroDim));
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

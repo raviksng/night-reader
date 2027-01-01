@@ -169,6 +169,11 @@
     background: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important;
   }
 
+  /* The same, where the dimming is a popup's own shadow, reaching past the window (content.js, dimByShadow). */
+  html[data-nightread] [data-nightread-cast]:not([data-nightread-fix="flip"]) {
+    box-shadow: var(--nightread-cast) !important;
+  }
+
   /* The same, where ::before or ::after draws that backdrop. */
   html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::before,
   html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::after {
