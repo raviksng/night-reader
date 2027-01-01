@@ -379,6 +379,43 @@
     return [0, 1, 2].map((i) => stops.reduce((sum, c) => sum + c[i], 0) / stops.length).concat(1);
   }
 
+  // The colour of a straight gradient at one point of the block it covers, or null if that can't be told.
+  const TOWARDS = { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 };
+  function gradientAt(style, box, x, y) {
+    const image = style.backgroundImage.split(/, (?=(?:repeating-)?(?:linear|radial|conic)-gradient\()/)[0];
+    const [start, way = 'to bottom'] = /^linear-gradient\((?:(-?[\d.]+deg|to [a-z ]+), )?/.exec(image) || [];
+    const turn = (way.endsWith('deg') ? parseFloat(way) : TOWARDS[way]) * Math.PI / 180;
+    if (!start || Number.isNaN(turn) || !box.width || !box.height || !coversBox(style)) return null;
+    const long = Math.abs(box.width * Math.sin(turn)) + Math.abs(box.height * Math.cos(turn));
+    const stops = [...image.matchAll(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)((?: -?[\d.]+(?:px|%))*)/g)]
+      .flatMap(([all, at]) => (at.trim() ? at.trim().split(' ') : [null]).map((v) => ({ colour: toRGBA(all.slice(0, all.length - at.length)), at: v && (v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v) / long) })));
+    if (stops.length < 2) return null;
+    stops[0].at ??= 0;
+    stops[stops.length - 1].at ??= 1;
+    for (let i = 1; i < stops.length; i++) {
+      if (stops[i].at === null) {
+        const next = stops.findIndex((stop, k) => k > i && stop.at !== null);
+        stops[i].at = stops[i - 1].at + (stops[next].at - stops[i - 1].at) / (next - i + 1);
+      }
+      stops[i].at = Math.max(stops[i].at, stops[i - 1].at);
+    }
+    const here = 0.5 + ((x - box.left - box.width / 2) * Math.sin(turn) - (y - box.top - box.height / 2) * Math.cos(turn)) / long;
+    const after = stops.findIndex((stop) => stop.at > here);
+    if (after === 0) return stops[0].colour;
+    if (after < 0) return stops[stops.length - 1].colour;
+    const [a, b] = [stops[after - 1], stops[after]];
+    const part = (here - a.at) / (b.at - a.at);
+    const alpha = a.colour[3] * (1 - part) + b.colour[3] * part;
+    return [0, 1, 2].map((k) => (alpha ? (a.colour[k] * a.colour[3] * (1 - part) + b.colour[k] * b.colour[3] * part) / alpha : 0)).concat(alpha);
+  }
+  // Is a light layer, fading out across a photo, as good as solid at this point (g2g.com's headline)? It goes
+  // dark with the page, so the words on it turn light.
+  function paleAt(style, el, x, y) {
+    if (!style.backgroundImage.startsWith('linear-gradient(') || style.backgroundImage.includes('url(')) return false;
+    const c = gradientAt(style, el.getBoundingClientRect(), x, y);
+    return !!c && c[3] >= 0.6 && luminance(c) > 0.6;
+  }
+
   // What shows behind everything: body's background, html's, or the browser's own canvas.
   function pageBackground() {
     const curtain = bodyCurtain();
@@ -1081,7 +1118,9 @@
       fix ||= mediaFix(el, inverted && !asPage && !backdrop, fixOf);
       if (fix !== fixOf(el)) pending.set(el, fix);
     }
-    if (SKIP_TAGS.test(el.tagName)) return;
+    // (A <picture> that was kept whole because it draws a dark layer over its photo is asked again: the block
+    // around it may be kept since: cgtrader.com's opening picture.)
+    if (SKIP_TAGS.test(el.tagName) && !(el.tagName === 'PICTURE' && overlays.has(el))) return;
 
     // A modal dialog that forbids any filter on itself, inline and with !important (Cookiebot's
     // cookie notice): night.css puts the filter on what is directly inside it instead.
@@ -1413,7 +1452,8 @@
     }
     if (fix === 'flip' && inverted && !photo) flipOverlays(el, pending, fixOf, 'solid');
     if (!photo) settleDeep(el, style, bg, box, fix === 'flip', inverted, fixOf);
-    const dim = photo && fix === 'flip' && glares(imageUrl, el, box) ? 'undo' : null;
+    // (One set inside a block that is kept needs it as much: shibboleth.fullerton.edu.)
+    const dim = photo && (fix === 'flip' || (!fix && !inverted && !el.parentElement?.closest(`[${DIM}]`))) && glares(imageUrl, el, box) ? (fix ? 'undo' : 'kept') : null;
     if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
     if (dim) dimAlong(el, againstPicture, fixOf);
     if (fix === 'flip') {
@@ -1700,7 +1740,10 @@
     const r = el.getBoundingClientRect();
     if (r.width < 8 || r.height < 8 || r.width > 600 || r.height > 200) return false;
     if (!onDarkPage(el, fixOf) && !onShade(el, fixOf) && !(overBigPicture(el) && overPicture(el, fixOf, true))) return false;
-    return !!imageInfo(url, el, 'svg')?.chalk;
+    // (Half of it can be in a colour, as long as nothing in it is dark: shibboleth.fullerton.edu, y2mate.gs.)
+    const facts = imageInfo(url, el, 'svg');
+    const drawn = 1 - (facts?.clear ?? 1);
+    return !!facts && (facts.chalk || (facts.clear >= 0.15 && facts.glare >= drawn * 0.25 && facts.dusk < drawn * 0.1));
   }
   function drawingTone(svg) {
     const mark = svg.querySelector('path,circle,rect,line,polyline,polygon,use,ellipse');
@@ -1813,13 +1856,21 @@
   function lightWords(el, style) {
     if (hasOwnText(el) || el.tagName === 'INPUT') return isLight(style.color);
     let sum = 0;
+    let others = 0; // words on a card of their own say nothing about el's colour (ewss.usps.gov), unless there are no others
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n, i = 0; i < 40 && (n = walk.nextNode()); i++) {
       const len = Math.min(n.data.trim().length, 60);
       const p = n.parentElement;
-      if (len > 2 && p && !SKIP_TAGS.test(p.tagName) && p.checkVisibility()) sum += isLight(getComputedStyle(p).color) ? len : -len;
+      if (len <= 2 || !p || SKIP_TAGS.test(p.tagName) || !p.checkVisibility()) continue;
+      let card = null;
+      for (let a = p; a && a !== el && !card; a = composedParent(a)) {
+        const c = getComputedStyle(a).backgroundColor;
+        if (c !== 'rgba(0, 0, 0, 0)' && c !== style.backgroundColor && toRGBA(c)[3] >= 0.5) card = a;
+      }
+      const counts = isLight(getComputedStyle(p).color) ? len : -len;
+      card ? (others += counts) : (sum += counts);
     }
-    return sum >= 0;
+    return (sum || others) >= 0;
   }
   // Has a block around it, up to the one that is kept as designed, had its colour taken down already?
   function deepAround(el, fixOf) {
@@ -2053,6 +2104,7 @@
       const s = getComputedStyle(e);
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
       bare = false;
+      if (!light && paleAt(s, e, x, y)) return false;
       // (A light panel that lets less than half of the photo through goes dark, and dark words on it
       // turn with it: theweathernetwork.com's cards, white at 60%.)
       const ground = paintedColour(s);
@@ -2074,24 +2126,26 @@
   // (zoom.us). Where nothing solid was found in front of the page itself, or of the block
   // `within` that has a background of its own (calendly.com), look for one of those.
   // From where to where across the page a picture shows, for something outside the carousel that cuts it
-  // off (udn.com: the next slide would reach under the list of news beside it).
+  // off (udn.com: the next slide would reach under the list of news beside it). Then from where to where
+  // down the page (douyu.com: a picture that hangs below its frame would reach under the headline after it).
   function shownAcross(media, child) {
-    let { left, right } = media.getBoundingClientRect();
+    let { left, right, top, bottom } = media.getBoundingClientRect();
     for (let a = composedParent(media), n = 0; a && a !== document.body && a !== root && n < 8 && !a.contains(child); a = composedParent(a), n++) {
       const r = a.getBoundingClientRect();
-      if ((r.left <= left && r.right >= right) || getComputedStyle(a).overflowX === 'visible') continue;
-      left = Math.max(left, r.left);
-      right = Math.min(right, r.right);
+      if (r.left <= left && r.right >= right && r.top <= top && r.bottom >= bottom) continue;
+      const s = getComputedStyle(a);
+      if (s.overflowX !== 'visible') [left, right] = [Math.max(left, r.left), Math.min(right, r.right)];
+      if (s.overflowY !== 'visible') [top, bottom] = [Math.max(top, r.top), Math.min(bottom, r.bottom)];
     }
-    return [left, right];
+    return [left, right, top, bottom];
   }
   function throughPointer(el, x, y, fixOf, light, within = null) {
     for (const p of bigPictures) {
       if (p.contains(el) || !p.isConnected || (within && !within.contains(p)) || getComputedStyle(p).pointerEvents !== 'none') continue;
       const m = p.getBoundingClientRect();
       if (x <= m.left || x >= m.right || y <= m.top || y >= m.bottom || isFaint(p)) continue;
-      const [left, right] = shownAcross(p, el);
-      if (x <= left || x >= right) continue;
+      const [left, right, top, bottom] = shownAcross(p, el);
+      if (x <= left || x >= right || y <= top || y >= bottom) continue;
       if (!(p.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !isBehind(p)) continue;
       // (While a popup has the rest of the page switched off, the browser names nothing at all there: the
       // words on spyder.com's white buttons lie on the buttons, not on the photo behind them.)
@@ -2356,7 +2410,7 @@
       for (const e of document.elementsFromPoint(x, y)) {
         if (e === media) return false;
         if (e === child) under = true;
-        else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && paintedColour(getComputedStyle(e))[3] > 0.9) return true;
+        else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && (paintedColour(getComputedStyle(e))[3] > 0.9 || paleAt(getComputedStyle(e), e, x, y))) return true;
       }
       return false;
     };
@@ -2480,7 +2534,8 @@
       let there = m.isConnected && m.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.left < e.right && r.right > e.left && r.top < e.bottom && r.bottom > e.top;
       if (there) {
         const [left, right] = shownAcross(m, el); // (a carousel may have been set up since)
-        there = left < e.right && right > e.left;
+        // (Or what was above it has moved it down, all but its top edge: douyu.com's headline.)
+        there = (Math.min(right, e.right) - Math.max(left, e.left)) * (Math.min(r.bottom, e.bottom) - Math.max(r.top, e.top)) >= e.width * e.height * 0.45 && left < e.right && right > e.left;
       }
       const words = there ? null : hasOwnText(el) ? el : firstWords(el);
       if (!words || reason(words)) over.strikes = 0;

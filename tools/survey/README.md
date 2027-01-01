@@ -68,8 +68,13 @@ claim about one version.
   and films included, which costs time on every page. Not decided.
 - help.chime.com: dark green words on a bright green band, both kept as designed. The green comes out darker than
   it was, and the words, which don't, lose contrast. Bright colours under dark words could be left a little lighter.
-- www.geappliances.com failed on 1 January 2027 because a popup had opened in only one of the two pictures. The popup's
-  form is an embedded page and stays light.
+- www.geappliances.com and www.prideofdetroit.com passed on 1 January 2027 without a fix made for them (a popup or an advertisement
+  that had opened in only one of the two pictures), so they may fail again. The form in www.geappliances.com's popup is an
+  embedded page and stays light.
+- www.cincinnati.com failed on 1 January 2027 because of the advertisement at its top, an embedded page that stays light and shows
+  something else at every visit. The next time it came up empty, so it counts as "could not test".
+- www.douyu.com shows another film at every visit, with words over its pictures that come and go. Its headlines are fixed.
+- store.creality.com's slides fade into each other; caught halfway, the words of both lie over each other, as they do by design.
 - www.cms.gov: the magnifying glass in its round search button, top right, is dark on dark blue. It lies over
   the button from elsewhere in the form, and which element draws it hasn't been found yet.
 - www.theweathernetwork.com: the words on its see-through cards turn light with them since 1 January 2027, but the
@@ -80,7 +85,7 @@ claim about one version.
   turned light in one visit.
 - business.officedepot.com: bright red comes out as a duller, darker red (see rog.asus.com below); everything on it can be read.
 - pacer.psc.uscourts.gov and www.penguinrandomhouse.com fail again and again, and every word on them can be read.
-- dreamina.capcut.com shows another design at every visit; in one of them its menu is faint, over a film.
+- dreamina.capcut.com (passed on 1 January 2027) shows another design at every visit; in one of them its menu is faint, over a film.
 - rewardsnation.net is made of white JPEG slices, which keep their own look. flingpals.com, bangtender.com,
   meltingme.com and spicywives.com share one design; they are dating sites, so their pictures were not
   looked at, and their colours show no fault.
@@ -98,9 +103,8 @@ claim about one version.
 - mychart.atlantichealth.org: three white cards, each holding a drawing on white, stay white while
   their words turn light. The drawings come through a redirect, which isn't followed, for safety, so
   nothing says that they are white. (The other MyChart sign-ins that failed pass since 1 January 2027.)
-- www.redwingshoes.com passes, but two white logos at the left of its black bar can't be seen.
 - www.therapyportal.com: a teal page with a white cookie notice is left as it is.
-- www.prideofdetroit.com, www.publix.org and www.raymourflanigan.com show another advertisement or slide at
+- www.publix.org and www.raymourflanigan.com show another slide at
   every visit, and www.sperry.com and www.spyder.com a popup that dims the page: nothing in their pictures is unreadable because of Night Reader.
 - www.exponenthr.com: blue-green words on a gold button come out at about 3.7:1, kept or turned.
 - job.myjobhelper.com: behind its cookie notice, a light section further down stays light, and the
@@ -126,7 +130,6 @@ claim about one version.
 - audacy.com: a dark page, left as it is; the light part is logos on white, which are pictures.
 - stardewvalleywiki.com: a dark picture reached through a redirect can't be read (redirects are not
   followed, for safety), so it shows as a negative.
-- y2mate.gs passes, but the white half of its logo, an SVG file on a dark band, can't be seen.
 - bustime.mta.info: a map made of picture tiles stays light.
 - dasher.doordash.com, musiclab.chromeexperiments.com: light pictures fill most of the first screen,
   and pictures keep their own look. (One that takes up nearly half the window is dimmed, whatever
