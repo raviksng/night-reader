@@ -578,6 +578,7 @@
       }
     }
     if (parkedFixed.size || parkedMedia.size) checkParkedSoon();
+    mendSoon();
     pump();
   });
 
@@ -1104,6 +1105,8 @@
       const grey = text && !light && (darkPage ??= baseCarriesLightText()) && luminance(toRGBA(ink)) > 0.22 && onDarkPage(el, fixOf);
       const keep = grey || light ? grey || onDarkPage(el, fixOf) || onShade(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf);
       if (light && !keep && lightText.size < 3000) lightText.add(el);
+      if (!keep) keptWords.delete(el);
+      else if (!keptWords.has(el) && keptWords.size < 500) keptWords.set(el, 0);
       if ((keep ? 'flip' : null) !== fixOf(el)) pending.set(el, keep ? 'flip' : null);
       if (keep && !light && !grey && !el.hasAttribute(DIM)) for (const p of bigPictures) if (p.hasAttribute(DIM)) dimAlong(p, [el], fixOf);
       if (!keep && el.hasAttribute(DIM)) dimPending.set(el, null);
@@ -2013,6 +2016,7 @@
     const keep = (el) => {
       if (asDesigned(el)) return;
       overlays.add(el);
+      if (behind !== 'solid' && laidOver.size < 500) laidOver.set(el, { media, strikes: 0 });
       if (!keptOver.has(media)) keptOver.set(media, new Set());
       keptOver.get(media).add(el);
       const under = outerLayer(media, el);
@@ -2153,6 +2157,7 @@
     if (picture && (isBackdrop(behind, media, m) || (!isJpeg(behind) && imageInfo(behind, media)?.paper))) {
       for (const el of kept || []) {
         overlays.delete(el);
+        laidOver.delete(el);
         comesFirst.delete(el);
         if (fixOf(el) === 'flip') pending.set(el, null);
         recheckInside(el);
@@ -2171,6 +2176,74 @@
     for (const child of found) if (!inKeptBox(child)) keep(child);
     return null;
   }
+
+  // Words kept as designed because of what lay under them are asked about again while the page goes
+  // on changing: a picture can go away, or a light panel be drawn in front of it by a style rule,
+  // which nothing announces (reported on nectarsleep.com: dark words on a dark button). Only those on
+  // screen, only after something happened, less often the longer nothing is found, and nothing is
+  // changed until two looks in a row say so, or words on a moving carousel would flicker.
+  const keptWords = new Map(); // words kept by themselves -> how many looks in a row found no reason to
+  const laidOver = new Map(); // blocks kept because of a picture from elsewhere -> { media, strikes }
+  let mendTimer = 0;
+  let mendWait = 1000;
+  function mendSoon(wait = mendWait) {
+    if (mendTimer || !active || (!keptWords.size && !laidOver.size)) return;
+    mendTimer = setTimeout(() => {
+      mendTimer = 0;
+      if (active && !document.hidden) mend();
+    }, wait);
+  }
+  function mend() {
+    const fixOf = (a) => a.getAttribute(FIX);
+    const inView = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+    darkPage = null;
+    let found = false;
+    const again = (el) => {
+      found = true;
+      checked.delete(el);
+      queue.set(el, false);
+    };
+    const reason = (el) => overPicture(el, fixOf, isLight(getComputedStyle(el).color)) || onDarkPage(el, fixOf) || onShade(el, fixOf);
+    for (const [el, strikes] of keptWords) {
+      if (!el.isConnected || fixOf(el) !== 'flip') keptWords.delete(el);
+      else if (!inView(el)) continue;
+      else if (reason(el)) keptWords.set(el, 0);
+      else if (strikes) again(el);
+      else {
+        found = true;
+        keptWords.set(el, 1);
+      }
+    }
+    for (const [el, over] of laidOver) {
+      const m = over.media;
+      if (!el.isConnected || fixOf(el) !== 'flip') {
+        laidOver.delete(el);
+        continue;
+      }
+      if (!inView(el)) continue;
+      const r = m.getBoundingClientRect();
+      const e = el.getBoundingClientRect();
+      const there = m.isConnected && m.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.left < e.right && r.right > e.left && r.top < e.bottom && r.bottom > e.top;
+      const words = there ? null : hasOwnText(el) ? el : firstWords(el);
+      if (!words || reason(words)) over.strikes = 0;
+      else if (!over.strikes++) found = true;
+      else {
+        overlays.delete(el);
+        laidOver.delete(el);
+        comesFirst.delete(el);
+        keptOver.get(m)?.delete(el);
+        if (m.isConnected && parkedMedia.size < MAX_PARKED_MEDIA) parkedMedia.add(m); // it may be shown again
+        again(el);
+      }
+    }
+    mendWait = found ? 1000 : Math.min(8000, mendWait * 2);
+    if (found) mendSoon();
+    pump();
+  }
+  for (const event of ['click', 'scroll', 'keyup']) addEventListener(event, () => mendSoon(event === 'click' ? 1000 : mendWait), { capture: true, passive: true });
 
   // What the background page measured about an image: { ink, clear }, where ink means
   // dark marks on a clear background (a black logo) and clear is the transparent share.

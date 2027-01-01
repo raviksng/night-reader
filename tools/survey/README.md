@@ -58,6 +58,15 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
+- Found in the last round on 1 January 2027 and not looked into yet, only their pictures:
+  *.myfollett.com (four school sign-ins share it, so look at this first): the dark hills of the
+  landscape behind the sign-in turn light. www.centerwellpharmacy.com: words beside a picture that
+  fills only the right of their block stay dark on dark. www.new-innov.com: a band that goes from
+  dark blue to light green is turned upside down. www.multistate.us: the dark shading over its opening
+  photo turns light. evereve.com: a pale picture across the page stays bright.
+- www.nectarsleep.com: Ravi saw dark words on dark buttons ("Choose your material"). It has not happened
+  here in many visits. Words left dark after what was under them changed are put right since
+  1 January 2027 (content.js, mend), which may be the cause, but that isn't proven.
 - mychart.atlantichealth.org: three white cards, each holding a drawing on white, stay white while
   their words turn light. The drawings come through a redirect, which isn't followed, for safety, so
   nothing says that they are white. (The other MyChart sign-ins that failed pass since 1 January 2027.)
@@ -83,7 +92,7 @@ claim about one version.
   a darkened photo (www.cjis.gov), grey words on a pale tint (aryion.com). Plain colours and gradients were fixed on 31 December 2026.
 - meetup.com: dark words on a small coloured label that is a picture turn light with the page.
   Words over pictures under 150 by 100 pixels aren't handled.
-- modrinth.com: cards that keep sliding along the foot of a bright picture get a mix of light and
+- modrinth.com (passed on the last test of 1 January 2027, but may fail again): cards that keep sliding along the foot of a bright picture get a mix of light and
   dark words.
 - auth.edmentum.com: a footer that starts on a pattern and ends below it: the words below go dark.
 - stripe.com: on a busy computer, a section that starts dark and turns white while the page loads

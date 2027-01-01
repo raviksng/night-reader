@@ -201,6 +201,10 @@ const PAGES = {
   '/part-picture.html': () => page(`<div id=partly style="height:560px;background:url(/fixtures/photo.jpg) 0 128px/cover no-repeat"><h2 id=above style="margin:0;padding:40px;height:48px">Find options in your area</h2><p id=onpart style="margin:80px 40px">Words on the picture</p></div><div id=papercard style="width:420px;height:260px;background:url(/fixtures/drawing-on-white.png) center/cover no-repeat"><p>Log in to see your account</p></div>${text(20)}`, 'body{margin:0;padding:0}'),
   '/pale-photo.html': () => page(`<div id=palephoto style="height:760px;background:url(/fixtures/photo-light.jpg) center/cover"><h1 style="margin:0;padding:60px">Make an appointment</h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
   '/collage.html': () => page(`<div id=collage style="background:#3f403f url(/fixtures/sunset.jpg) 0 0/500px auto;padding:30px 0"><div id=collagecard style="background:#fff;width:900px;margin:auto;padding:30px">${text(330)}</div></div>`, 'body{margin:0;padding:0}'),
+  // Dark words whose picture goes away some time after the page has settled, and dark words that get a light panel behind
+  // them by a style rule, which changes nothing in the page itself (reported on nectarsleep.com).
+  '/leaving-picture.html': () => page(`<div style="position:relative;height:420px"><img id=leaving src=/fixtures/photo.jpg style="position:absolute;inset:0;width:100%;height:420px"><div style="position:relative;padding:60px"><p id=leftbehind style="color:#262b38">Choose your material</p></div></div>${text(20)}<script>setTimeout(() => leaving.remove(), 7000)</script>`, 'body{margin:0;padding:0}'),
+  '/late-panel.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px"></div></div><div><div class=latepanel style="position:absolute;top:100px;left:60px;padding:20px"><div><span id=onpanel style="color:#262b38">Memory foam</span></div></div></div><div><div style="position:absolute;top:260px;left:60px"><div><span id=stillon style="color:#262b38">Words on the picture</span></div></div></div>${text(20)}<script>setTimeout(() => { const s = new CSSStyleSheet(); document.adoptedStyleSheets = [s]; s.insertRule('.latepanel{background:#f5f7fc}'); document.body.append(document.createElement('i')); }, 7000)</script>`, 'body{margin:0;padding:0}'),
   // A popup that arrives deep in the page, its dimming holding the popup itself (Klaviyo).
   '/deep-popup.html': () => page(`${text(20)}<div><div id=portal></div></div>`),
 };
@@ -616,6 +620,13 @@ await tab.goto(A + '/pale-photo.html'); await sleep(4000);
 check('pages', 'a pale photo that fills the window is dimmed', await tab.evaluate(() => document.getElementById('palephoto').getAttribute('data-nightread-dim') === 'undo'));
 await tab.goto(A + '/collage.html'); await sleep(4000);
 check('pages', 'a dark picture tiled behind a whole page stays dark', (await fix('collage')) === 'flip' && (await fix('collagecard')) === 'flip', `treated as ${await fix('collage')}`);
+await tab.goto(A + '/leaving-picture.html'); await sleep(5500);
+const overIt = (await turns('leftbehind')) % 2 === 1; await sleep(6500);
+check('pages', 'dark words whose picture goes away turn light with the page', overIt && (await turns('leftbehind')) % 2 === 0, `${overIt ? '' : 'not '}kept over the picture, ${await turns('leftbehind')} turns after it`);
+await tab.goto(A + '/late-panel.html'); await sleep(5500);
+const before7 = (await turns('onpanel')) % 2 === 1; await sleep(6500);
+check('pages', 'dark words that get a light panel behind them later turn light with it', before7 && (await turns('onpanel')) % 2 === 0, `${before7 ? '' : 'not '}kept over the picture, ${await turns('onpanel')} turns on the panel`);
+check('pages', 'while words still on the picture keep their colour', (await turns('stillon')) % 2 === 1, `${await turns('stillon')} turns`);
 await tab.goto(A + '/deep-popup.html'); await sleep(7000);
 const atOnce = await tab.evaluate(async () => {
   document.getElementById('portal').innerHTML = '<div><div id=deep role=dialog style="position:fixed;inset:0;background-color:rgba(20,20,20,.6)"><form style="background:#fff;width:400px;margin:150px auto;padding:30px">Sign up for our news</form></div></div>';
