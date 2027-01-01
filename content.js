@@ -2043,6 +2043,9 @@
     return !!facts && !facts.ink && (facts.clear < 0.9 || facts.flat === undefined);
   };
   function overPicture(el, fixOf, light = false) {
+    // (Nothing outside the window can be asked about, and its box is quicker to ask for than its words'.)
+    const whole = el.getBoundingClientRect();
+    if (!whole.width || whole.bottom <= 0 || whole.top >= innerHeight || whole.right <= 0 || whole.left >= innerWidth) return false;
     const t = wordsBox(el);
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
