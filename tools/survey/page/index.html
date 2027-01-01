@@ -12,7 +12,7 @@ h2{font:400 26px/1.2 "Libre Caslon Text",serif;margin:44px 0 10px}a{color:var(--
 <style>.big{font:400 clamp(72px,17vw,150px)/1 "Libre Caslon Text",serif;color:var(--t);margin:26px 0 4px}.bar{display:flex;height:22px;margin:18px 0 8px;background:var(--l)}.bar i{display:block}</style>
 <h1 id="h"></h1><p class="m" id="u"></p><div class="big" id="b"></div><p id="s"></p>
 <div class="bar" id="bar" role="img" aria-label="Share of the list checked so far"></div><p class="m" id="bl"></p>
-<h2>By popularity</h2><table id="g"><thead><tr><th>Sites</th><th class="n">Checked</th><th class="n">Work</th><th class="n">Fail</th><th class="n">Pass rate</th></tr></thead><tbody></tbody></table>
+<h2>By popularity</h2><table id="g"><thead><tr><th>Sites</th><th class="n">Checked</th><th class="n">Work</th><th class="n">Fail</th><th class="n">Could not be tested</th><th class="n">Pass rate</th></tr></thead><tbody></tbody></table><p class="m" id="gn" style="margin-top:12px"></p>
 <h2>Sites fixed each day</h2><p>A site counts as fixed when it failed, the extension was changed, and it then passed a new test. Sites that only started passing because the test itself was corrected are not counted.</p>
 <table id="d"><thead><tr><th>Day</th><th class="n">Fixed</th><th class="n">Total</th><th>Sites</th></tr></thead><tbody></tbody></table>
 <h2 id="wh"></h2><p id="wp"></p>
@@ -37,7 +37,8 @@ $('h').textContent=`Night Reader works on ${p} of the ${p+x} top US sites tested
 $('s').textContent=`${n.toLocaleString()} of ${d.total.toLocaleString()} US sites checked. ${p} work, ${x} fail, ${n-p-x} could not be tested.`;
 for(const [k,col] of [[p,'var(--t)'],[x,'var(--r)'],[n-p-x,'var(--m)']]){const i=document.createElement('i');i.style.cssText=`width:${100*k/d.total}%;background:${col}`;$('bar').append(i)}
 $('bl').textContent=`Progress through the list: ${(100*n/d.total).toFixed(1)}%`;
-for(const [a,z] of [[1,100],[101,1000],[1001,5000],[5001,d.total]]){const S=d.sites.filter(s=>s[0]>=a&&s[0]<=z),P=S.filter(s=>s[2]==='pass').length,X=S.filter(s=>s[2]==='fail').length,r=$('g').tBodies[0].insertRow();cell(r,`${a.toLocaleString()} to ${z.toLocaleString()}`);for(const v of [S.length,P,X,pct(P,X)])cell(r,v,'n')}
+for(const [a,z] of [[1,100],[101,1000],[1001,5000],[5001,d.total]]){const S=d.sites.filter(s=>s[0]>=a&&s[0]<=z),P=S.filter(s=>s[2]==='pass').length,X=S.filter(s=>s[2]==='fail').length,r=$('g').tBodies[0].insertRow();cell(r,`${a.toLocaleString()} to ${z.toLocaleString()}`);for(const v of [S.length,P,X,S.length-P-X,pct(P,X)])cell(r,v.toLocaleString(),'n')}
+$('gn').textContent=`Pass rate counts only the sites that could be tested. "Could not be tested" includes ${c('adult')} adult and betting sites left out on purpose.`;
 let run=0;for(const [day,h] of d.fixed){run+=h.length;const r=$('d').tBodies[0].insertRow();cell(r,new Date(day+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}));cell(r,h.length,'n');cell(r,run,'n');cell(r,h.map(x=>x.replace(/^www\./,'')).join(', '))}
 const A=d.sites.filter(s=>s[2]!=='adult'),w=A.filter(wall).length,sh=(a,b)=>b?Math.round(100*a/b)+'%':'–';
 $('wh').textContent=`${sh(w,A.length)} of these sites turn an AI agent away`;
