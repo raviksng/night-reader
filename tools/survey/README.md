@@ -66,6 +66,10 @@ claim about one version.
   public.govdelivery.com's are a light page embedded in another (an iframe). Night Reader shows embedded pages
   as they are and doesn't run inside them. To darken those it would have to run in every frame, advertisements
   and films included, which costs time on every page. Not decided.
+- help.chime.com: dark green words on a bright green band, both kept as designed. The green comes out darker than
+  it was, and the words, which don't, lose contrast. Bright colours under dark words could be left a little lighter.
+- www.geappliances.com failed on 1 January 2027 because a popup had opened in only one of the two pictures. The popup's
+  form is an embedded page and stays light.
 - www.cms.gov: the magnifying glass in its round search button, top right, is dark on dark blue. It lies over
   the button from elsewhere in the form, and which element draws it hasn't been found yet.
 - www.theweathernetwork.com: the words on its see-through cards turn light with them since 1 January 2027, but the
