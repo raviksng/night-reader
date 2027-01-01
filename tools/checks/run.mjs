@@ -175,6 +175,10 @@ const PAGES = {
   '/shadow-dimming.html': () => page(`<i id=behindpopup style="position:absolute;left:700px;top:60px;width:40px;height:40px"></i>${text(20)}<div style="position:fixed;left:0;right:0;bottom:0;height:200px;background:#fff;color:#111;box-shadow:rgba(0,0,0,.5) 0 0 0 100vmax,rgba(0,0,0,.15) 0 -2px 12px">We use cookies.</div>`),
   // A gold menu bar with dark words.
   '/gold-bar.html': () => page(`<nav id=goldbar style="background:#ffcd00;height:50px;padding:0 30px"><b id=ongold style="color:#1e1e1e;font:700 18px/50px sans-serif">Courses and registration</b></nav>${text(20)}`, 'body{margin:0;padding:0}'),
+  // The same, beginning with a black tab.
+  '/gold-tabs.html': () => page(`<nav id=goldtabs style="background:#ffcd00;height:50px;padding:0 30px;font:700 18px/50px sans-serif"><a style="display:inline-block;background:#111;color:#fff;padding:0 20px">Home page</a> <a id=secondtab style="color:#1e1e1e">Courses and registration</a></nav>${text(20)}`, 'body{margin:0;padding:0}'),
+  // One photo stretched behind a page taller than the window, with a see-through navy panel on it.
+  '/tall-photo.html': (q) => page(`<div id=tall style="height:1700px;background:#fff url(/fixtures/${q || 'photo.jpg'}) center/cover"><header style="background:#fff;height:120px;text-align:center"><b id=talltitle style="font:700 24px/120px sans-serif">School portal</b></header><div style="width:700px;margin:40px auto;padding:30px;background:rgba(33,60,107,.9);color:#fff"><p id=onnavy>Parents who have registered may log in here.</p></div></div>`, 'body{margin:0;padding:0}'),
   // A large file that fills most of the window with a light photo.
   '/light-hero.html': () => page(`<img id=lighthero src="/big-photo.jpg" style="display:block;width:100%;height:600px">${text(20)}`, 'body{margin:0;padding:0}'),
 };
@@ -549,6 +553,14 @@ check('pages', name, inside < 0.3, `brightness ${inside.toFixed(2)}`);
 await tab.goto(A + '/gold-bar.html'); await sleep(3500);
 const gold = await reads('ongold');
 check('pages', 'dark words on a gold bar keep more of their contrast than brown would leave them', gold >= 5.5, `${gold.toFixed(1)}:1`);
+await tab.goto(A + '/gold-tabs.html'); await sleep(3500);
+const tabs = await reads('secondtab');
+check('pages', 'so do those after a black tab on that bar', tabs >= 5.5, `${tabs.toFixed(1)}:1`);
+await tab.goto(A + '/tall-photo.html'); await sleep(4000);
+check('pages', 'a photo behind a page taller than the window is no negative', await fix('tall') === 'flip', String(await fix('tall')));
+await readable('and the words on its white header and its navy panel can be read', 'talltitle', 'onnavy');
+await tab.goto(A + '/tall-photo.html?bright.jpg'); await sleep(4000);
+check('pages', 'a bright one still goes dark with the page', await fix('tall') === null, String(await fix('tall')));
 await tab.goto(A + '/light-hero.html'); await sleep(4000);
 const heroDim = await tab.evaluate(() => document.getElementById('lighthero').getAttribute('data-nightread-dim'));
 check('pages', 'a light photo filling most of the window is taken down even if it is a big file', heroDim === 'undo', String(heroDim));

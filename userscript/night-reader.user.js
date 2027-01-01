@@ -1490,7 +1490,7 @@
         if (photo) {
           // Skip icon sprites and page-wide textures; keep anything photo-sized. A logo set
           // as a background image is still a logo, so dark ink stays inverted.
-          const photoSized = box.width >= 48 && box.height >= 48 && !(box.width > innerWidth * 0.9 && box.height > innerHeight * 1.5);
+          const photoSized = box.width >= 48 && box.height >= 48 && (!(box.width > innerWidth * 0.9 && box.height > innerHeight * 1.5) || isPagePhoto(imageUrl, el, style, box));
           const ink = (box.width <= 600 && box.height <= 300 && isInk(imageUrl, el)) || (isBanner(box) && isLettering(imageUrl, el));
           // A mostly see-through picture (decorative stripes, a cut-out) isn't a backdrop:
           // kept as designed, its text would sit over the page's own background, which is
@@ -1806,12 +1806,20 @@
       const holdsValue = (el) => (el.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|image|hidden)$/.test(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
 
       const coversBox = (style) => style.backgroundSize.split(', ').every((size) => /^(auto|auto auto|cover|contain|100%|100% auto|auto 100%|100% 100%)$/.test(size));
+      // (Words that lie on a background of their own say nothing about el's: the black "Home" tab that
+      // the gold menu bar of myui.uiowa.edu begins with. They will do only if there are no others.)
       function firstWords(el) {
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let others = null;
         for (let n, i = 0; i < 40 && (n = walk.nextNode()); i++) {
-          if (n.data.trim().length > 2 && n.parentElement && !SKIP_TAGS.test(n.parentElement.tagName) && n.parentElement.checkVisibility()) return n.parentElement;
+          const p = n.parentElement;
+          if (n.data.trim().length < 3 || !p || SKIP_TAGS.test(p.tagName) || !p.checkVisibility()) continue;
+          let a = p;
+          while (a && a !== el && toRGBA(getComputedStyle(a).backgroundColor)[3] < 0.5) a = composedParent(a);
+          if (!a || a === el) return p;
+          others ||= p;
         }
-        return null;
+        return others;
       }
       // A background picture given a small size of its own, in a box that holds text beside it.
       function isEmblem(el, style) {
@@ -2409,6 +2417,15 @@
       const isBackdrop = (url, el, box) => {
         const facts = box.width >= innerWidth * 0.6 && box.height >= 300 ? imageInfo(url, el, true) : null;
         return !!facts && (facts.soft || !!facts.paper);
+      };
+
+      // One picture stretched behind a whole page that is taller than the window (the sign-in of the
+      // Focus school portals) is a photo too, not a texture, unless it is a bright one: kept as
+      // designed, that would leave the page light.
+      const isPagePhoto = (url, el, style, box) => {
+        if (!/\bcover\b/.test(style.backgroundSize) || box.height > innerHeight * 4) return false;
+        const facts = imageInfo(url, el, 'page');
+        return !!facts && !(facts.glare >= 0.3);
       };
 
       // A picture filling most of the window's width that is mostly white (a phone on a white

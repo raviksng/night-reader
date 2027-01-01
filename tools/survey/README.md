@@ -54,9 +54,19 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-- myui.uiowa.edu: a gold menu bar turns brown and its words fade. Strong yellows are kept where
-  that reads better, but the bar's first words are a black "Home" tab, and the bar is judged by those.
-  Look at this first: `firstWords` in content.js should skip words with a background of their own.
+- zoom.us shows different front pages to different visitors. On the one that begins "Find out what's
+  possible when work connects", the dark blue top of the page turns light blue and its white words
+  can't be read. (1.4.6 as it stood before 1 January 2027 does the same.) Look at this first.
+- mychart.atlantichealth.org: three white cards, each with a small picture as its background, stay
+  white while their words turn light. They lie in a block that was darkened inside one that is kept.
+  Many hospitals use this sign-in, so look at this second. mychart.fairview.org: grey words on the
+  panel of the same sign-in lose contrast.
+- a.carehealthsource.com: a headline at the top of a block whose background picture only begins below
+  it stays dark on dark.
+- app.jobtread.com: a page background in two colours, light and dark, cut at a slant: the light half
+  stays light.
+- www.exponenthr.com: blue-green words on a gold button come out at about 3.7:1, kept or turned.
+- www.eventticketscenter.com and kiwifarms.st: not looked into yet.
 - job.myjobhelper.com: behind its cookie notice, a light section further down stays light, and the
   words of its two cards were missing from the picture. (On 1 January 2027 it didn't answer in time.)
 - www.awaytravel.com: its cookie box goes dark now, but the words behind the dimming of that box
