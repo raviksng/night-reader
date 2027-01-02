@@ -94,6 +94,7 @@ in a section that can't be kept, and words on glass over a photo (apps.apple.com
 
 ## From the scheduled task (2 January 2027, 12:00 UTC): four fixes, taken into the build by the Mac at 12:35 UTC (344 checks pass with them; `ready.patch` is deleted)
 Somebody pushed every half hour, so the extension's code was left alone. `git apply tools/survey/ready.patch` puts the fixes and their 8 checks in (made on f387131). Whoever takes it in says so here, and deletes the file.
+**Being taken in by the cloud session since 12:25 UTC**, with all the checks and both rounds below. The Mac can go on with batch 5.
 - **Facebook and Instagram** (www.facebook.com/reg/, its policies, www.instagram.com/legal/privacy/): nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8%
   (an SVG's `opacity`) and was taken for a solid block, so the words over it were kept dark. Now a block shown that faintly is nothing that words lie on.
 - **Menus that stick to the top** (www.shopify.com, www.meta.com/vr-glasses/, www.apple.com/airpods-5/): their white ground is an `::after`, or a layer that the pointer passes through. The browser names
@@ -119,4 +120,5 @@ Somebody pushed every half hour, so the extension's code was left alone. `git ap
 - What they share: light pictures that stay bright. Tried here in a copy, not pushed: dimming to 0.5 instead of 0.74 in every rule. Of 18 failing pages on 14 such sites 13 still fail. Banners
   under the page's words do get dark (easyhomescreen.com, od.bkc.psu.edu pass), but their dark words get harder to read (www.gradescope.com, tires.costco.com), so the words would have to turn
   light as well. Product photos (oldnavy.gap.com, www.aloyoga.com) aren't dimmed by any rule and stay as bright as before. What to do with those is Ravi's call; he is asked.
-- Batch 4 is being done here on version 1.4.6 now, to see what all the work since then is worth. The Mac needn't do any comparison.
+- **Against the version in the stores the work does show.** Batch 4 on 1.4.6 (`control-1.4.6.jsonl`): 25 of 118 pages fail, against 13 of 119 on build cffbc6ec. 14 pages fail on 1.4.6 only, 2 on the newer
+  build only. Seven of the 25 are pages known for false alarms (www.airtable.com, www.zoho.com, yandex.com), and so are 8 of the 13. The Mac needn't do any comparison.
