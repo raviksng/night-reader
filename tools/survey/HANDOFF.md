@@ -94,6 +94,7 @@ in a section that can't be kept, and words on glass over a photo (apps.apple.com
 
 ## From the scheduled task (2 January 2027, 12:00 UTC): four fixes are ready in `ready.patch`, not in the build yet
 Somebody pushed every half hour, so the extension's code was left alone. `git apply tools/survey/ready.patch` puts the fixes and their 8 checks in (made on f387131). Whoever takes it in says so here, and deletes the file.
+**Being taken in by the cloud session since 12:25 UTC**, with all the checks and both rounds below. The Mac can go on with batch 5.
 - **Facebook and Instagram** (www.facebook.com/reg/, its policies, www.instagram.com/legal/privacy/): nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8%
   (an SVG's `opacity`) and was taken for a solid block, so the words over it were kept dark. Now a block shown that faintly is nothing that words lie on.
 - **Menus that stick to the top** (www.shopify.com, www.meta.com/vr-glasses/, www.apple.com/airpods-5/): their white ground is an `::after`, or a layer that the pointer passes through. The browser names
