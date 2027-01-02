@@ -57,7 +57,7 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the Mac (2 January 2027, 12:15 UTC)
+## From the Mac (2 January 2027, 13:35 UTC)
 The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count:
 looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
 that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now.
@@ -84,7 +84,18 @@ that Night Reader only dims to a light grey, with the page's words on it. That c
 - **The test is the weak part now, more than the extension.** Of 61 failing pages looked at in four batches, 15 are false alarms, and about 21 are light pictures that are
   only dimmed, which nothing was done about on purpose. To do before the numbers can show more: leave out words under a layer fixed to the window, and make sure that both
   pictures show the same part of the page.
-- Next: batch 5 (`--batch 5 --pages 100 --keep b5`), then the comparison with the first build (step 3 under "The numbers").
+- Batch 5, first try on build a6886df2 (with the scheduled task's four fixes): 15 of 119 pages fail (12.6%), 11 of 40 sites; 4 false alarms, no fault seen in 10 passing pages.
+  Nothing of it is looked into or fixed yet: see "Found in batch 5" in `README.md`. That makes 596 pages of 212 sites on the first try, in five batches.
+- Batch 5's pages on older builds: 16 of 119 fail on the first build of this work (391118c5, `control.jsonl`), 15 of 119 on the newest: no difference to speak of, as in
+  batches 2 and 3. On 1.4.6, the version in the stores (`control-1.4.6.jsonl`): 40 of 119, against 15. So the work since 1.4.6 shows clearly on sites nobody worked on; the
+  work since this morning doesn't yet.
+- us.store.bambulab.com was opened by itself with the newest build: its cards are kept as designed and every word can be read. In the survey the name on a card could not be seen
+  in both tries, so the card was not kept there; likely it was looked at before its picture had come. Not found out.
+- www.wellsfargoadvisors.com/research-analysis/reports.htm, looked into but not fixed: each light card (`.subWrapper__tile`, 480 by 155, white by its colour) has a picture as
+  its background as well (`card-bg.png`: not light anywhere, so it must lie in a part of the card only). For that picture the whole card is kept as designed, and stays white.
+  Start there: where its picture is drawn (`drawnPart`), and whether a card should be kept for a picture that covers little of it.
+- Next: look into batch 5's failures (us.store.bambulab.com and www.fox.com/privacy-policy/ first: words that can't be seen), fix, `--again 5 --keep b5-after`; then the two
+  things the test needs (above), before a sixth batch.
 
 ## From the scheduled task (2 January 2027, 08:40 UTC)
 In `next` now, with 320 checks: dark people and products cut out of a photo are no negatives any more, www.microsoft.com's black cards, quick-link icons and "Back to top" stay

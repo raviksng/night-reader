@@ -63,3 +63,19 @@
 {"batch": 4, "page": "https://www.zoho.com/linkthread/", "real": false, "cause": "the two pictures show different parts of a page that grows as it is scrolled, or another design"}
 {"batch": 4, "page": "https://yandex.com/images/", "real": false, "cause": "other pictures at every visit"}
 {"batch": 4, "page": "passes", "n": 10, "missed": 1, "note": "canvas.duke.edu: the name \"Duke\" at the head of the page, white lettering in a picture on dark blue, can not be seen"}
+{"batch": 5, "page": "https://aws.amazon.com/data/context/", "real": false, "cause": "names in coloured lettering turn light with the page, as they are meant to"}
+{"batch": 5, "page": "https://cursor.com", "real": false, "cause": "the two pictures show different parts of the page"}
+{"batch": 5, "page": "https://edd.ca.gov", "real": true, "cause": "a dark blue picture behind white figures comes out lighter"}
+{"batch": 5, "page": "https://edd.ca.gov/link/de5af6abb67741a08b57d6f3643b228a.aspx", "real": true, "cause": "a table embedded from another site stays light"}
+{"batch": 5, "page": "https://guard.io", "real": true, "cause": "words harder to read on its cards; cause not looked into"}
+{"batch": 5, "page": "https://guard.io/faq", "real": false, "cause": "the two pictures show different parts of the page"}
+{"batch": 5, "page": "https://identity.hudl.com", "real": true, "cause": "white section further down a page that begins dark stays white"}
+{"batch": 5, "page": "https://us.store.bambulab.com", "real": true, "cause": "the name of a product on its card can not be seen; cause not looked into"}
+{"batch": 5, "page": "https://www.coursera.org/degrees", "real": false, "cause": "the two browsers were shown different designs of the page"}
+{"batch": 5, "page": "https://www.fox.com", "real": true, "cause": "a white panel on a page that is dark by design stays white"}
+{"batch": 5, "page": "https://www.fox.com/privacy-policy/", "real": true, "cause": "words of a paragraph can not be seen; cause not looked into"}
+{"batch": 5, "page": "https://www.usa.gov/education", "real": true, "cause": "links on a see-through card over a photo lose contrast"}
+{"batch": 5, "page": "https://www.usa.gov/taxes", "real": true, "cause": "links on a see-through card over a photo lose contrast"}
+{"batch": 5, "page": "https://www.wellsfargoadvisors.com/research-analysis/reports.htm", "real": true, "cause": "a row of light cards stays light; cause not looked into"}
+{"batch": 5, "page": "https://www.ynet.co.il/plus", "real": true, "cause": "words over a bright picture lose contrast when the picture is dimmed"}
+{"batch": 5, "page": "passes", "n": 10, "missed": 0, "note": "looked at small (twelve screens to a sheet): nothing unreadable, missing or light was seen"}
