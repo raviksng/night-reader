@@ -151,7 +151,7 @@ const userscript = `${meta}
   const UNKNOWN = { ink: false, clear: 1 };
   const MAX_PLAIN_BYTES = 200 * 1024; // a JPEG bigger than this is a photo, not a plain backdrop
   const MAX_PAGE_BYTES = 3 * 1024 * 1024; // the same for one that fills the window of a page with light words on it
-  const MAX_SVG_BYTES = 400 * 1024;
+  const MAX_SVG_BYTES = 1024 * 1024;
   const factsByUrl = new Map();
   function imageFacts(rawUrl, pageUrl, whole) {
     // The address comes from the page, so it is checked first (see background.js).
@@ -170,7 +170,7 @@ const userscript = `${meta}
     const res = await download(url);
     const type = res.type || res.blob?.type || '';
     if (!res.ok || !res.blob) return UNKNOWN;
-    if (whole === 'svg') return /^image\\/svg\\+xml/.test(type) && res.blob.size <= MAX_SVG_BYTES ? { svg: await res.blob.text() } : UNKNOWN;
+    if (whole === 'svg') return !/^image\\/svg\\+xml/.test(type) ? UNKNOWN : res.blob.size <= MAX_SVG_BYTES ? { svg: await res.blob.text() } : { ...UNKNOWN, big: true };
     const jpeg = /^image\\/jpe?g/.test(type);
     if (jpeg && !(whole && res.blob.size <= (whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES))) return { ink: false, clear: 0, ...jpegSize(new Uint8Array(await res.blob.slice(0, 65536).arrayBuffer())) }; // JPEGs have no transparency
     if (!jpeg && !/^image\\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;

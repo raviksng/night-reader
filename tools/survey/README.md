@@ -69,20 +69,15 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-Found on 1 January 2027 with their cause, not fixed yet (each needs a check of its own first):
-- account.tecoenergy.com, the worst of them: its sign-in card is gone, hidden by the photo it lies on. The carousel behind it is kept as
-  designed and raised to layer 10, for the sake of a caption raised within it (raiseBlockAround). The card is placed in front of it without
-  a layer of its own, and layerOver() only counts things that have one above 0.
-- learning.therapeuticresearch.com: a white panel with a large drawing on it, behind words, stays white. Cause not looked for yet.
-- poople.io stays light as a whole. Its <html> is dark grey (#202020) and a light layer fixed to the window lies over it, inside a
-  wrapper of no height. lightWrapper() doesn't look into a wrapper of no height, and while a modal dialog is open
-  the browser names nothing behind it, so the page is taken for a dark one.
-- www.crunchlabs.com: the white words of its menu turn dark over its film. The film lets the pointer through, comes after the
-  menu in the page, and lies in a section with a cream background: overPicture() stops at that section, and throughPointer()
-  wants the film to come before the words.
-- nh-manchester.myfollett.com (a school's Aspen sign-in) and app.singleops.com: a large drawing shows as a negative, because the SVG file
-  is over the 400 KB that is read (529 KB, and 14.6 MB with photos inside).
-- www.gsnutsandmags.com: dark words on a bright green band, as on help.chime.com below.
+Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
+- www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
+  Every word can be read.
+- my.nremt.org: its photo keeps the blue that lies over it since 2 January 2027; the orange words on it come out at 3.9:1 (4.5 as designed).
+- www.comed.com and secure.comed.com: the words behind a popup's dimming, on a purple that gives way to charcoal, go from about 5:1 to
+  4.2:1. Nothing on the popup itself is hard to read.
+- www.gsnutsandmags.com: dark words on the bright green of the page itself lose some contrast; it passes one time and fails the next.
+- us.peppermayo.com: a photo with small white words in it; nothing in its pictures is unreadable because of Night Reader.
+- tandyleather.com (passes): its cookie notice is an embedded page and stays light.
 - kleki.com: the dark words on its "Size" and "Opacity" sliders stay dark where the light part of the slider, in a grey
   frame that is kept, has gone dark.
 
@@ -105,8 +100,6 @@ The rest:
   end, where they stay just under 4.5:1, much as designed.
 - www.mountainproject.com: the pale bar at its foot goes dark since 1 January 2027. It shows another photo at every visit, with the
   photo's name in white over it, so it may fail still; nothing in its pictures is unreadable because of Night Reader.
-- help.chime.com: dark green words on a bright green band, both kept as designed. The green comes out darker than
-  it was, and the words, which don't, lose contrast. Bright colours under dark words could be left a little lighter.
 - www.geappliances.com and www.prideofdetroit.com passed on 1 January 2027 without a fix made for them (a popup or an advertisement
   that had opened in only one of the two pictures), so they may fail again. The form in www.geappliances.com's popup is an
   embedded page and stays light.
@@ -124,9 +117,9 @@ The rest:
   the button from elsewhere in the form, and which element draws it hasn't been found yet.
 - www.theweathernetwork.com: the words on its see-through cards turn light with them since 1 January 2027, but the
   smallest grey ones lose contrast, as the photo shines through.
-- storynavigation.com and www.when2meet.com fail because of advertisements, which stay light (on the first, on a page that is dark by design).
-- designfiles.co shows another opening at every visit; nothing in its pictures is unreadable because of Night Reader.
-- www.banfield.com, mk.marykayintouch.com and order.marykayintouch.com: coloured or grey words on a light picture that is dimmed, or on a
+- storynavigation.com, www.when2meet.com, designfiles.co and www.banfield.com passed on 2 January 2027 without a fix made for them,
+  so they may fail again: the first two show advertisements, which stay light, and designfiles.co shows another opening at every visit.
+- mk.marykayintouch.com and order.marykayintouch.com: coloured or grey words on a light picture that is dimmed, or on a
   see-through card over one, lose a little contrast.
 - www.ispot.tv passes since 1 January 2027, but a dark card in the drawing beside its opening words still turns light.
 - gumroad.com, hao.360.com and rog.asus.com passed on 1 January 2027 without a fix made for them, so they may fail
@@ -149,8 +142,8 @@ The rest:
   here in many visits. Words left dark after what was under them changed are put right since
   1 January 2027 (content.js, mend), which may be the cause, but that isn't proven.
 - mychart.atlantichealth.org: three white cards, each holding a drawing on white, stay white while
-  their words turn light. The drawings come through a redirect, which isn't followed, for safety, so
-  nothing says that they are white. (The other MyChart sign-ins that failed pass since 1 January 2027.)
+  their words turn light. The drawings come from another site through a redirect, which isn't followed, for safety, so
+  nothing says that they are white. (From the page's own site they are read since 2 January 2027.) (The other MyChart sign-ins that failed pass since 1 January 2027.)
 - www.therapyportal.com: a teal page with a white cookie notice is left as it is.
 - www.publix.org and www.raymourflanigan.com show another slide at
   every visit, and www.sperry.com and www.spyder.com a popup that dims the page: nothing in their pictures is unreadable because of Night Reader.
@@ -168,7 +161,6 @@ The rest:
   Words over pictures under 150 by 100 pixels aren't handled.
 - modrinth.com (passed on the last test of 1 January 2027, but may fail again): cards that keep sliding along the foot of a bright picture get a mix of light and
   dark words.
-- auth.edmentum.com: a footer that starts on a pattern and ends below it: the words below go dark.
 - stripe.com: on a busy computer, a section that starts dark and turns white while the page loads
   can stay bright for several seconds.
 - krillion.io: a dark page with a light sky at the top.
@@ -176,9 +168,7 @@ The rest:
   several seconds after it opens.
 - link.me shows another picture at every visit, so it passes one time and fails the next.
 - audacy.com: a dark page, left as it is; the light part is logos on white, which are pictures.
-- stardewvalleywiki.com: a dark picture reached through a redirect can't be read (redirects are not
-  followed, for safety), so it shows as a negative.
-- bustime.mta.info: a map made of picture tiles stays light.
+- bustime.mta.info and tripcheck.com: a map made of picture tiles stays light.
 - dasher.doordash.com, musiclab.chromeexperiments.com: light pictures fill most of the first screen,
   and pictures keep their own look. (One that takes up nearly half the window is dimmed, whatever
   the size of its file; a JPEG over 200 KB in a smaller place isn't read, so it isn't.)

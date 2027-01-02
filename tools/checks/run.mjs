@@ -342,11 +342,48 @@ const PAGES = {
   '/wedge.html': () => page(`<div style="position:relative;height:500px;overflow:hidden"><div id=wedge style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 900px 500px 0;border-color:#fff #05305c #14477e #fff"></div><h1 style="position:relative;margin:0;padding:200px 100px 0 600px;color:#fff"><span id=onwedge>Words on the slant</span></h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
   // A popup that arrives deep in the page, its dimming holding the popup itself (Klaviyo).
   '/deep-popup.html': () => page(`${text(20)}<div><div id=portal></div></div>`),
+  // Dark words on a bright green, on the page and in a dark block (help.chime.com, www.gsnutsandmags.com).
+  '/bright-words.html': () => page(`<div style="background:#1ec677;color:#063b2a;padding:30px"><b id=onbright style="font-size:18px">How can we help you today?</b></div><div style="background:#0b1a33;padding:30px"><a style="display:inline-block;background:#1ec677;color:#063b2a;padding:20px"><b id=onbrightinside style="font-size:18px">Open an account</b></a></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // Pictures of the page's own site whose addresses lead on to another: a black logo, and a dark picture (stardewvalleywiki.com).
+  '/led-on.html': () => page(`<img id=ledlogo src=/moved/logo-ink.png width=120 height=40><div id=leddark style="width:620px;height:240px;background:url(/moved/dark-strip.png) center/cover"></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A dark drawing in an SVG file of more than 400 KB (the sign-in of many schools' Aspen), and one of more than a megabyte (app.singleops.com).
+  '/heavy-svg.html': () => page(`<div id=heavy style="height:380px;background:url(/heavy.svg) center/cover"></div><img id=heaviest src=/heaviest.svg style="display:block;width:100%;height:380px">${text(10)}`, 'body{margin:0;padding:0}'),
+  // Covers that are SVG files holding a picture in pixels, and one holding black lettering (quizhero.com).
+  '/svg-covers.html': () => page(`<div style="display:flex;gap:20px;padding:20px"><img id=svgcover src=/cover.svg style="width:320px;height:150px"><img id=svgink src=/inked.svg style="width:320px;height:150px"><img id=svgplain src=/grid.svg style="width:320px;height:150px"></div>${text(10)}`, 'body{margin:0;padding:0}'),
+  // A photo that a block draws with an ::after that isn't placed, over a light colour of its own, with the white words beside it in the page (usdairy.com).
+  '/after-photo.html': () => page(`<section style="position:relative;height:350px"><div id=afterphoto style="position:absolute;inset:0;z-index:-1;background:#fef4ec"></div><h1 id=onafterphoto style="display:inline-block;margin:0;padding:120px 0 0 100px;color:#fff">Milk does more for everybody</h1></section>${text(20)}`, 'body{margin:0;padding:0;position:relative}#afterphoto::after{content:"";position:relative;display:block;width:100%;height:350px;background:url(/fixtures/photo.jpg) center/cover}'),
+  // A photo said to repeat across a block it fills by itself (davidjeremiah.org), and a low one that really does repeat.
+  '/said-to-repeat.html': () => page(`<div id=saidrepeat style="width:400px;height:250px;background:url(/fixtures/photo.jpg) repeat-x center"></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // Covers whose address leads on to another site (quizhero.com).
+  '/led-covers.html': () => page(`<div style="display:flex;gap:20px;padding:20px"><div id=ledcover style="width:320px;height:144px;background:url(${B}/redirect-same.png?cover/760x350) center/cover"></div></div>${text(20)}`.replace('redirect-same.png', 'led-cover'), 'body{margin:0;padding:0}'),
+  // A faint purple tint behind black words (app.new.atlasfin.com).
+  '/faint-tint.html': () => page(`<div style="width:320px;margin:20px;padding:20px;background:linear-gradient(to bottom right,rgba(81,56,237,.3),rgba(15,15,130,.1),rgba(81,56,237,.1));color:#000"><p id=ontint style="margin:0">Join now and get a bonus. Limited time offer.</p></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A blue layer as large as the window over a photo that lies behind it, though it is in it (my.nremt.org).
+  '/blue-layer.html': () => page(`<div style="position:relative;height:820px;color:#fff"><div id=bluelayer style="position:absolute;inset:0;background:rgba(21,67,115,.6) linear-gradient(92deg,rgba(0,24,58,.8) 40%,rgba(0,24,58,.45) 92%)"><div style="position:absolute;inset:0;z-index:-1;background:url(/fixtures/photo-light.jpg) center/cover"></div></div><h1 id=onbluelayer style="position:relative;display:inline-block;margin:0;padding:300px 60px">Advancing care through research</h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A light picture with words on it, drawn by ::before (learning.therapeuticresearch.com).
+  '/before-bright.html': () => page(`<div id=beforebright style="position:relative;z-index:1;height:500px;padding:40px"><p id=onbeforebright style="position:relative;display:inline-block;margin:0">Choose your profession to subscribe and see the courses.</p></div>${text(20)}`, 'body{margin:0;padding:0}#beforebright::before{content:"";position:absolute;inset:0;z-index:0;background:url(/fixtures/bright.jpg) center/cover}'),
+  // A slide that is a drawing with a dark background colour of its own (tandyleather.com).
+  '/filled-drawing.html': () => page(`<div style="position:relative"><svg id=filleddrawing viewBox="0 0 100 30" preserveAspectRatio="none" style="display:block;width:100%;height:400px;background:rgb(106,23,33)"><path fill="none" stroke="#c99" stroke-width=".3" d="M5 5H95"/></svg><h2 id=onfilled style="position:absolute;left:400px;top:150px;margin:0;color:#fff">Upgrade your workshop</h2></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A sign-in card placed over a dark carousel with arrows raised within it, the lowest of them hanging out of it (account.tecoenergy.com).
+  '/card-over-carousel.html': () => page(`<div style="position:relative;height:452px"><div id=carouselblock style="position:relative;height:452px;background:#4c555d;color:#fff"><div style="position:relative;height:452px"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:452px"><div style="position:absolute;left:60px;bottom:-20px;z-index:10;background:rgba(0,0,0,.7);width:500px;height:90px">Your path to savings starts here.</div></div></div><div id=signincard style="position:absolute;right:60px;top:40px;width:342px;height:360px;background:#f5f4ef;color:#222"><p style="padding:20px">Sign in to your account</p></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A page with a rule of its own against any filter on a film's frame (k1speed.com).
+  '/no-filter.html': () => page(`<film-player media-id=x1 id=nofilter style="display:block;height:500px;background:url(/fixtures/photo.jpg) center/cover"></film-player>${text(20)}`, 'body{margin:0;padding:0}film-player[media-id="x1"]:not(:defined){filter:none!important}'),
+  // Blue words where a gradient that ends in a strong blue is nearly white (givamblog.com).
+  '/light-at-words.html': () => page(`<section id=lightatwords style="height:600px;background:linear-gradient(240deg,rgb(68,116,157) 40%,rgb(244,250,255) 65%)"><h2 id=onlightpart style="display:inline-block;margin:0;padding:180px 0 0 100px;font-size:40px;color:#44749d">Find your perfect card</h2></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A footer with no background of its own that begins on a picture and ends below it (auth.edmentum.com).
+  '/past-picture.html': () => page(`<div style="position:relative;height:680px"><img src=/fixtures/photo.jpg style="position:absolute;left:0;top:0;width:100%;height:620px"><footer style="position:absolute;left:0;right:0;top:40px;height:640px;color:#4a4a4a"><p id=onpast style="display:inline-block;margin:40px">Words on the picture, as designed.</p><p id=pastwords style="position:absolute;left:400px;top:600px;margin:0">Copyright and the small print below it</p><img id=pastlogo src=/fixtures/logo-ink.png width=90 height=30 style="position:absolute;left:40px;top:598px"></footer></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A dark <html> under a light layer fixed to the window, in a wrapper of no height (poople.io).
+  '/fixed-page.html': () => `<!doctype html><html style="background:#202020"><head><meta charset=utf-8><title>check</title></head><body style="margin:0"><div id=app><div id=fixedpage style="position:fixed;inset:0;background:#fdf6e3;color:#222;padding:40px;overflow:auto">${text(20)}</div></div></body></html>`,
+  // A menu in white, raised over the film of the section after it, which lets the pointer through and lies on a cream colour (www.crunchlabs.com).
+  '/film-after.html': () => page(`<header style="position:absolute;top:0;left:0;right:0;z-index:10;padding:30px 60px;color:#fff"><a id=onfilm style="font-size:20px">Shop the boxes</a></header><section style="position:relative;height:600px;background:#fff8ec"><video style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none"></video></section>${text(20)}`, 'body{margin:0;padding:0}'),
 };
 const serverA = http.createServer((req, res) => {
   const [path, q = ''] = req.url.split('?');
   // (The bright picture as a photo of a real size, with padding after its end.)
   if (path === '/big-photo.jpg') { res.writeHead(200, { 'content-type': 'image/jpeg' }); return res.end(Buffer.concat([fixture('bright.jpg'), Buffer.alloc(600 * 1024)])); }
+  if (path.startsWith('/moved/')) { res.writeHead(302, { location: path.replace('/moved/', '/fixtures/') }); return res.end(); }
+  if (/^\/(cover|inked)\.svg$/.test(path)) { res.writeHead(200, { 'content-type': 'image/svg+xml' }); return res.end(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="150"><image width="320" height="150" preserveAspectRatio="none" xlink:href="data:image/${path === '/cover.svg' ? 'jpeg' : 'png'};base64,${fixture(path === '/cover.svg' ? 'photo.jpg' : 'logo-ink.png').toString('base64')}"/></svg>`); }
+  if (/^\/heav(y|iest)\.svg$/.test(path)) { res.writeHead(200, { 'content-type': 'image/svg+xml' }); return res.end(SVGS['/hills.svg'].replace('</svg>', `<!-- ${'x'.repeat(path === '/heavy.svg' ? 520000 : 1500000)} --></svg>`)); }
   if (SVGS[path]) { res.writeHead(200, { 'content-type': 'image/svg+xml' }); return res.end(SVGS[path]); }
   if (path === '/big.gif') { const body = bigGif(); res.writeHead(200, { 'content-type': 'image/gif', 'content-length': body.length }); return res.end(body); }
   if (path.startsWith('/fixtures/') && existsSync(join(here, path.slice(1)))) { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(readFileSync(join(here, path.slice(1)))); }
@@ -359,6 +396,7 @@ const serverB = http.createServer((req, res) => {
   const fromPage = req.headers['sec-fetch-dest'] === 'image';
   const send = (type, body) => { res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', 'set-cookie': 'visited=yes; Path=/' }); res.end(body); };
   if (path === '/redirect-same.png') { res.writeHead(302, { location: `${B}/logo-ink.png?after-redirect` }); return res.end(); }
+  if (path === '/led-cover') { res.writeHead(302, { location: `${B}/photo.jpg?after-redirect` }); return res.end(); }
   if (path === '/redirect-other.png') { res.writeHead(302, { location: `${B.replace('127.0.0.1', 'localhost')}/logo-ink.png?after-redirect` }); return res.end(); }
   if (path === '/endless.png') { // 1 MB at a time, up to 400 MB
     res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' });
@@ -679,6 +717,12 @@ const reads = async (id) => {
     l.sort((a, b) => a - b); return (l[Math.floor(l.length * 0.97)] + 0.05) / (l[Math.floor(l.length * 0.03)] + 0.05);
   }, png);
 };
+// The colour of a spot near an element's top left corner.
+const spot = async (id) => {
+  const box = await tab.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left + 12, y: r.top + 12, width: 8, height: 8 }; }, id);
+  const png = (await tab.screenshot({ clip: box })).toString('base64');
+  return tab.evaluate(async (png) => { const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); }, png);
+};
 const readable = async (name, ...ids) => { const r = []; for (const id of ids) r.push(await reads(id)); check('pages', name, r.every((v) => v >= 4.5), r.map((v) => v.toFixed(1) + ':1').join(', ')); };
 await tab.goto(A + '/dimmed-card.html'); await sleep(4500);
 await readable('words and buttons on a card stay readable where the picture behind it is dimmed', 'cardgrey', 'cardblue');
@@ -966,6 +1010,51 @@ await readable('white words that take away from a light page (mix-blend-mode) ca
 await tab.goto(A + '/wedge.html'); await sleep(4500);
 check('pages', 'a slanted dark block drawn with borders stays dark', (await shade('wedge')) < 0.4, `brightness ${(await shade('wedge')).toFixed(2)}`);
 await readable('and white words on it can be read', 'onwedge');
+await tab.goto(A + '/bright-words.html'); await sleep(4500);
+await readable('dark words on a bright green keep their contrast, on the page and in a dark block', 'onbright', 'onbrightinside');
+await tab.goto(A + '/led-on.html'); await sleep(4500);
+check('pages', "a black logo is kept visible, though the address of the page's own picture leads on to another", (await fix('ledlogo')) === 'ink', `treated as ${await fix('ledlogo')}`);
+check('pages', 'and a dark picture stays dark', (await shade('leddark')) < 0.4, `brightness ${(await shade('leddark')).toFixed(2)}`);
+await tab.goto(A + '/heavy-svg.html'); await sleep(5000);
+check('pages', 'a large dark drawing stays dark when its file is over 400 KB', (await fix('heavy')) === 'flip', `treated as ${await fix('heavy')}`);
+check('pages', 'and when it is over a megabyte', (await fix('heaviest')) === 'undo', `treated as ${await fix('heaviest')}`);
+await tab.goto(A + '/svg-covers.html'); await sleep(4500);
+const covers = [await fix('svgcover'), await fix('svgink'), await fix('svgplain')];
+check('pages', 'a cover whose SVG file holds a photo is no negative; one of black lettering, or a plain drawing, goes with the page', covers[0] === 'undo' && !covers[1] && !covers[2], covers.join(', '));
+await tab.goto(A + '/fixed-page.html'); await sleep(7000);
+check('pages', 'a light layer fixed to the window over a dark <html>, in a wrapper of no height, goes dark', (await on()) && (await shade('fixedpage')) < 0.3, `${await on()}, brightness ${(await shade('fixedpage')).toFixed(2)}`);
+await tab.goto(A + '/after-photo.html'); await sleep(4500);
+check('pages', "a photo drawn by an ::after that isn't placed, over a light colour, is no negative", (await turns('afterphoto')) === 1, `${await turns('afterphoto')} turns`);
+check('pages', 'and the white words over it stay white', (await turns('onafterphoto')) === 1, `${await turns('onafterphoto')} turns`);
+await tab.goto(A + '/said-to-repeat.html'); await sleep(4500);
+check('pages', 'a photo said to repeat across a block that it fills by itself is no negative', (await turns('saidrepeat')) === 1, `${await turns('saidrepeat')} turns`);
+await tab.goto(A + '/led-covers.html'); await sleep(4500);
+check('pages', "a cover that couldn't be read is taken for a photo", (await turns('ledcover')) === 1, `${await turns('ledcover')} turns`);
+await tab.goto(A + '/faint-tint.html'); await sleep(4500);
+await readable('black words on a faint purple tint turn light with the page', 'ontint');
+await tab.goto(A + '/blue-layer.html'); await sleep(4500);
+const layerSpot = await spot('bluelayer');
+check('pages', 'a blue layer over a photo keeps its colour', layerSpot[2] - layerSpot[0] > 25 && layerSpot[2] < 150, layerSpot.join(', '));
+await readable('and the white words over it stay white', 'onbluelayer');
+await tab.goto(A + '/before-bright.html'); await sleep(4500);
+check('pages', 'a light picture drawn by ::before is dimmed', (await along('beforebright')) === 'undo', `${await along('beforebright')}`);
+await readable('and the words on it can be read', 'onbeforebright');
+await tab.goto(A + '/filled-drawing.html'); await sleep(4500);
+check('pages', 'a large drawing with a dark background colour of its own stays dark', (await shade('filleddrawing')) < 0.4, `brightness ${(await shade('filleddrawing')).toFixed(2)}`);
+await readable('and the white words over it can be read', 'onfilled');
+await tab.goto(A + '/light-at-words.html'); await sleep(4500);
+check('pages', 'a large gradient that is light where its dark words are goes dark', (await shade('lightatwords')) < 0.3, `brightness ${(await shade('lightatwords')).toFixed(2)}`);
+await readable('and those words turn light', 'onlightpart');
+await tab.goto(A + '/past-picture.html'); await sleep(4500);
+await readable('words below the picture that their block was kept for turn light with the page', 'pastwords');
+check('pages', 'and those on it stay as designed', (await turns('onpast')) === 1, `${await turns('onpast')} turns`);
+check('pages', 'and so does a black logo beside them', (await fix('pastlogo')) === 'flip', `treated as ${await fix('pastlogo')}`);
+await tab.goto(A + '/card-over-carousel.html'); await sleep(4500);
+check('pages', 'a card laid over a dark carousel is not hidden by it', await tab.evaluate(() => { const r = document.getElementById('signincard').getBoundingClientRect(); return !!document.elementFromPoint(r.left + 100, r.top + 100)?.closest('#signincard'); }));
+await tab.goto(A + '/no-filter.html'); await sleep(4500);
+check('pages', "a page's own rule against filters doesn't leave a photo a negative", await tab.evaluate(() => getComputedStyle(document.getElementById('nofilter')).filter !== 'none'));
+await tab.goto(A + '/film-after.html'); await sleep(4500);
+check('pages', 'white words over the film of the section after them stay white, though the pointer passes through it', (await turns('onfilm')) === 1, `${await turns('onfilm')} turns`);
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

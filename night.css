@@ -1,13 +1,14 @@
 /*
  * Night Reader. Every rule is scoped to html[data-nightread], so this file does
- * nothing until content.js flips that switch.
+ * nothing until content.js flips that switch. (":root" says nothing more; it only makes
+ * each rule outrank a page's own rule about the same thing: k1speed.com's film.)
  *
  * The page is inverted, hues are turned back around, and the range is squeezed so
  * white lands on a warm charcoal (#1d1d1c) and black on a soft off-white (#e9e6e2).
  * FIX="flip" (set by content.js) undoes that for one element and its contents.
  */
 @media screen {
-  html[data-nightread] {
+  html:root[data-nightread] {
     --nightread-dark: invert(1) hue-rotate(180deg) contrast(0.78) sepia(0.08);
     --nightread-undo: invert(1) hue-rotate(180deg) contrast(1.282);
     --nightread-redo: contrast(0.78) hue-rotate(180deg) invert(1); /* undo's exact reverse */
@@ -16,7 +17,7 @@
 
   /* Pages with no background show the browser's default canvas, which the filter
      can't reach; a white layer behind everything goes through it to charcoal. */
-  html[data-nightread]::before {
+  html:root[data-nightread]::before {
     content: "" !important;
     display: block !important;
     position: fixed !important;
@@ -28,7 +29,7 @@
 
   /* Where a dark page's <body> paints its own background over that layer (BASE, set by
      content.js), it is cleared, or it would come out light. */
-  html[data-nightread][data-nightread-base] > body {
+  html:root[data-nightread][data-nightread-base] > body {
     background: transparent !important;
   }
 
@@ -36,22 +37,22 @@
      draws these inside the page's filter already and they would be inverted twice.
      Modal dialogs and popovers are drawn in the browser's top layer, outside the
      page's filter, so they need their own. */
-  html[data-nightread] :is(:modal, :popover-open):not(#nr#nr) {
+  html:root[data-nightread] :is(:modal, :popover-open):not(#nr#nr) {
     filter: var(--nightread-dark) !important;
   }
   /* One that forbids a filter on itself (FIX="shell"): its contents get it. */
-  html[data-nightread] :modal[data-nightread-fix="shell"] > *:not([data-nightread-fix="flip"]) {
+  html:root[data-nightread] :modal[data-nightread-fix="shell"] > *:not([data-nightread-fix="flip"]) {
     filter: var(--nightread-dark) !important;
   }
-  html[data-nightread] :modal[data-nightread-fix="shell"] > [data-nightread-fix="flip"] {
+  html:root[data-nightread] :modal[data-nightread-fix="shell"] > [data-nightread-fix="flip"] {
     filter: none !important;
   }
   /* One that is dark already and kept as designed (FIX="flip") needs no filter at all:
      there is no page filter above it to undo. The same goes for what it sees behind it. */
-  html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"]:not(#nr#nr) {
+  html:root[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"]:not(#nr#nr) {
     filter: none !important;
   }
-  html[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"][data-nightread-backdrop] {
+  html:root[data-nightread] :is(:modal, :popover-open)[data-nightread-fix="flip"][data-nightread-backdrop] {
     backdrop-filter: var(--nightread-backdrop) !important;
     -webkit-backdrop-filter: var(--nightread-backdrop) !important;
   }
@@ -59,8 +60,8 @@
 
   /* Photos, video, embeds and flipped blocks get the exact inverse so they look
      as designed; only the very brightest whites end up slightly softened. */
-  html[data-nightread] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object),
-  html[data-nightread] [data-nightread-fix="flip"] {
+  html:root[data-nightread] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object),
+  html:root[data-nightread] [data-nightread-fix="flip"] {
     filter: var(--nightread-undo) !important;
   }
 
@@ -68,49 +69,58 @@
      the way the page is, a coloured button inside that card is kept again, and so on. Using
      the same filter each time would add its contrast up until colours are lost (a red button
      two blocks deep came out black). */
-  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
+  html:root[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
     filter: var(--nightread-dark) !important;
   }
-  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
+  html:root[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
     filter: var(--nightread-undo) !important;
   }
-  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
+  html:root[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] [data-nightread-fix="flip"] {
     filter: var(--nightread-dark) !important;
   }
 
   /* White lettering on a strong mid-tone colour (a blue button) loses contrast to the softer
      white; the colour is taken down a little to make up for it. */
-  html[data-nightread] [data-nightread-fix="flip"][data-nightread-deep]:not(#nr, :modal, :popover-open) {
+  html:root[data-nightread] [data-nightread-fix="flip"][data-nightread-deep]:not(#nr, :modal, :popover-open) {
     filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important;
   }
 
   /* The same for a coloured button or band inside a flipped block, which has no filter of its own. */
-  html[data-nightread] [data-nightread-deep]:not([data-nightread-fix="flip"]) {
+  html:root[data-nightread] [data-nightread-deep]:not([data-nightread-fix="flip"]) {
     filter: brightness(0.9) contrast(1.24) !important;
   }
 
+  /* Dark lettering on a bright colour (a yellow or green button) loses contrast as that colour comes
+     out duller; it is given some back first. */
+  html:root[data-nightread] [data-nightread-fix="flip"][data-nightread-deep="bright"]:not(#nr, :modal, :popover-open) {
+    filter: contrast(1.2) var(--nightread-undo) !important;
+  }
+  html:root[data-nightread] [data-nightread-deep="bright"]:not([data-nightread-fix="flip"]) {
+    filter: contrast(1.2) !important;
+  }
+
   /* A dark layer an element draws with ::before or ::after (content.js, keepShade) stays dark. */
-  html[data-nightread] [data-nightread-shade~="before"]:not([data-nightread-fix="flip"])::before,
-  html[data-nightread] [data-nightread-shade~="after"]:not([data-nightread-fix="flip"])::after {
+  html:root[data-nightread] [data-nightread-shade~="before"]:not([data-nightread-fix="flip"])::before,
+  html:root[data-nightread] [data-nightread-shade~="after"]:not([data-nightread-fix="flip"])::after {
     filter: var(--nightread-undo) !important;
   }
 
   /* Inside a flipped block, media is already the right way round... */
-  html[data-nightread] [data-nightread-fix="flip"] :is(img, video, iframe, embed, object),
+  html:root[data-nightread] [data-nightread-fix="flip"] :is(img, video, iframe, embed, object),
   /* ...and so is full-screen video, which is also drawn outside the page's filter. */
-  html[data-nightread] :fullscreen,
-  html[data-nightread] :fullscreen * {
+  html:root[data-nightread] :fullscreen,
+  html:root[data-nightread] :fullscreen * {
     filter: none !important;
   }
 
   /* ...unless it sits in a light card that was flipped once more. */
-  html[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object) {
+  html:root[data-nightread] [data-nightread-fix="flip"] [data-nightread-fix="flip"] :is(img:not([src*=".svg" i], [src^="data:image/svg" i]), video, iframe, embed:not([type="application/pdf"]), object) {
     filter: var(--nightread-undo) !important;
   }
 
   /* Black logos and icons on a clear background (FIX="ink") stay inverted with the
      page, so they show up light instead of vanishing into the charcoal. */
-  html[data-nightread] img[data-nightread-fix="ink"][data-nightread-fix="ink"][data-nightread-fix="ink"][data-nightread-fix="ink"] {
+  html:root[data-nightread] img[data-nightread-fix="ink"][data-nightread-fix="ink"][data-nightread-fix="ink"][data-nightread-fix="ink"] {
     filter: none !important;
   }
 
@@ -120,35 +130,35 @@
      come out wrong, content.js says outright: FIX="undo" shows the media as designed,
      FIX="plain" gives it no filter of its own. (The repeated attribute outranks the
      rules above; full-screen video is drawn outside the page's filter, as said.) */
-  html[data-nightread] :is(img, image, video, iframe, embed, object)[data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"]:not(:fullscreen, :fullscreen *) {
+  html:root[data-nightread] :is(img, image, video, iframe, embed, object)[data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"][data-nightread-fix="undo"]:not(:fullscreen, :fullscreen *) {
     filter: var(--nightread-undo) !important;
   }
-  html[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"] {
+  html:root[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"][data-nightread-fix="plain"] {
     filter: none !important;
   }
 
   /* A picture that fills most of the window and is mostly white is taken down by a quarter
      (content.js, glares): "undo" straight on the page, "kept" inside a flipped block. */
-  html[data-nightread] [data-nightread-dim="undo"]:is(img, image, [data-nightread-fix="flip"]):not(#nr#nr, :fullscreen) {
+  html:root[data-nightread] [data-nightread-dim="undo"]:is(img, image, [data-nightread-fix="flip"]):not(#nr#nr, :fullscreen) {
     filter: brightness(0.74) var(--nightread-undo) !important;
   }
   /* Dark lettering and links on such a picture go a little further, to stay as readable. */
-  html[data-nightread] [data-nightread-dim="along"][data-nightread-fix="flip"]:not(#nr#nr) {
+  html:root[data-nightread] [data-nightread-dim="along"][data-nightread-fix="flip"]:not(#nr#nr) {
     filter: brightness(0.68) var(--nightread-undo) !important;
   }
-  html[data-nightread] [data-nightread-dim="kept"]:not(#nr#nr, :fullscreen) {
+  html:root[data-nightread] [data-nightread-dim="kept"]:not(#nr#nr, :fullscreen) {
     filter: brightness(0.74) !important;
   }
   /* Where that picture is the background of a whole block, its cards are dimmed along with it.
      They are dark already, so they get that light back; their buttons keep as much contrast
      as fits under the dimming. */
-  html[data-nightread] [data-nightread-dim="undo"] [data-nightread-fix="flip"]:not(#nr#nr) {
+  html:root[data-nightread] [data-nightread-dim="undo"] [data-nightread-fix="flip"]:not(#nr#nr) {
     filter: var(--nightread-dark) brightness(1.35) !important;
   }
-  html[data-nightread] [data-nightread-dim="undo"] [data-nightread-fix="flip"] [data-nightread-fix="flip"]:not(#nr#nr) {
+  html:root[data-nightread] [data-nightread-dim="undo"] [data-nightread-fix="flip"] [data-nightread-fix="flip"]:not(#nr#nr) {
     filter: brightness(0.74) var(--nightread-undo) !important;
   }
-  html[data-nightread] [data-nightread-dim="undo"] [data-nightread-fix="flip"] [data-nightread-fix="flip"][data-nightread-deep]:not(#nr#nr) {
+  html:root[data-nightread] [data-nightread-dim="undo"] [data-nightread-fix="flip"] [data-nightread-fix="flip"][data-nightread-deep]:not(#nr#nr) {
     filter: brightness(0.74) invert(1) hue-rotate(180deg) contrast(1.6) !important;
   }
 
@@ -156,67 +166,67 @@
      sees the page through its own filter as well, which would show it as a negative; so
      what it sees is turned back first. content.js copies the block's own blur into the
      variable and tags it. */
-  html[data-nightread] [data-nightread-fix="flip"][data-nightread-backdrop] {
+  html:root[data-nightread] [data-nightread-fix="flip"][data-nightread-backdrop] {
     backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
   }
 
   /* A dark see-through backdrop behind a popup would invert into a white haze;
      a white one inverts back to a dark dimming layer, as strong as the page's own
-     (content.js, dimAsMuch). (The :not() outranks a page that
+     and in its colour if it has a strong one (content.js, dimAsMuch). (The :not() outranks a page that
      sets its own backdrop by id with !important.) */
-  html[data-nightread] [data-nightread-fix="scrim"]:not(#nr#nr) {
-    background: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important;
+  html:root[data-nightread] [data-nightread-fix="scrim"]:not(#nr#nr) {
+    background: rgb(var(--nightread-tint, 255 255 255) / var(--nightread-scrim, 0.6)) !important;
   }
 
   /* The same, where the dimming is a popup's own shadow, reaching past the window (content.js, dimByShadow). */
-  html[data-nightread] [data-nightread-cast]:not([data-nightread-fix="flip"]) {
+  html:root[data-nightread] [data-nightread-cast]:not([data-nightread-fix="flip"]) {
     box-shadow: var(--nightread-cast) !important;
   }
 
   /* The same, where ::before or ::after draws that backdrop. */
-  html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::before,
-  html[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::after {
+  html:root[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::before,
+  html:root[data-nightread] [data-nightread-fix="dims"]:not(#nr#nr)::after {
     background-color: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important;
   }
 
   /* A page whose <body> draws its dark backdrop with ::before or ::after: charcoal instead. */
-  html[data-nightread] > body[data-nightread-fix="curtain"]:not(#nr#nr)::before,
-  html[data-nightread] > body[data-nightread-fix="curtain"]:not(#nr#nr)::after {
+  html:root[data-nightread] > body[data-nightread-fix="curtain"]:not(#nr#nr)::before,
+  html:root[data-nightread] > body[data-nightread-fix="curtain"]:not(#nr#nr)::after {
     background: #fff !important;
   }
 
   /* A dark block that can't be kept as designed, because it holds something fixed to the
      window that a filter would trap: its colour gives way to the page's charcoal. */
-  html[data-nightread] [data-nightread-fix="cleared"]:not(#nr#nr) {
+  html:root[data-nightread] [data-nightread-fix="cleared"]:not(#nr#nr) {
     background: #fff !important;
   }
 
   /* A picture's own filter raises it over placed things that come before it in the page;
      those are raised a step too (content.js, keepAbove). */
-  html[data-nightread] [data-nightread-over]:not([data-nightread-lift]) {
+  html:root[data-nightread] [data-nightread-over]:not([data-nightread-lift]) {
     z-index: 1 !important;
   }
 
   /* A flipped block is drawn as one flat layer. Where something inside it was raised above
      the rest of the page (an open menu below a dark header, a headline over a picture that
      comes later), content.js gives the block that layer, so it doesn't sink under the page. */
-  html[data-nightread] [data-nightread-fix="flip"][data-nightread-lift] {
+  html:root[data-nightread] [data-nightread-fix="flip"][data-nightread-lift] {
     z-index: var(--nightread-z) !important;
   }
-  html[data-nightread] [data-nightread-fix="flip"][data-nightread-lift="still"] {
+  html:root[data-nightread] [data-nightread-fix="flip"][data-nightread-lift="still"] {
     position: relative !important;
   }
 
   /* Something the page put behind everything from inside a flipped block, which now holds it in:
      cut off where the block ends (content.js, keepBehind). */
-  html[data-nightread] [data-nightread-behind] {
+  html:root[data-nightread] [data-nightread-behind] {
     clip-path: var(--nightread-cut) !important;
   }
 
   /* A card that reaches into the flipped block before it, held above that block's filter
      (content.js, keepNextAbove). Unlike a position, this moves nothing inside the card. */
-  html[data-nightread] [data-nightread-above] {
+  html:root[data-nightread] [data-nightread-above] {
     isolation: isolate !important;
   }
 }

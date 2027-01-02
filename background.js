@@ -89,7 +89,7 @@ const UNKNOWN = { ink: false, clear: 1 };
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_PLAIN_BYTES = 200 * 1024;
 const MAX_PAGE_BYTES = 3 * 1024 * 1024;
-const MAX_SVG_BYTES = 400 * 1024;
+const MAX_SVG_BYTES = 1024 * 1024; // (the hills behind many schools' Aspen sign-ins take 529 KB)
 const MAX_GIF_START = 1536 * 1024; // enough of an enormous animation to see its first picture
 const MAX_MS = 8000;
 const MAX_AT_ONCE = 6;
@@ -149,7 +149,7 @@ async function measure(url, whole) {
     if (!jpeg && !svg && !(whole !== 'svg' && /^image\/(png|webp|gif|avif)/.test(type))) return UNKNOWN;
     // A JPEG too big to be a plain backdrop is a photo: stop there.
     let most = svg ? MAX_SVG_BYTES : !jpeg ? MAX_BYTES : whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES;
-    const tooBig = jpeg ? { ...opaque, unread: true, ...jpegSize(first.value || []) } : /^image\/gif/.test(type) ? { ...UNKNOWN, unread: true } : UNKNOWN;
+    const tooBig = svg ? { ...UNKNOWN, big: true } : jpeg ? { ...opaque, unread: true, ...jpegSize(first.value || []) } : /^image\/gif/.test(type) ? { ...UNKNOWN, unread: true } : UNKNOWN;
     // (The start of a big animation holds its first picture: evereve.com's opening section.)
     const length = res.headers.get('content-length');
     const start = !!whole && /^image\/gif/.test(type) && (!length || +length > most);
