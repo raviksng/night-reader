@@ -132,6 +132,18 @@ Found in batch 1 (2 January 2027, 119 pages of 41 sites drawn by lot), not fixed
   sent one to a sign-in, store.playstation.com showed one an error notice; music.amazon.com has two designs and hands them out by lot) and a
   header that comes and goes on scrolling (www.shop.starbucks.com/pages/blog).
 
+Found in batch 2 (2 January 2027, 120 pages of 44 sites), not fixed:
+- od.bkc.psu.edu: a washed-out photo of pencils behind its whole sign-in page is only dimmed, and the page stays light grey. Its middle is white,
+  but the pencils along its foot are a photo, and would come out as a negative.
+- tires.costco.com/Bridgestone_tires, photo.walgreens.com/store/mugs-and-drinkware, athleta.gap.com/browse/sale/all-sale and a product page
+  of www.aloyoga.com: banners and product photos on white, as in batch 1.
+- bit.ly: the picture of its own app, light as designed, is taken for a drawing on white and goes dark with the page. Every word in it can be read.
+- athleta.gap.com (passes): its sign-up popup stays light. The page behind the popup's dimming counts as dark already, so the test doesn't ask.
+- www.alaskaair.com (passes) showed a check for being human ("Enter the characters seen in the image") and was judged as a page: such a check
+  isn't recognised by its words yet.
+- False alarms, 3 of 11 failing pages: the dotted decorations of garlandisd.net, in one pale colour, go dark with the page as they are meant to;
+  a card lying over them keeps the test from seeing that they are drawings.
+
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
   Every word can be read.
