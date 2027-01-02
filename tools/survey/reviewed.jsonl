@@ -1,0 +1,23 @@
+{"batch": 1, "page": "https://montebellousd.instructure.com", "real": true, "cause": "white ground drawn as a picture is only dimmed"}
+{"batch": 1, "page": "https://oldnavy.gap.com/browse/todays-deals/for-fam-1", "real": true, "cause": "grid of product photos on white stays bright"}
+{"batch": 1, "page": "https://store.playstation.com/en-us/concept/10002861", "real": false, "cause": "the site sent one browser an error notice"}
+{"batch": 1, "page": "https://submit.jotform.com/ai/chatbot-for-wordpress/", "real": true, "cause": "dark words on a block that went dark, over a picture that is kept"}
+{"batch": 1, "page": "https://unemployment.cmt.ohio.gov", "real": true, "cause": "white ground drawn as a picture is only dimmed"}
+{"batch": 1, "page": "https://unemployment.cmt.ohio.gov/interstate_info.html", "real": true, "cause": "white ground drawn as a picture is only dimmed"}
+{"batch": 1, "page": "https://word.cloud.microsoft", "real": true, "cause": "grid of light pictures (previews of documents) stays bright"}
+{"batch": 1, "page": "https://word.cloud.microsoft/create/en/document-editor/", "real": true, "cause": "light picture under the page's words is only dimmed"}
+{"batch": 1, "page": "https://www.apple.com", "real": true, "cause": "light picture under the page's words is only dimmed"}
+{"batch": 1, "page": "https://www.apple.com/airpods-5/", "real": true, "cause": "menu fixed to the top, over a blurred see-through ground, stays dark"}
+{"batch": 1, "page": "https://www.archives.gov/frc/", "real": true, "cause": "dark blue foot turned light under its white words"}
+{"batch": 1, "page": "https://www.archives.gov/locations", "real": true, "cause": "dark blue foot turned light under its white words"}
+{"batch": 1, "page": "https://www.gradescope.com", "real": true, "cause": "light picture under the page's words is only dimmed"}
+{"batch": 1, "page": "https://www.hudl.com", "real": true, "cause": "white section further down a page that begins dark stays white"}
+{"batch": 1, "page": "https://www.shop.starbucks.com/collections/all-goods", "real": true, "cause": "grid of product photos on white stays bright"}
+{"batch": 1, "page": "https://www.shop.starbucks.com/pages/blog", "real": false, "cause": "a header that comes and goes"}
+{"batch": 1, "page": "https://www.texaslottery.com", "real": true, "cause": "light cards stay light"}
+{"batch": 1, "page": "https://www.threads.com", "real": true, "cause": "faint words behind a popup's dimming vanish"}
+{"batch": 1, "page": "https://www.threads.com/@jscalzi", "real": true, "cause": "faint words behind a popup's dimming vanish"}
+{"batch": 1, "page": "https://www.threads.com/@kitreynolds", "real": true, "cause": "faint words behind a popup's dimming vanish"}
+{"batch": 1, "page": "https://www.threads.com/search", "real": true, "cause": "faint words behind a popup's dimming vanish"}
+{"batch": 1, "page": "https://www.youtube.com/channel_memberships", "real": false, "cause": "one browser was sent to a sign-in page"}
+{"batch": 1, "page": "passes", "n": 10, "missed": 1, "note": "mtsac.instructure.com: the photo behind its sign-in card is gone; the test does not look for that"}

@@ -53,15 +53,22 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - A scheduled task works on this repository too, every three hours (1:23, 4:23 ... 22:23 Pacific). It leaves the extension's code alone if someone pushed in the last 30 minutes, so push often.
 
 ## Where things stand
-- Build in `next`: 320 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
+- Build in `next`: 332 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the Mac (2 January 2027, about 09:30 UTC)
-The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count either:
+## From the Mac (2 January 2027, 10:15 UTC)
+The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count:
 looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
-that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now. Batch 1 was done again on build 391118c5
-(before any fix): 22 of 119 pages fail, 14 of 41 sites. Its pictures are in `/tmp/night-reader-survey/keep/b1` on the Mac.
+that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now.
+- Batch 1, first try on build 391118c5: 22 of 119 pages fail (18.5%), 14 of 41 sites. By eye: 3 of the 22 are false alarms, 1 of 10 passing pages has a fault the test can't see (`reviewed.jsonl`).
+- The same pages on build c265d2c1, after fixing: 15 of 119 (12.6%), 9 of 41 sites. Fixed: montebellousd.instructure.com, unemployment.cmt.ohio.gov (2 pages),
+  www.archives.gov (2 pages), www.texaslottery.com, and a dark page that was taken for a light one (music.amazon.com's podcasts, by lot). login.aol.com fails now
+  for another advertisement than before, a pale drawing with words on it; no fix made it worse.
+- What is left of batch 1 is in `README.md` under "Found in batch 1": light pictures under the page's words that are only dimmed (www.apple.com's first page among them), grids of
+  light pictures, www.threads.com's words behind a popup, www.hudl.com's white sections.
+- 332 checks pass; on a long page the build takes 1.01 times the time of 1.4.6. The pictures are in `/tmp/night-reader-survey/keep/b1` and `b1-after` on the Mac.
+- Next: batch 2 (`--batch 2 --pages 100 --keep b2`).
 
 ## From the scheduled task (2 January 2027, 08:40 UTC)
 In `next` now, with 320 checks: dark people and products cut out of a photo are no negatives any more, www.microsoft.com's black cards, quick-link icons and "Back to top" stay
