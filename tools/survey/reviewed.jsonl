@@ -21,3 +21,15 @@
 {"batch": 1, "page": "https://www.threads.com/search", "real": true, "cause": "faint words behind a popup's dimming vanish"}
 {"batch": 1, "page": "https://www.youtube.com/channel_memberships", "real": false, "cause": "one browser was sent to a sign-in page"}
 {"batch": 1, "page": "passes", "n": 10, "missed": 1, "note": "mtsac.instructure.com: the photo behind its sign-in card is gone; the test does not look for that"}
+{"batch": 2, "page": "https://athleta.gap.com/browse/sale/all-sale", "real": true, "cause": "grid of product photos on white stays bright"}
+{"batch": 2, "page": "https://bit.ly", "real": true, "cause": "a screenshot of a light app, taken for a drawing, comes out as a negative"}
+{"batch": 2, "page": "https://bufordcityschools.instructure.com", "real": true, "cause": "light texture drawn as a picture behind the whole page is only dimmed"}
+{"batch": 2, "page": "https://garlandisd.net/about/board-trustees/board-meetings", "real": false, "cause": "a dotted decoration in one colour turns with the page, as it is meant to"}
+{"batch": 2, "page": "https://garlandisd.net/calendars", "real": false, "cause": "a dotted decoration in one colour turns with the page, as it is meant to"}
+{"batch": 2, "page": "https://garlandisd.net/privacy-policy", "real": false, "cause": "a dotted decoration in one colour turns with the page, as it is meant to"}
+{"batch": 2, "page": "https://od.bkc.psu.edu", "real": true, "cause": "light picture under the page's words is only dimmed"}
+{"batch": 2, "page": "https://photo.walgreens.com/store/mugs-and-drinkware", "real": true, "cause": "grid of product photos on white stays bright"}
+{"batch": 2, "page": "https://tires.costco.com/Bridgestone_tires", "real": true, "cause": "light picture under the page's words is only dimmed"}
+{"batch": 2, "page": "https://www.aloyoga.com/products/a1229u-alo-recovery-low-boot-rich-chestnut", "real": true, "cause": "large product photos on a light ground stay bright"}
+{"batch": 2, "page": "https://www.bufordcityschools.org/apps/form/BCStranscriptrequest", "real": true, "cause": "light texture drawn as a picture behind the whole page is only dimmed"}
+{"batch": 2, "page": "passes", "n": 10, "missed": 1, "note": "athleta.gap.com: its sign-up popup stays light; the page behind its dimming counts as dark already, so the test does not ask. (www.alaskaair.com showed a human check and was judged as a page.)"}
