@@ -3,6 +3,8 @@
 import json, os, random, collections
 H = os.path.dirname(os.path.abspath(__file__))
 def lines(f): return [json.loads(l) for l in open(H + '/' + f) if l.strip()] if os.path.exists(H + '/' + f) else []
+JUDGE = 2 # (see run.mjs: results of an older test can't be compared, and don't count)
+def counts(x): return x.get('judge', 0) >= JUDGE or ('judge' not in x and x['at'] >= '2027-01-02T07:59Z')
 def pages(x): # every page of one site that could be tested: (address, failed?)
     return [(x['url'], x['home'] == 'fail')] + [(i['url'], i['verdict'] == 'fail') for i in x.get('inner', []) if i['verdict'] in ('pass', 'fail')] if x.get('pages') else []
 def rate(sites): # share of pages that fail, and where it lies in 95 of 100 draws (sites are drawn, not pages: pages of one site fail together)
@@ -13,7 +15,7 @@ def rate(sites): # share of pages that fail, and where it lies in 95 of 100 draw
         d = [f for p in r.choices(P, k=len(P)) for f in p]; D.append(sum(d) / len(d))
     D.sort(); return {'pages': n, 'bad': sum(map(sum, P)), 'sites': len(P), 'badSites': sum(any(p) for p in P), 'low': round(100 * D[50], 1), 'high': round(100 * D[1949], 1)}
 def batches():
-    R, C = lines('results.jsonl'), lines('control.jsonl'); seen = {(v['batch'], v['page']): v for v in lines('reviewed.jsonl')}; out = []
+    R, C = [x for x in lines('results.jsonl') if counts(x)], lines('control.jsonl'); seen = {(v['batch'], v['page']): v for v in lines('reviewed.jsonl')}; out = []
     for k in sorted({x['batch'] for x in R if x.get('batch')}):
         first = {}; later = {}; old = {}
         for x in R:
