@@ -91,6 +91,8 @@ const PAGES = {
   '/pseudo-part.html': () => page(`<section id=pp><h2 id=besidepseudo style="position:relative;margin:0;padding:60px 0 0 20px;width:420px;color:#0a1551">Headline beside the photo</h2></section>${text(10)}`, '#pp{position:relative;height:500px;overflow:hidden}#pp::before{content:"";position:absolute;left:500px;top:0;width:1400px;height:500px;background:url(/fixtures/photo.jpg) 0 0/100% 100% no-repeat}'),
   // A narrow card whose ground is a smooth pale picture, with words on it (www.texaslottery.com's results).
   '/soft-card.html': () => page(`<div id=softcard style="width:300px;height:400px;padding:20px;background:url(/fixtures/backdrop-soft.jpg) center/cover"><b id=softwords>Results for the morning draw</b><p>8 8 3 0</p></div>${text(10)}`),
+  // A light texture, the same all over, stretched behind the whole window (www.bufordcityschools.org's linen).
+  '/light-linen.html': () => page(`<div id=linen style="position:fixed;top:0;left:0;right:0;bottom:0;background:url(/fixtures/light-texture.png?linen) 0 0/cover"></div><div style="position:relative;width:420px;margin:150px auto"><h2 id=linenwords>Login shortcuts</h2><input><input></div>`, 'body{margin:0}'),
   '/nested.html': () => page(`<div style="position:relative;height:500px;background:url(/fixtures/bright.jpg) center/cover"><div id=ncard style="position:relative;background:#fff;width:400px;margin:0 80px;padding:40px"><button id=nred style="background:#c00;color:#fff;width:200px;height:46px;border:0">Sign in</button></div></div>${text(20)}`, 'body{margin:0}'),
   '/school.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/fixtures/bright.jpg) center/cover;min-height:900px}'),
   '/school-photo.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school2>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/big-photo.jpg) center/cover;min-height:900px}'),
@@ -1111,6 +1113,9 @@ await readable('and the words beside that photo can be read', 'besidepseudo');
 await tab.goto(A + '/soft-card.html'); await sleep(3500);
 check('pages', 'a narrow card on a smooth pale picture goes dark with the page', (await fix('softcard')) !== 'flip' && (await shade('softcard')) < 0.3, `treated as ${await fix('softcard')}, brightness ${(await shade('softcard')).toFixed(2)}`);
 await readable('and its words can be read', 'softwords');
+await tab.goto(A + '/light-linen.html'); await sleep(3500);
+check('pages', 'a light texture stretched behind the whole window goes dark with the page', (await fix('linen')) !== 'flip' && (await shade('linen')) < 0.3, `treated as ${await fix('linen')}, brightness ${(await shade('linen')).toFixed(2)}`);
+await readable('and the words over it can be read', 'linenwords');
 await tab.goto(A + '/white-ground.html?things'); await sleep(3500);
 check('pages', "white things photographed on white stay as designed under a page's words", (await fix('panel')) === 'flip', `treated as ${await fix('panel')}`);
 await tab.goto(A + '/film-below.html'); await sleep(4500);

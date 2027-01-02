@@ -3220,7 +3220,8 @@
     const underWords = box.width >= innerWidth * 0.6 && box.height >= 300 && el.textContent.trim().length >= 400;
     if (!underWords && !fillsWindow(box)) return false;
     const facts = imageInfo(url, el, true);
-    return !!facts && facts.bare >= 0.97;
+    // (Or a light texture, the same all over: www.bufordcityschools.org's linen behind the whole page.)
+    return !!facts && (facts.bare >= 0.97 || (!!facts.even && facts.glare >= 0.95));
   };
 
   // A bar of a menu drawn as a dark picture, as long as the bar or repeated along it.

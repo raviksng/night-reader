@@ -182,6 +182,8 @@
   // them apart: a pattern is spread over most of the picture, or is nothing but thin lines; a thing that was
   // photographed lies in one place, and its shades run into each other.
   // glare = the share of it that is close to white.
+  // even = every one of 8 by 8 parts of it is as bright as every other, to within 8 of 255: a texture (linen, paper, noise) is, a
+  // photo of anything is not.
   // bare = the share of its middle (all but a tenth along each edge) that is as good as pure white: a white panel or sheet
   // drawn as a picture has its border and shadow at the edges and nothing inside; a thing photographed on white lies in the middle.
   // dusk = the share of it that would come out light if it were turned with the page;
@@ -213,6 +215,8 @@
     let light = 0; // summed brightness
     let white = 0; // samples close to white
     let blank = 0; // samples as good as pure white
+    const partSum = new Float64Array(64); // summed brightness of each of 8 by 8 parts of the picture
+    const partSize = new Uint32Array(64);
     let inside = 0; // samples away from the picture's edges
     let empty = 0; // those of them that are as good as pure white
     let dusk = 0; // samples darker than mid-tone
@@ -227,6 +231,9 @@
       const brightness = 0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]];
       light += brightness;
       if (brightness > 0.58 && data[i + 3] >= 128) white++;
+      const part = Math.min(7, Math.floor(Math.floor(i / 4 / side) * 8 / side)) * 8 + Math.min(7, Math.floor(((i / 4) % side) * 8 / side));
+      partSum[part] += data[i] + data[i + 1] + data[i + 2];
+      partSize[part]++;
       const middle = (i / 4) % side >= side * 0.1 && (i / 4) % side < side * 0.9 && i / 4 >= side * Math.floor(side * 0.1) && i / 4 < side * Math.ceil(side * 0.9);
       if (middle) inside++;
       if (Math.min(data[i], data[i + 1], data[i + 2]) >= 243 && data[i + 3] >= 250) {
@@ -256,6 +263,7 @@
         if (brightness < 0.1) dark++;
       }
     }
+    const partShade = [...partSum].map((sum, k) => (partSize[k] ? sum / partSize[k] / 3 : -99));
     const mainInks = [...inks.values()].sort((a, b) => b - a).slice(0, 3).reduce((sum, n) => sum + n, 0);
     const many = tones.size >= MANY_SHADES && solid > 0 && edges <= solid * 0.25;
     return {
@@ -268,6 +276,7 @@
       soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5 && darkest >= 170,
       glare: white / total,
       bare: inside ? empty / inside : 0,
+      even: solid === total && Math.max(...partShade) - Math.min(...partShade) <= 8,
       deep: solid >= total * 0.9 && light / total < 0.42,
       gloom: solid >= total * 0.5 && light / total < 0.1,
       chalk: clear >= total * 0.15 && solid > 0 && white >= solid * 0.6,
@@ -3612,7 +3621,8 @@
         const underWords = box.width >= innerWidth * 0.6 && box.height >= 300 && el.textContent.trim().length >= 400;
         if (!underWords && !fillsWindow(box)) return false;
         const facts = imageInfo(url, el, true);
-        return !!facts && facts.bare >= 0.97;
+        // (Or a light texture, the same all over: www.bufordcityschools.org's linen behind the whole page.)
+        return !!facts && (facts.bare >= 0.97 || (!!facts.even && facts.glare >= 0.95));
       };
 
       // A bar of a menu drawn as a dark picture, as long as the bar or repeated along it.
