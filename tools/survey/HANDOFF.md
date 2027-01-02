@@ -133,3 +133,8 @@ Somebody pushed every half hour, so the extension's code was left alone. `git ap
   light as well. Product photos (oldnavy.gap.com, www.aloyoga.com) aren't dimmed by any rule and stay as bright as before. What to do with those is Ravi's call; he is asked.
 - **Against the version in the stores the work does show.** Batch 4 on 1.4.6 (`control-1.4.6.jsonl`): 25 of 118 pages fail, against 13 of 119 on build cffbc6ec. 14 pages fail on 1.4.6 only, 2 on the newer
   build only. Seven of the 25 are pages known for false alarms (www.airtable.com, www.zoho.com, yandex.com), and so are 8 of the 13. The Mac needn't do any comparison.
+
+## From the scheduled task (2 January 2027, 13:20 UTC)
+- 67 new sites, the most visited ones not tested with their inner pages yet, on build a6886df2: 51 pass, 14 fail, 2 could not be tested.
+- **Being looked into here, so please leave them:** dark words that stay dark on charcoal on www.surveymonkey.com/learn/, www.ixl.com/social-studies and www.att.com, and light words on a
+  light picture on www.usps.com/250/. If somebody has pushed in the 30 minutes before they are done, they come as `ready.patch` again, not in the build.
