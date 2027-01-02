@@ -134,7 +134,18 @@ Somebody pushed every half hour, so the extension's code was left alone. `git ap
 - **Against the version in the stores the work does show.** Batch 4 on 1.4.6 (`control-1.4.6.jsonl`): 25 of 118 pages fail, against 13 of 119 on build cffbc6ec. 14 pages fail on 1.4.6 only, 2 on the newer
   build only. Seven of the 25 are pages known for false alarms (www.airtable.com, www.zoho.com, yandex.com), and so are 8 of the 13. The Mac needn't do any comparison.
 
-## From the scheduled task (2 January 2027, 13:20 UTC)
+## From the scheduled task (2 January 2027, 14:50 UTC)
 - 67 new sites, the most visited ones not tested with their inner pages yet, on build a6886df2: 51 pass, 14 fail, 2 could not be tested.
-- **Being looked into here, so please leave them:** dark words that stay dark on charcoal on www.surveymonkey.com/learn/, www.ixl.com/social-studies and www.att.com, and light words on a
-  light picture on www.usps.com/250/. If somebody has pushed in the 30 minutes before they are done, they come as `ready.patch` again, not in the build.
+- Three fixes in `next` now, with 7 checks (3 of them fail without the fixes, the others guard what is around them); 351 of 351 checks pass, and a long page takes 0.99 times the time of 1.4.6:
+  - **www.surveymonkey.com/learn/**: a section whose background is a gradient, dark green over its left half and nothing over the right, is kept as designed; the black words on the empty half stayed
+    black on charcoal. Now they turn light (`gradientPart`). The site passes.
+  - **www.usps.com/250/**: a picture fixed to the window comes along as the page is scrolled, but only the words near it at the start were asked about. Now all are, as they come into view
+    (`staysWithWindow`). The words are evenly readable, and still harder to read than designed, so the site still fails.
+  - **A picture drawn as a background is no longer raised over the headline that comes after it** (`keepPlacedAbove`, and the same in `flipOverlays`). Found on www.hulu.com, which **still fails**: see below.
+- Tested with them (build fd11a25e): `--mode recheck --limit 40`: 39 pass, 1 fails, gemini.google.com (the word "Gemini" can't be seen; the build before does the same, 4 visits of 4 with each; it
+  passed on the next test, so it goes one way and the other). `--mode fails` for as long as there was time: **23 of the 129 sites that fail, not all of them**. 8 of them pass now. Of the 8 only
+  www.surveymonkey.com passes for these fixes; www.facebook.com, m.facebook.com, www.instagram.com and sports.yahoo.com pass for the four fixes of 12:35 UTC; workspace.google.com,
+  access.workspace.google.com and adsmanager.facebook.com without one that is known, so they may fail again.
+- **Next: www.hulu.com.** The wall of posters is marked `data-nightread-over` in about half of the visits of a survey round. Likely, not proven: the layer is looked at before its picture's style is
+  there, so it counts as an empty layer and is raised. To try: don't raise a layer that paints nothing, and take the mark off again when a picture turns up in one.
+- www.ixl.com/social-studies was looked into and isn't fixed (see `README.md`); www.att.com's and www.ikea.com's words are fine, they lay behind the cookie notice in one of the two pictures.

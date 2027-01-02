@@ -1508,6 +1508,7 @@
       if (dim) {
         if (dim === 'scrim' && !scrimColour.has(el)) scrimColour.set(el, withGradient(bg, image));
         if (dim !== fixOf(el)) pending.set(el, dim);
+        notePart(el, dim === 'flip' && !empty ? gradientPart(style, layer) : null);
         return;
       }
     }
@@ -1526,6 +1527,7 @@
         const kept = mustNotFlip(el) ? 'scrim' : 'flip';
         if (kept === 'scrim') scrimColour.set(el, [0, 0, 0, Math.min(0.85, Math.max(0.35, ...coloursIn(image).map((c) => c[3])))]);
         if (fixOf(el) !== kept) pending.set(el, kept);
+        notePart(el, kept === 'flip' ? gradientPart(style, b) : null);
         return;
       }
     }
@@ -1656,7 +1658,7 @@
         !photo && image === 'none' && bg[3] > 0.3 && isDark(bg) ? 'scrim' : null;
       if (fix) scrimColour.set(el, bg);
     }
-    if (photo) notePart(el, fix === 'flip' ? drawnPart(el, style, box, imageInfo(imageUrl, el)) : null);
+    if (photo || partlyDrawn.has(el)) notePart(el, photo && fix === 'flip' ? drawnPart(el, style, box, imageInfo(imageUrl, el)) : null);
     // Whatever is laid over a block kept dark (a transparent menu on a dark banner) goes with it.
     if (cutOut && !cutOuts.has(el)) rereadLightText(box);
     if (photo) cutOut ? cutOuts.add(el) : cutOuts.delete(el);
@@ -1925,8 +1927,9 @@
           if ((+es.zIndex || 0) !== 0 || e.hasAttribute(OVER)) continue;
           if (across < 6 || down < 6 || !e.checkVisibility()) continue;
           // A picture behind this one, or an empty band of colour (raised, it would cover the card that
-          // comes later: passport.amazon.jobs).
-          if (!e.textContent.trim() && across * down > b.width * b.height * 0.5 && (e.querySelector('img, video') || paintedColour(es)[3] > 0.9)) continue;
+          // comes later: passport.amazon.jobs). (The picture may be drawn as a background: the wall of posters on
+          // www.hulu.com, behind the blue strip at its foot, came to lie over the headline, the prices and the buttons.)
+          if (!e.textContent.trim() && across * down > b.width * b.height * 0.5 && (e.querySelector('img, video') || es.backgroundImage.includes('url(') || paintedColour(es)[3] > 0.9)) continue;
           overPending.add(e);
         }
       }
@@ -2119,6 +2122,31 @@
     }
     return null;
   }
+  // The same for a gradient that is a solid colour over one part of its block and nothing over the rest, with a straight cut in
+  // between: www.surveymonkey.com's "Survey best practices", dark green on the left, and dark words beside it on the page.
+  // (`clear`: nothing is drawn beside it, so what the words lie on there may still be a picture from elsewhere.)
+  function gradientPart(style, box) {
+    const image = style.backgroundImage;
+    if (!image.startsWith('linear-gradient(') || image.includes('url(') || image.indexOf('gradient(') !== image.lastIndexOf('gradient(') || toRGBA(style.backgroundColor)[3] > 0.1 || !coversBox(style)) return null;
+    const alphas = coloursIn(image).map((c) => c[3]);
+    if (!alphas.some((a) => a >= 0.9) || !alphas.some((a) => a < 0.05)) return null;
+    for (const across of [true, false]) {
+      const long = across ? box.width : box.height;
+      const at = (share) => gradientAt(style, box, box.left + box.width * (across ? share : 0.5), box.top + box.height * (across ? 0.5 : share))?.[3] ?? 0.5;
+      const drawn = at(0.01) >= 0.9;
+      if (drawn ? at(0.99) >= 0.05 : at(0.01) >= 0.05 || at(0.99) < 0.9) continue;
+      let [low, high] = [0.01, 0.99];
+      while ((high - low) * long > 2) (at((low + high) / 2) >= 0.5) === drawn ? (low = (low + high) / 2) : (high = (low + high) / 2);
+      // (Fading out it is no cut, and with a slant it isn't the same at both edges.)
+      const edge = [low - 8 / long, high + 8 / long];
+      const far = (share, side) => gradientAt(style, box, box.left + box.width * (across ? share : side), box.top + box.height * (across ? side : share))?.[3] ?? 0.5;
+      if (![0.02, 0.5, 0.98].every((side) => (drawn ? far(edge[0], side) >= 0.9 && far(edge[1], side) < 0.05 : far(edge[0], side) < 0.05 && far(edge[1], side) >= 0.9))) return null;
+      const cut = Math.round(low * long);
+      const [from, to] = drawn ? [0, cut] : [cut, long];
+      return across ? { left: from, top: 0, right: to, bottom: box.height, clear: true } : { left: 0, top: from, right: box.width, bottom: to, clear: true };
+    }
+    return null;
+  }
   function notePart(el, part) {
     if (JSON.stringify(part) === JSON.stringify(partlyDrawn.get(el) || null)) return;
     part ? partlyDrawn.set(el, part) : partlyDrawn.delete(el);
@@ -2142,7 +2170,7 @@
         const t = wordsBox(el);
         const x = t.left + t.width / 2 - b.left;
         const y = t.top + t.height / 2 - b.top;
-        return x < part.left || x > part.right || y < part.top || y > part.bottom;
+        return (x < part.left || x > part.right || y < part.top || y > part.bottom) && !(part.clear && overPicture(el, fixOf));
       }
       if (a !== el && fixOf(a) === 'flip') return false;
       const s = getComputedStyle(a);
@@ -2255,6 +2283,15 @@
     if (pictureShows.get(media) === shows) return;
     pictureShows.set(media, shows);
     rereadLightText(m);
+    // One fixed to the window comes along as the page is scrolled, so all words of the page may come to lie on it
+    // (www.usps.com/250/, blue stars behind a page many windows high): each is asked about when it is seen.
+    if (staysWithWindow(media) && document.body) {
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n, i = 0; i < MAX_UNSEEN && (n = walk.nextNode()); i++) {
+        const p = n.parentElement;
+        if (p && n.data.trim() && !SKIP_TAGS.test(p.tagName) && !media.contains(p)) askWhenSeen(p);
+      }
+    }
     // Dark words over a film that only now began to show (the "Home" tile on www.apple.com) are read again too. (What
     // lies over a picture is found from the picture: flipOverlays.)
     if (media.tagName !== 'VIDEO') return;
@@ -2303,6 +2340,10 @@
     let b = boxes.get(p);
     if (!b) boxes.set(p, (b = p.getBoundingClientRect()));
     return b;
+  };
+  const staysWithWindow = (p) => {
+    for (let a = p, n = 0; a && a !== document.body && a !== root && n < 6; a = composedParent(a), n++) if (getComputedStyle(a).position === 'fixed') return true;
+    return false;
   };
   function overBigPicture(el) {
     if (!bigPictures.size) return false;
@@ -2917,7 +2958,7 @@
       if (!(child.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
       for (let b = media; b && !b.contains(child); b = composedParent(b)) if (getComputedStyle(b).position !== 'static') return; // on top by design
       // (A picture as large as this one, with no words in it, is behind it: garmin.com's first card.)
-      if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect(), child) > m.width * m.height * 0.5 && child.querySelector('img, video')) return;
+      if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect(), child) > m.width * m.height * 0.5 && (child.querySelector('img, video') || style.backgroundImage.includes('url('))) return;
       overPending.add(child);
     };
     const shielded = (child) => isShielded(media, child, fixOf);

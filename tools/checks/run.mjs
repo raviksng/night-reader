@@ -430,6 +430,14 @@ const PAGES = {
   '/white-pill.html': () => page(`<section id=pillblock style="position:relative;background:#000;color:#fff;padding:60px;height:400px"><h1>White words on black</h1><div style="position:relative;z-index:5;width:380px;height:64px;line-height:64px;color:#000"><span id=onpill style="margin-left:24px">Featured</span> <svg id=pillmark width=24 height=24 viewBox="0 0 24 24" fill=none><path d="M4 8L12 16L20 8" stroke="#000" stroke-width=3 /></svg><div id=pill style="position:absolute;inset:0;z-index:-1;background:#fff;border-radius:12px"></div></div></section>${text(20)}`, 'body{padding:0}'),
   // A dark photo that a ::before draws along the top of a page many windows high (sports.yahoo.com).
   '/top-photo.html': () => page(`<div id=topphoto><h1 id=ontop style="position:relative;z-index:2;color:#fff;margin:0;padding:60px 40px">White words on the photo</h1><div style="position:relative;z-index:2;background:#fff;margin:0 40px;padding:20px">${text(20)}</div><div style="position:relative;z-index:2;margin-top:700px;padding:0 40px"><h2 id=belowphoto>Dark words further down</h2>${text(150)}</div></div>`, 'body{padding:0}#topphoto{position:relative;background:#eef2fb;min-height:3600px}#topphoto::before{content:"";position:absolute;left:0;top:0;width:100%;height:700px;z-index:1;background:url(/fixtures/sunset.jpg) 50% 0/cover no-repeat}'),
+  // A dark colour over the left half of a block only, a gradient with a straight cut, and dark words on the other half, where
+  // nothing is drawn (www.surveymonkey.com). In the second one a light photo lies under those words.
+  '/half-gradient.html': () => page(`<section id=halfblock style="position:relative;display:flex;height:330px;background:linear-gradient(to right,#0f2e21 50%,transparent 50%);color:#1e2124"><div style="width:50%;color:#fff"><h2 id=onhalf style="margin:60px 40px">Survey best practices</h2></div><div style="width:50%"><p id=besidehalf style="margin:60px 40px">Learn how to create surveys and collect responses</p></div></section><section id=halfphoto style="position:relative;height:330px;margin-top:20px;background:linear-gradient(90deg,#0f2e21 50%,transparent 50%);color:#1e2124"><img src=/fixtures/photo-light.jpg style="position:absolute;left:50%;top:0;width:50%;height:330px"><h2 style="position:relative;margin:0;padding:60px 40px;color:#fff">White words</h2><p id=halfonphoto style="position:absolute;left:56%;top:110px;margin:0;font-size:22px;font-weight:700">Dark words on the light photo</p></section>${text(20)}`, 'body{padding:0}'),
+  // A picture drawn as the background of a layer, behind a headline and a dark strip that come after it (www.hulu.com's wall of
+  // posters). One can see through it to the block's own dark colour, which comes from a style sheet that arrives a little later.
+  '/strip-on-picture.html': () => page(`<section id=wallblock style="position:relative;height:520px;color:#fff"><div><div id=wall style="position:absolute;inset:0;background:url(/fixtures/pattern-see-through.png)"></div></div><div style="position:relative;z-index:0;height:380px;padding:60px;box-sizing:border-box;text-align:center"><h1 id=onwall>Entertainment for every day</h1></div><div style="height:140px;background:linear-gradient(318deg,#0f495c,#0d3640 50%,#081420);padding:30px;box-sizing:border-box"><b id=onstrip>Save 38% per month</b></div></section>${text(20)}<script>setTimeout(() => { const s = document.createElement('style'); s.textContent = '#wallblock{background:linear-gradient(135deg,#231437,#2c385e 50%,#1f4e4b)}'; document.head.append(s); }, 1500)</script>`, 'body{padding:0}'),
+  // A light picture fixed to the window behind a page many windows high (www.usps.com/250/): it comes along as the page is scrolled.
+  '/fixed-picture.html': () => page(`<img src=/fixtures/photo-light.jpg style="position:fixed;left:0;top:0;width:100%;height:100vh;object-fit:cover;z-index:-1"><h1 id=onfixed>At the top of the page</h1><div style="height:2200px"></div><h2 id=laterfixed>Further down the page</h2><div style="height:900px"></div>`, 'body{background:none;color:#000}'),
   // A black button that isn't there until the page is scrolled, shown by an attribute nobody watches (www.microsoft.com's "Back to top").
   '/later-button.html': () => page(`<div id=totop style="position:fixed;right:20px;bottom:20px"><b id=topbutton style="display:block;background:#000;color:#fff;padding:12px 30px">Back to top</b></div>${text(20)}<script>setTimeout(() => { document.getElementById('totop').setAttribute('visible', ''); document.body.append(document.createElement('i')); }, 8000)</script>`, '#totop:not([visible]){display:none}'),
 };
@@ -1196,6 +1204,18 @@ check('pages', 'a dark photo drawn by a ::before along the top of a very high bl
 await readable('and the white words on it stay white', 'ontop');
 await tab.evaluate(() => document.getElementById('belowphoto').scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(1200);
 await readable('and the dark words below it turn light', 'belowphoto');
+
+await tab.goto(A + '/half-gradient.html'); await sleep(4500);
+await readable('dark words beside a dark colour that fills one half of their block turn light with the page', 'besidehalf');
+check('pages', 'that block is kept, and the white words on its dark half stay white', (await fix('halfblock')) === 'flip' && !(await fix('onhalf')), `block ${await fix('halfblock')}, words ${await fix('onhalf')}`);
+check('pages', 'and dark words there stay dark where they lie on a light photo', !(await fix('halfonphoto')), `treated as ${await fix('halfonphoto')}`);
+await tab.goto(A + '/strip-on-picture.html'); await sleep(5000);
+check('pages', 'a picture drawn as a background is not raised over the headline that comes after it', await tab.evaluate(() => { const r = document.getElementById('onwall').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).id === 'onwall'; }));
+await readable('and the white words on it can be read', 'onwall', 'onstrip');
+await tab.goto(A + '/fixed-picture.html'); await sleep(7000); // (until the page has settled: what lies far below is looked at after that)
+await readable('dark words on a light picture that is fixed to the window stay dark', 'onfixed');
+await tab.evaluate(() => document.getElementById('laterfixed').scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(1500);
+await readable('and so do those that are only scrolled onto it', 'laterfixed');
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

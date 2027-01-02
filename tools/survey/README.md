@@ -95,9 +95,6 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
-**Four fixes are ready but not in the build yet (2 January 2027): `ready.patch`.** They make the words of Facebook's sign-up page and of Facebook's and Instagram's policies readable
-again, and those of the menus on shopify.com, meta.com and Apple's AirPods page; what was tested and what is still to do is in `HANDOFF.md`, "four fixes are ready". Until it is in, these fail.
-
 Found by the first tests of whole pages (2 January 2027), not fixed yet:
 - messages.google.com and business.google.com: films on a nearly white ground stay glaring further down the page. They come from another
   site, and the browser doesn't let the page, or Night Reader, look at their pictures. (White films from the page's own site are dimmed.)
@@ -197,6 +194,24 @@ Found in batch 5 (2 January 2027, 119 pages of 40 sites), none of it looked into
 - www.usa.gov (2 pages) and www.ynet.co.il/plus: words on a see-through card over a photo, and over a bright picture that is dimmed, lose contrast.
 - False alarms, 4 of 15 failing pages: cursor.com and guard.io/faq (the two pictures show different parts of the page), www.coursera.org/degrees (two designs),
   aws.amazon.com/data/context/ (the names of firms in coloured lettering turn light with the page, as they are meant to).
+
+Found by the scheduled task in 72 more sites, the most visited ones not tested with their inner pages yet (2 January 2027, 12:25 to 13:20 UTC), not fixed:
+- www.hulu.com: in some visits its wall of posters lies over the headline, the prices and the buttons, and they can't be seen at all. The layer that holds the posters is raised in front of what
+  comes after it (`keepPlacedAbove`, marked `data-nightread-over`) and stays there. That is put right for a layer whose picture is there when it is looked at (a check has it), and www.hulu.com
+  still fails with it. It can be seen in a round of the survey in about half of the visits, and has not been seen in a browser that is opened alone.
+- www.usps.com/250/: black words on a blue picture that is fixed to the window and dimmed. They stay dark there since 2 January 2027 (before, they turned light and those on its pale left edge couldn't be
+  read), and still lose contrast all over.
+- gemini.google.com/image: the word "Gemini" at the top left, black on a white column, can't be seen: the block around it is kept as designed while the column goes dark. So with the build before as well. (It passed on the last test, and may fail again.)
+- www.ixl.com/social-studies: its heading and the two lines under it, on a pale sky, can hardly be read. The sky is a picture one can partly see through, over a pale green layer: the layer goes
+  dark, the picture is only dimmed, and what comes out is a mid green on which neither dark nor light words stand out. The picture would have to go dark with its layer, or the layer stay.
+- Light pictures under the page's words, only dimmed (as in batch 1): www.att.com and its offers, www.xbox.com/en-us/xbox-on-mobile, ring.com (2 pages), kinnser.net's sign-in, secure.therapservices.net.
+  Light pictures that fill the window: huggingface.co/enterprise (pictures of its own app), www.google.com.hk/services/ (a film).
+- www.costco.com/optical.html: a banner drawn as one picture, with its words in it, goes dark with the page, and so the glasses on it are a negative. Its words can be read.
+- www.deviantart.com, a page that is dark by design and left as it is: the white drawings of a lesson on drawing.
+- www.airbnb.com: counted as harder to read on its second window; nothing seen there by eye.
+- False alarms: words behind a cookie notice fixed to the window, in one of the two pictures only, as the pages were some lines apart (www.ikea.com, 3 pages, www.att.com, 2 pages); pages that show something
+  else at every visit (www.primevideo.com, www.polybuzz.ai, www.zearn.org's sign-in); the two pictures show different parts (www.homedepot.com/rebate-center/); logos on nothing, and soft white clouds on a
+  blue page, that keep their colours on charcoal (www.typing.com, 3 pages, www.starfall.com, 2 pages).
 
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
