@@ -270,6 +270,8 @@ function jpegSize(b) {
 // them apart: a pattern is spread over most of the picture, or is nothing but thin lines; a thing that was
 // photographed lies in one place, and its shades run into each other.
 // glare = the share of it that is close to white.
+// bare = the share of its middle (all but a tenth along each edge) that is as good as pure white: a white panel or sheet
+// drawn as a picture has its border and shadow at the edges and nothing inside; a thing photographed on white lies in the middle.
 // dusk = the share of it that would come out light if it were turned with the page;
 // massed = it is made of areas, not of lettering or thin lines.
 // lettering = a weaker form of ink, for wordmark banners only: dark lettering beside a
@@ -299,6 +301,8 @@ function pixelFacts(data) {
   let light = 0; // summed brightness
   let white = 0; // samples close to white
   let blank = 0; // samples as good as pure white
+  let inside = 0; // samples away from the picture's edges
+  let empty = 0; // those of them that are as good as pure white
   let dusk = 0; // samples darker than mid-tone
   let edges = 0; // samples where something drawn meets nothing
   const inks = new Map(); // the colours of everything else, roughly
@@ -311,8 +315,12 @@ function pixelFacts(data) {
     const brightness = 0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]];
     light += brightness;
     if (brightness > 0.58 && data[i + 3] >= 128) white++;
-    if (Math.min(data[i], data[i + 1], data[i + 2]) >= 243 && data[i + 3] >= 250) blank++;
-    else {
+    const middle = (i / 4) % side >= side * 0.1 && (i / 4) % side < side * 0.9 && i / 4 >= side * Math.floor(side * 0.1) && i / 4 < side * Math.ceil(side * 0.9);
+    if (middle) inside++;
+    if (Math.min(data[i], data[i + 1], data[i + 2]) >= 243 && data[i + 3] >= 250) {
+      blank++;
+      if (middle) empty++;
+    } else {
       const colour = (data[i] >> 5) * 64 + (data[i + 1] >> 5) * 8 + (data[i + 2] >> 5);
       inks.set(colour, (inks.get(colour) || 0) + 1);
       const at = i / 4;
@@ -347,6 +355,7 @@ function pixelFacts(data) {
     flat: rowsSame || columnsSame,
     soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5 && darkest >= 170,
     glare: white / total,
+    bare: inside ? empty / inside : 0,
     deep: solid >= total * 0.9 && light / total < 0.42,
     gloom: solid >= total * 0.5 && light / total < 0.1,
     chalk: clear >= total * 0.15 && solid > 0 && white >= solid * 0.6,

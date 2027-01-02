@@ -110,6 +110,14 @@ for cx in (540, 720):
     d.ellipse([cx - 14, 274, cx + 14, 326], fill=(8, 8, 8))
 white.save(out + 'white-things.jpg', quality=90)
 
+# A white panel drawn as a picture, as old sites set their words on: white, with a soft grey shadow along its foot and a
+# row of colour samples down its left edge, so that it is no strip of one colour and no drawing in a few plain colours.
+panel = Image.new('RGB', (1015, 805), 'white'); d = ImageDraw.Draw(panel)
+for k in range(40): d.line([(0, 804 - k), (1014, 804 - k)], fill=(150 + round(2.6 * k),) * 3)
+for k, c in enumerate([(200, 30, 40), (240, 140, 20), (250, 210, 40), (60, 160, 70), (30, 120, 200), (90, 60, 170), (120, 80, 50), (20, 20, 20)]):
+    d.rectangle([0, 40 + 80 * k, 70, 110 + 80 * k], fill=c)
+panel.save(out + 'white-panel.png')
+
 # Roughly what Night Reader's measure makes of each picture (the thresholds of pixelFacts).
 linear = [(c / 255 / 12.92) if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in range(256)]
 for name in sorted(os.listdir(out)):

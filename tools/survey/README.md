@@ -109,6 +109,25 @@ Found by the first tests of whole pages (2 January 2027), not fixed yet:
 - workspace.google.com/ai/business-transformation/ begins black and has white sections further down, which stay white (see tv.youtube.com).
 - www.android.com/auto/ opens with a photo of a bright sky over nearly the whole window. It is dimmed, and still too bright for the test.
 
+Found in batch 1 (2 January 2027, 119 pages of 41 sites drawn by lot), not fixed:
+- Light pictures under the page's words are only taken down by a quarter, so a third or more of the window stays light grey: the product tiles of
+  www.apple.com's first page, the opening picture of word.cloud.microsoft/create/en/document-editor/, the scanned sheet on www.gradescope.com, the
+  banners of tires.costco.com. Each holds a thing or a photo as well as its white, so turned with the page that would come out as a negative.
+  (A picture that is white and nothing else goes dark since 2 January 2027: montebellousd.instructure.com, unemployment.cmt.ohio.gov.)
+- Windows filled by small light pictures stay bright: product photos on white (oldnavy.gap.com, www.shop.starbucks.com) and previews of
+  documents (word.cloud.microsoft).
+- www.threads.com and its inner pages: grey words behind the dimming of its sign-in popup are at 1.6:1 as designed and come out at 1.4:1
+  ("© 2027", "Consumer Health Privacy Policy"). Nothing on the popup itself is hard to read.
+- submit.jotform.com/ai/chatbot-for-wordpress/: its headline, beside a photo that a ::before draws from a third of the way across, can be read
+  since 2 January 2027, but the ends of the lines that reach onto the photo are faint (as on west.ultrahhc.com, below).
+- www.hudl.com: white sections further down a page that begins dark stay white (as on tv.youtube.com, above).
+- www.archives.gov: its foot, on a ground that runs from pale blue down to navy, stays dark since 2 January 2027; the round icons there, white
+  as designed, turn with the page and are faint on charcoal.
+- mtsac.instructure.com (passes): the photo behind its sign-in card is gone. The test doesn't look for a photo that is missing.
+- False alarms seen in batch 1, 3 of 22 failing pages: a site that sends the two browsers different pages (www.youtube.com/channel_memberships
+  sent one to a sign-in, store.playstation.com showed one an error notice; music.amazon.com has two designs and hands them out by lot) and a
+  header that comes and goes on scrolling (www.shop.starbucks.com/pages/blog).
+
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
   Every word can be read.
