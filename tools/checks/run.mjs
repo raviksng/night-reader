@@ -86,6 +86,7 @@ const PAGES = {
   '/muted-dark.html': () => page(`<h1 style="color:#dfcf99">News</h1>${text(30, 'Dull gold words on a black page. ')}<p style="color:#585858">${'Small grey print. '.repeat(20)}</p>`, 'body{background:#000;color:#a38d6d}'),
   '/logo-card.html': () => page(`<div style="width:440px;height:520px;margin:180px auto 0;background:#fff;color:#111;padding:20px;box-sizing:border-box"><p>Sign in</p><img src="${B}/banner-dark-lettering.png" style="display:block;width:400px;height:150px;margin:50px 0"><button style="width:400px;height:150px;background:#00458c;color:#fff;border:0">Log in</button></div>`, 'body{margin:0;padding:0;background:#404040}'),
   '/grey-ground.html': () => page(`<div id=ground style="background:linear-gradient(#bab6ad,#bab6ad) 0 0/400% 400%"><div style="height:390px;background:radial-gradient(100% 140% at 60% -10%,rgba(248,246,244,0) 0%,#f8f6f4 75%)"><nav style="margin:0 20px;background:#fff;color:#555;padding:20px">Overview</nav><h1 style="margin:0;padding:80px">Dark words</h1></div></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  '/far-below.html': () => page(`${text(900)}<div id=below style="background:#10263c;color:#fff;padding:40px">White on navy, far below</div><div id=belowphoto style="height:300px;background:url(/fixtures/photo.jpg) center/cover"></div><img src="/slow.png" style="width:10px;height:10px">`, 'body{margin:0;padding:0}'),
   '/far-stop.html': () => page(`<div id=navy style="height:400px;background:linear-gradient(#0f3d70 97%,#f0f8ff 3%)"><h1 style="margin:0;padding:80px;color:#fff">White on navy</h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
   '/unlabelled.html': () => page(`<div id=unl style="position:fixed;inset:0;background:url(${B}/unlabelled/drawing-on-white.png) center/cover"></div><div style="position:relative;width:420px;margin:150px auto"><h2 id=unlwords>Sign in</h2><input><input></div>`, 'body{margin:0;background:#000}'),
   '/band.html': () => page(`<header id=band style="background:linear-gradient(90deg,#1e6aa8,#3f86c9);padding:30px"><b style="color:#fff;font-size:28px">White name on a blue band</b></header>${text(20)}`, 'body{margin:0}'),
@@ -363,6 +364,7 @@ const serverB = http.createServer((req, res) => {
   if (path.startsWith('/device/')) return send('image/png', fixture('logo-ink.png'));
   // A picture whose server doesn't say what it is.
   if (path.startsWith('/unlabelled/')) return send('application/octet-stream', fixture(path.slice(12)));
+  if (path === '/slow.png') return; // a picture that never comes, so the page never finishes loading
   const name = path.slice(1);
   if (existsSync(join(here, 'fixtures', name))) return send(name.endsWith('.jpg') ? 'image/jpeg' : 'image/png', fixture(name));
   res.writeHead(404); res.end('no such picture');
@@ -527,6 +529,12 @@ await tab.goto(A + '/logo-card.html'); await sleep(3500);
 check('pages', 'a white sign-in card with a logo on it goes dark', await tab.evaluate(() => document.documentElement.hasAttribute('data-nightread')));
 await tab.goto(A + '/grey-ground.html'); await sleep(3500);
 check('pages', 'a large light grey under a lighter layer goes dark', (await fix('ground')) !== 'flip');
+await tab.goto(A + '/far-below.html', { waitUntil: 'commit' }); await sleep(1500);
+const belowBefore = await fix('below');
+await tab.evaluate(() => scrollTo(0, 99999)); await sleep(900);
+check('pages', 'what lies far below a page that is still loading is handled as soon as it is scrolled to', belowBefore === null && (await fix('below')) === 'flip' && (await fix('belowphoto')) === 'flip');
+await tab.goto(A + '/far-below.html', { waitUntil: 'commit' }); await sleep(8500);
+check('pages', 'and without scrolling once the page has settled, or has taken too long to', (await fix('below')) === 'flip' && (await fix('belowphoto')) === 'flip');
 await tab.goto(A + '/far-stop.html'); await sleep(3500);
 check('pages', 'a navy block that ends in a pale line stays navy', (await fix('navy')) === 'flip');
 await tab.goto(A + '/unlabelled.html'); await sleep(6000);
