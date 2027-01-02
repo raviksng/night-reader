@@ -8,7 +8,9 @@ L = {}
 for l in open(H + '/results.jsonl'):
     x = json.loads(l); L[x['url']] = x
 F = [x for x in sorted(L.values(), key=lambda x: x['rank']) if x['verdict'] == 'fail']
-S = [x for x in F if os.path.exists(f"{W}/shots/{x['url'].split('//')[1]}-nr.png")]
+# (Adult and dating sites: listed, but their pictures are not looked at.)
+UNSEEN = {'m.adam4adamsfw.com', 'flingpals.com', 'bangtender.com', 'meltingme.com', 'spicywives.com'}
+S = [x for x in F if x['url'].split('//')[1] not in UNSEEN and os.path.exists(f"{W}/shots/{x['url'].split('//')[1]}-nr.png")]
 print(len(F), 'fail,', len(S), 'with pictures from this machine')
 for x in F: print(x['rank'], x['url'], '/'.join(x['reasons']), x['build'])
 for p in range(0, len(S), 8):

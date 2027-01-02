@@ -43,7 +43,8 @@ always named as such.
 ## A round
 1. `node tools/survey/run.mjs --mode new --minutes 40` in the background. Use one worker per
    processor and run nothing heavy beside it: an overloaded machine gives false fails.
-2. `python3 tools/survey/report.py`, then look at every picture. Real faults: something
+2. `python3 tools/survey/report.py`, then look at every picture. (Read the list of names first: an adult or dating
+   site that isn't in the script's UNSEEN yet goes in there before its picture is opened.) Real faults: something
    unreadable, missing, moved, a photo shown as a negative, or glaring white. Not real: another
    banner, ad or popup in the two pictures.
 3. Look for the cause that many sites share, and fix that in `content.js` or `night.css`
