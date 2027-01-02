@@ -69,6 +69,20 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
+Found on 1 January 2027 with their cause, not fixed yet (each needs a check of its own first):
+- poople.io stays light as a whole. Its <html> is dark grey (#202020) and a light layer fixed to the window lies over it, inside a
+  wrapper of no height. lightWrapper() doesn't look into a wrapper of no height, and while a modal dialog is open
+  the browser names nothing behind it, so the page is taken for a dark one.
+- www.crunchlabs.com: the white words of its menu turn dark over its film. The film lets the pointer through, comes after the
+  menu in the page, and lies in a section with a cream background: overPicture() stops at that section, and throughPointer()
+  wants the film to come before the words.
+- nh-manchester.myfollett.com (a school's Aspen sign-in) and app.singleops.com: a large drawing shows as a negative, because the SVG file
+  is over the 400 KB that is read (529 KB, and 14.6 MB with photos inside).
+- www.gsnutsandmags.com: dark words on a bright green band, as on help.chime.com below.
+- kleki.com: the dark words on its "Size" and "Opacity" sliders stay dark where the light part of the slider, in a grey
+  frame that is kept, has gone dark.
+
+The rest:
 - Pages inside the page. The whole of www.musixmatch.com, half of admin.servicefusion.com's sign-in and most of
   public.govdelivery.com's are a light page embedded in another (an iframe). Night Reader shows embedded pages
   as they are and doesn't run inside them. To darken those it would have to run in every frame, advertisements
@@ -106,6 +120,9 @@ claim about one version.
   the button from elsewhere in the form, and which element draws it hasn't been found yet.
 - www.theweathernetwork.com: the words on its see-through cards turn light with them since 1 January 2027, but the
   smallest grey ones lose contrast, as the photo shines through.
+- storynavigation.com and www.when2meet.com fail because of advertisements, which stay light (on the first, on a page that is dark by design).
+- designfiles.co shows another opening at every visit; nothing in its pictures is unreadable because of Night Reader.
+- www.banfield.com: orange words on a light picture that is dimmed lose a little contrast.
 - www.ispot.tv passes since 1 January 2027, but a dark card in the drawing beside its opening words still turns light.
 - gumroad.com, hao.360.com and rog.asus.com passed on 1 January 2027 without a fix made for them, so they may fail
   again: gumroad.com had come without its style sheets, and on hao.360.com the words over the picture at the top had
