@@ -23,7 +23,13 @@ for that correction alone, on the same build, and are not counted as fixed: word
 dashboard.mailerlite.com, rivian.com, mtb.com, my.equifax.com, signin.my.equifax.com, ufc.com,
 tasteofhome.com, tastingtable.com, arcteryx.com. Since 1 January 2027 the same goes for dimming
 that `<body>` draws itself: www.splashlearn.com and play.splashlearn.com passed for that alone, also
-on the same build, and are not counted as fixed.)
+on the same build, and are not counted as fixed. And since later that day such words count only if fewer
+copies of them can be seen with Night Reader than without: a button that rolls to a second copy of its words
+has that copy hidden all along. Fourteen sites passed for
+that alone, on the same build, and are not counted as fixed: buschgardens.com, www.raymourflanigan.com, pacer.psc.uscourts.gov,
+www.onet.pl, www.cms.gov, www.penguinrandomhouse.com, business.officedepot.com, www.fox10phoenix.com,
+www.physicsclassroom.com, flingpals.com, bangtender.com, meltingme.com, spicywives.com and www.onepay.com. Of these, only
+www.onepay.com had a real fault that was fixed the same day: the words of its menu had vanished.)
 
 **The pass rate** is the sites proven to work out of every site checked. A site that could not be
 tested is not a pass. The share of only the sites that could be tested is given beside it and
@@ -69,9 +75,15 @@ claim about one version.
   and films included, which costs time on every page. Not decided.
 - www.karafun.com opens with another photo at every visit. It failed once for that and passed on the last test of 1 January 2027, so it
   may fail again. (Its covers, which lost their colours, are fixed.)
-- www.physicsclassroom.com: the teal and brown words of its menu are just above 4.5:1 on white and come out just below it
+- www.physicsclassroom.com (passes): the teal and brown words of its menu are just above 4.5:1 on white and come out just below it
   on charcoal. Every word can be read.
-- www.ncdot.gov: its orange menu bar is taken down for its white words since 1 January 2027, but it is a picture with a lighter
+- www.chat-avenue.com: its buttons are coloured pictures with white words in them, cut from one drawing (SVG), which turns
+  with the page: the white turns dark, and the red words the page lays over a black one are hard to read on light grey.
+- pokeheroes.com: the dark strip its boxes begin with is part of a picture repeated along their top, which goes dark with
+  the page, so the strip turns light and its white words dark. Every word can be read.
+- manageonline.alldata.com passes since 1 January 2027; its left quarter is charcoal instead of blue, as it holds bars fixed to the window.
+- www.ncdot.gov (passed on the last test of 1 January 2027 without another fix, as did www.douyu.com and
+  student.nevadaschoolclimate.org, so they may fail again): its orange menu bar is taken down for its white words since 1 January 2027, but it is a picture with a lighter
   end, where they stay just under 4.5:1, much as designed.
 - www.mountainproject.com: the pale bar at its foot goes dark since 1 January 2027. It shows another photo at every visit, with the
   photo's name in white over it, so it may fail still; nothing in its pictures is unreadable because of Night Reader.
@@ -87,10 +99,10 @@ claim about one version.
   were tried on 1 January 2027 and did not help, so they aren't in the build: watching the page's <style> elements for added text, and
   looking at whatever arrived in a fixed layer again after 0.9 seconds. (It passed on the last test of
   1 January 2027 without a fix made for it, so it may fail again.)
-- www.fox10phoenix.com shows live television and advertisements; nothing in its pictures is unreadable because of Night Reader.
+- www.fox10phoenix.com (passed on the last test of 1 January 2027, but may fail again) shows live television and advertisements; nothing in its pictures is unreadable because of Night Reader.
 - www.douyu.com shows another film at every visit, with words over its pictures that come and go. Its headlines are fixed.
 - store.creality.com's slides fade into each other; caught halfway, the words of both lie over each other, as they do by design.
-- www.cms.gov: the magnifying glass in its round search button, top right, is dark on dark blue. It lies over
+- www.cms.gov (passes): the magnifying glass in its round search button, top right, is dark on dark blue. It lies over
   the button from elsewhere in the form, and which element draws it hasn't been found yet.
 - www.theweathernetwork.com: the words on its see-through cards turn light with them since 1 January 2027, but the
   smallest grey ones lose contrast, as the photo shines through.
@@ -98,12 +110,11 @@ claim about one version.
 - gumroad.com, hao.360.com and rog.asus.com passed on 1 January 2027 without a fix made for them, so they may fail
   again: gumroad.com had come without its style sheets, and on hao.360.com the words over the picture at the top had
   turned light in one visit.
-- business.officedepot.com: bright red comes out as a duller, darker red (see rog.asus.com below); everything on it can be read.
-- pacer.psc.uscourts.gov and www.penguinrandomhouse.com fail again and again, and every word on them can be read.
+- business.officedepot.com (passes): bright red comes out as a duller, darker red (see rog.asus.com below); everything on it can be read.
 - dreamina.capcut.com (passed on 1 January 2027) shows another design at every visit; in one of them its menu is faint, over a film.
 - rewardsnation.net is made of white JPEG slices, which keep their own look. flingpals.com, bangtender.com,
-  meltingme.com and spicywives.com share one design; they are dating sites, so their pictures were not
-  looked at, and their colours show no fault.
+  meltingme.com and spicywives.com (they pass) share one design; they are dating sites, so their pictures were not
+  looked at.
 - rog.asus.com: red words on black come out at 3.5:1 (designed at 4.5 to 5.2). Turning a colour and turning
   it back takes the strength out of pure red; the words on its red buttons are fine.
 - student.nevadaschoolclimate.org: the logo and the words of the header lie under the photo pulled up behind
@@ -126,7 +137,7 @@ claim about one version.
   words of its two cards were missing from the picture. (On 1 January 2027 it didn't answer in time.)
 - www.awaytravel.com: its cookie box goes dark now, but the words behind the dimming of that box
   (a modal dialog's ::backdrop) are still counted by the test.
-- buschgardens.com: dark words on a lime and a yellow button turn light on olive and brown, and
+- buschgardens.com (passes): dark words on a lime and a yellow button turn light on olive and brown, and
   their thin letters lose contrast.
 - White or dark words lose a little contrast on things that aren't a plain colour: a wooden bar
   drawn as a picture (solitairebliss.com), a dimmed bright picture (td.com, store.taylorswift.com),
