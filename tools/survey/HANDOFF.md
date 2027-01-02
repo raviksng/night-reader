@@ -57,7 +57,7 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the Mac (2 January 2027, 12:55 UTC)
+## From the Mac (2 January 2027, 13:20 UTC)
 The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count:
 looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
 that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now.
@@ -86,6 +86,11 @@ that Night Reader only dims to a light grey, with the page's words on it. That c
   pictures show the same part of the page.
 - Batch 5, first try on build a6886df2 (with the scheduled task's four fixes): 15 of 119 pages fail (12.6%), 11 of 40 sites; 4 false alarms, no fault seen in 10 passing pages.
   Nothing of it is looked into or fixed yet: see "Found in batch 5" in `README.md`. That makes 596 pages of 212 sites on the first try, in five batches.
+- Batch 5's pages on older builds: 16 of 119 fail on the first build of this work (391118c5, `control.jsonl`), 15 of 119 on the newest: no difference to speak of, as in
+  batches 2 and 3. On 1.4.6, the version in the stores (`control-1.4.6.jsonl`): 40 of 119, against 15. So the work since 1.4.6 shows clearly on sites nobody worked on; the
+  work since this morning doesn't yet.
+- us.store.bambulab.com was opened by itself with the newest build: its cards are kept as designed and every word can be read. In the survey the name on a card could not be seen
+  in both tries, so the card was not kept there; likely it was looked at before its picture had come. Not found out.
 - Next: look into batch 5's failures (us.store.bambulab.com and www.fox.com/privacy-policy/ first: words that can't be seen), fix, `--again 5 --keep b5-after`; then the two
   things the test needs (above), before a sixth batch.
 
