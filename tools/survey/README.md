@@ -70,6 +70,10 @@ claim about one version.
 
 ## Known, still open
 Found on 1 January 2027 with their cause, not fixed yet (each needs a check of its own first):
+- account.tecoenergy.com, the worst of them: its sign-in card is gone, hidden by the photo it lies on. The carousel behind it is kept as
+  designed and raised to layer 10, for the sake of a caption raised within it (raiseBlockAround). The card is placed in front of it without
+  a layer of its own, and layerOver() only counts things that have one above 0.
+- learning.therapeuticresearch.com: a white panel with a large drawing on it, behind words, stays white. Cause not looked for yet.
 - poople.io stays light as a whole. Its <html> is dark grey (#202020) and a light layer fixed to the window lies over it, inside a
   wrapper of no height. lightWrapper() doesn't look into a wrapper of no height, and while a modal dialog is open
   the browser names nothing behind it, so the page is taken for a dark one.
@@ -122,7 +126,8 @@ The rest:
   smallest grey ones lose contrast, as the photo shines through.
 - storynavigation.com and www.when2meet.com fail because of advertisements, which stay light (on the first, on a page that is dark by design).
 - designfiles.co shows another opening at every visit; nothing in its pictures is unreadable because of Night Reader.
-- www.banfield.com: orange words on a light picture that is dimmed lose a little contrast.
+- www.banfield.com, mk.marykayintouch.com and order.marykayintouch.com: coloured or grey words on a light picture that is dimmed, or on a
+  see-through card over one, lose a little contrast.
 - www.ispot.tv passes since 1 January 2027, but a dark card in the drawing beside its opening words still turns light.
 - gumroad.com, hao.360.com and rog.asus.com passed on 1 January 2027 without a fix made for them, so they may fail
   again: gumroad.com had come without its style sheets, and on hao.360.com the words over the picture at the top had
