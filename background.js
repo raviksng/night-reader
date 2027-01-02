@@ -256,14 +256,17 @@ function jpegSize(b) {
 // dark marks on a largely clear background; clear = the transparent share; flat = a strip
 // of colour rather than a picture (every row the same, or every column), the kind of image
 // old sites tile down a page as its column background or across it as a gradient; soft =
-// light all over with next to nothing in it, like the pale gradient behind a page's
-// opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
+// light all over with next to nothing in it, and nothing darker than pale, like the pale gradient
+// behind a page's opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
 // sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
 // chalk = the opposite of ink: mostly white marks on a clear background (a white icon);
 // deep = darker than mid-grey on average, so that only light words read on it;
 // gloom = dark all over;
 // paper = a drawing in a few plain colours on white (a school's pattern behind its sign-in),
-// which goes dark like a page would; a photo on white has many more colours.
+// which goes dark like a page would; a photo on white has many more colours. But white things on white
+// have as few (Apple's AirPods, its card, a Mac mini), and turned with the page they come out black. What tells
+// them apart: a pattern is spread over most of the picture, or is nothing but thin lines; a thing that was
+// photographed lies in one place, and its shades run into each other.
 // glare = the share of it that is close to white.
 // dusk = the share of it that would come out light if it were turned with the page;
 // massed = it is made of areas, not of lettering or thin lines.
@@ -294,6 +297,9 @@ function pixelFacts(data) {
   let dusk = 0; // samples darker than mid-tone
   let edges = 0; // samples where something drawn meets nothing
   const inks = new Map(); // the colours of everything else, roughly
+  const drawnIn = new Set(); // which of 8 by 8 parts of the picture have something drawn in them
+  let shades = 0; // samples of it that run into their neighbours
+  let darkest = 255;
   let change = 0; // summed difference between each sample and the ones right of and below it
   for (let i = 0; i < data.length; i += 4) {
     const brightness = 0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]];
@@ -303,6 +309,12 @@ function pixelFacts(data) {
     else {
       const colour = (data[i] >> 5) * 64 + (data[i + 1] >> 5) * 8 + (data[i + 2] >> 5);
       inks.set(colour, (inks.get(colour) || 0) + 1);
+      const at = i / 4;
+      const [x, y] = [at % side, Math.floor(at / side)];
+      drawnIn.add(Math.floor(y * 8 / side) * 8 + Math.floor(x * 8 / side));
+      const grey = (k) => data[k] + data[k + 1] + data[k + 2];
+      if (data[i + 3] >= 250) darkest = Math.min(darkest, grey(i) / 3);
+      if (x && y && x < side - 1 && y < side - 1 && [i - 4, i + 4, i - side * 4, i + side * 4].filter((k) => Math.abs(grey(i) - grey(k)) < 36).length >= 3) shades++;
     }
     const right = (i / 4 + 1) % side ? i + 4 : i;
     const below = i + side * 4 < data.length ? i + side * 4 : i;
@@ -319,12 +331,12 @@ function pixelFacts(data) {
   }
   const mainInks = [...inks.values()].sort((a, b) => b - a).slice(0, 3).reduce((sum, n) => sum + n, 0);
   return {
-    paper: blank >= total * 0.75 && mainInks >= (total - blank) * 0.6,
+    paper: blank >= total * 0.75 && mainInks >= (total - blank) * 0.6 && (drawnIn.size >= 32 || shades < (total - blank) * 0.1),
     ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
     lettering: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.4,
     clear: clear / total,
     flat: rowsSame || columnsSame,
-    soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
+    soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5 && darkest >= 170,
     glare: white / total,
     deep: solid >= total * 0.9 && light / total < 0.42,
     gloom: solid >= total * 0.5 && light / total < 0.1,

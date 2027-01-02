@@ -95,6 +95,15 @@ bar = Image.new('RGB', (1300, 80), (192, 84, 17)); d = ImageDraw.Draw(bar)
 d.polygon([(0, 80), (260, 0), (620, 80)], fill=(200, 92, 26)); d.polygon([(700, 0), (980, 80), (1300, 0)], fill=(186, 80, 15))
 bar.save(out + 'orange-bar.jpg', quality=90)
 
+# White things photographed on white: soft grey shades, a few black parts, all of it in one place.
+white = Image.new('RGB', (1262, 580), (245, 245, 247)); d = ImageDraw.Draw(white)
+for cx in (540, 720):
+    for k in range(100, 0, -1):
+        tone = round(255 - 95 * (k / 100) ** 3)
+        d.ellipse([cx - 80 * k / 100, 360 - 120 * k / 100, cx + 80 * k / 100, 360 + 120 * k / 100], fill=(tone, tone, tone))
+    d.ellipse([cx - 14, 274, cx + 14, 326], fill=(8, 8, 8))
+white.save(out + 'white-things.jpg', quality=90)
+
 # Roughly what Night Reader's measure makes of each picture (the thresholds of pixelFacts).
 linear = [(c / 255 / 12.92) if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in range(256)]
 for name in sorted(os.listdir(out)):

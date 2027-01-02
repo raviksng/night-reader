@@ -416,11 +416,12 @@
     return [0, 1, 2].map((k) => (alpha ? (a.colour[k] * a.colour[3] * (1 - part) + b.colour[k] * b.colour[3] * part) / alpha : 0)).concat(alpha);
   }
   // Is a light layer, fading out across a photo, as good as solid at this point (g2g.com's headline)? It goes
-  // dark with the page, so the words on it turn light.
+  // dark with the page, so the words on it turn light. (Where nothing shines through it at all, a stronger colour does
+  // so too: the pink that Google Play's event cards fade into.)
   function paleAt(style, el, x, y) {
     if (!style.backgroundImage.startsWith('linear-gradient(') || style.backgroundImage.includes('url(')) return false;
     const c = gradientAt(style, el.getBoundingClientRect(), x, y);
-    return !!c && c[3] >= 0.6 && luminance(c) > 0.6;
+    return !!c && ((c[3] >= 0.6 && luminance(c) > 0.6) || (c[3] >= 0.95 && luminance(c) > 0.35));
   }
 
   // What shows behind everything: body's background, html's, or the browser's own canvas.
@@ -659,7 +660,7 @@
       backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
       -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
     }
-    [${DIM}="undo"]:is(img, image, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
+    [${DIM}="undo"]:is(img, image, video, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
     [${DIM}="along"][${FIX}="flip"]:not(#nr#nr) { filter: brightness(0.68) var(--nightread-undo) !important; }
     [${DIM}="kept"]:not(#nr#nr) { filter: brightness(0.74) !important; }
     [${DIM}="undo"] [${FIX}="flip"]:not(#nr#nr) { filter: var(--nightread-dark) brightness(1.35) !important; }
@@ -796,6 +797,8 @@
     urgent.clear();
     arrivals.clear();
     parkedMedia.clear();
+    unseen.disconnect();
+    awaitingView.clear();
     paused.length = 0;
     popupStart = null;
     walker = null;
@@ -1171,7 +1174,7 @@
           if ((small && isInk(url, el)) || (isBanner(r) && isLettering(url, el))) fix = 'ink';
         }
       }
-      const dim = !fix && !backdrop && !asPage && el.tagName === 'IMG' && glares(url, el, el.getBoundingClientRect()) ? (inverted ? 'undo' : 'kept') : null;
+      const dim = !fix && !backdrop && !asPage && (el.tagName === 'IMG' ? glares(url, el, el.getBoundingClientRect()) : el.tagName === 'VIDEO' && filmGlares(el, url)) ? (inverted ? 'undo' : 'kept') : null;
       if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
       if (dim) dimAlong(el, [...(keptOver.get(el) || []), ...againstPicture], fixOf);
       // (A black logo that sticks out of the picture its block was kept for, with the words beside it.)
@@ -1557,6 +1560,7 @@
     if (cutOut && !cutOuts.has(el)) rereadLightText(box);
     if (photo) cutOut ? cutOuts.add(el) : cutOuts.delete(el);
     if (fix === 'flip' && photo && !cutOut) noteBigPicture(el);
+    if (fix === 'flip' && !photo && inverted && style.pointerEvents === 'none' && !el.textContent.trim()) quiet.add(el);
     if (fix === 'flip' && !photo && fixOf(el) !== 'flip') {
       if (inverted) rereadLightText(box);
       else if ((box.width >= 200 && box.height >= 100 && (style.position === 'absolute' || (style.position === 'relative' && !el.textContent.trim()))) || holdsValue(el)) {
@@ -2107,6 +2111,22 @@
     if (pictureShows.get(media) === shows) return;
     pictureShows.set(media, shows);
     rereadLightText(m);
+    // Dark words over a film that only now began to show (the "Home" tile on www.apple.com) are read again too. (What
+    // lies over a picture is found from the picture: flipOverlays.)
+    if (media.tagName !== 'VIDEO') return;
+    let around = media;
+    for (let a = composedParent(media); a && a !== document.body && a !== root; a = composedParent(a)) {
+      const r = a.getBoundingClientRect();
+      if (r.width * r.height > m.width * m.height * 1.6) break;
+      around = a;
+    }
+    let left = 300;
+    for (const el of around.getElementsByTagName('*')) {
+      if (!left--) break;
+      if (SKIP_TAGS.test(el.tagName) || !hasOwnText(el) || el.getAttribute(FIX) === 'flip') continue;
+      checked.delete(el);
+      lookAgain(el);
+    }
   }
   // Text looked at before what is behind it came along, or was kept as designed, is read again.
   function rereadLightText(m) {
@@ -2143,7 +2163,7 @@
   function overBigPicture(el) {
     if (!bigPictures.size) return false;
     const whole = el.getBoundingClientRect();
-    if (!whole.width || whole.top >= innerHeight || whole.bottom <= 0) return false;
+    if (!whole.width) return false;
     let near = false;
     for (const p of bigPictures) {
       const m = boxOf(p);
@@ -2151,6 +2171,10 @@
       if (near) break;
     }
     if (!near) return false;
+    if (whole.top >= innerHeight || whole.bottom <= 0) {
+      askWhenSeen(el);
+      return false;
+    }
     const t = wordsBox(el);
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
@@ -2223,7 +2247,10 @@
   function overPicture(el, fixOf, light = false) {
     // (Nothing outside the window can be asked about, and its box is quicker to ask for than its words'.)
     const whole = el.getBoundingClientRect();
-    if (!whole.width || whole.bottom <= 0 || whole.top >= innerHeight || whole.right <= 0 || whole.left >= innerWidth) return false;
+    if (!whole.width || whole.bottom <= 0 || whole.top >= innerHeight || whole.right <= 0 || whole.left >= innerWidth) {
+      if (light && whole.width) askWhenSeen(el);
+      return false;
+    }
     const t = wordsBox(el);
     const x = t.left + t.width / 2;
     const y = t.top + t.height / 2;
@@ -2236,7 +2263,9 @@
         if (fixOf(a) !== 'scrim' && paintedColour(s)[3] > 0.6) return false;
       }
     }
+    if (light && quiet.size && overQuiet(el, x, y, fixOf)) return true;
     let under = false;
+    let passes = null;
     let bare = light && luminance(toRGBA(getComputedStyle(el).color)) > 0.7; // nothing painted found below it yet
     // (Inside a web component, its own layers come first; the document doesn't list them.)
     const home = el.getRootNode();
@@ -2245,7 +2274,14 @@
       if (e === el || e.contains(el) || (e.shadowRoot && e.shadowRoot === el.getRootNode())) {
         under = true;
         if (e === el) continue;
-      } else if (!under) continue;
+      } else if (!under) {
+        // (Words the pointer passes through aren't listed, so what comes before the block around them may still
+        // lie under them: the film on www.apple.com's "Home" tile.)
+        passes ??= getComputedStyle(el).pointerEvents === 'none';
+        if (!passes || !/^(VIDEO|IMG)$/.test(e.tagName)) continue;
+        const [words, picture] = [outerLayer(el, e), outerLayer(e, el)];
+        if (words < picture || (words === picture && !(e.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))) continue;
+      }
       if (e === root) break;
       if (e === document.body) {
         // A backdrop placed behind everything (z-index: -1) comes after <body>.
@@ -2361,6 +2397,52 @@
       }
     }
     return false;
+  }
+  // The same for a small dark block that the pointer passes through, with white words in front of it from
+  // elsewhere: the black pill behind the chosen tab on apple.com/mac.
+  const quiet = new Set();
+  function overQuiet(el, x, y, fixOf) {
+    for (const q of quiet) {
+      if (!q.isConnected) {
+        quiet.delete(q);
+        continue;
+      }
+      if (fixOf(q) !== 'flip' || q.contains(el) || !(q.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || isBehind(q))) continue;
+      const b = q.getBoundingClientRect();
+      if (x <= b.left || x >= b.right || y <= b.top || y >= b.bottom || !q.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      let ground = false;
+      for (let a = el; a && a !== root && !a.contains(q) && !ground; a = composedParent(a)) ground = paintedColour(getComputedStyle(a))[3] > 0.6;
+      if (!ground) return true;
+    }
+    return false;
+  }
+  // What lies under words outside the window can't be asked, so light ones, and dark ones where a picture or a
+  // film is (the "Upgrade" tile on www.apple.com), are asked about again as soon as they are scrolled into it.
+  const unseen = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, boundingClientRect: b } of entries) {
+      if (!isIntersecting || b.top + b.height / 2 < 0 || b.top + b.height / 2 >= innerHeight) continue;
+      unseen.unobserve(target);
+      awaitingView.delete(target);
+      if (!active || !target.isConnected) continue;
+      const over = laidOver.get(target);
+      if (over) {
+        if (!over.media.isConnected || !isShielded(over.media, target, (a) => a.getAttribute(FIX))) continue;
+        overlays.delete(target);
+        laidOver.delete(target);
+        comesFirst.delete(target);
+        keptOver.get(over.media)?.delete(target);
+      }
+      checked.delete(target);
+      lookAgain(target);
+    }
+    pump();
+  }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+  const awaitingView = new Set();
+  const MAX_UNSEEN = 4000;
+  function askWhenSeen(el) {
+    if (awaitingView.has(el) || awaitingView.size >= MAX_UNSEEN) return;
+    awaitingView.add(el);
+    unseen.observe(el);
   }
   function keepArt(img) {
     if (darkArt.has(img)) return;
@@ -2484,6 +2566,28 @@
     return style.overflowX !== 'visible' || style.overflowY !== 'visible';
   };
 
+  // Is there something solid between a picture and what lies over it (eleadcrm.com's footer,
+  // on a grey band that covers the lower half of a pattern)? Then the picture doesn't matter to it.
+  function isShielded(media, child, fixOf) {
+    const c = child.getBoundingClientRect();
+    const y = c.top + c.height / 2;
+    // (Of a card that a carousel cuts off, only one side can be asked about.)
+    let x;
+    let stack = [];
+    for (const part of [0.5, 0.15, 0.85]) {
+      x = c.left + c.width * part;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      stack = document.elementsFromPoint(x, y);
+      if (stack.includes(child)) break;
+    }
+    let under = false;
+    for (const e of stack) {
+      if (e === media) return false;
+      if (e === child) under = true;
+      else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && (paintedColour(getComputedStyle(e))[3] > 0.9 || paleAt(getComputedStyle(e), e, x, y))) return true;
+    }
+    return false;
+  }
   function flipOverlays(media, pending, fixOf, behind) {
     const m = media.getBoundingClientRect();
     // Pictures must be photo-sized; a block kept dark can be a thin bar, like a promo strip
@@ -2507,7 +2611,12 @@
     const keep = (el) => {
       if (asDesigned(el) || blendsAway(el)) return;
       overlays.add(el);
-      if (behind !== 'solid' && laidOver.size < 500) laidOver.set(el, { media, strikes: 0 });
+      if (behind !== 'solid' && laidOver.size < 500) {
+        laidOver.set(el, { media, strikes: 0 });
+        // (Outside the window nobody can say what lies between the two: see isShielded.)
+        const r = el.getBoundingClientRect();
+        if (r.top + r.height / 2 >= innerHeight || r.top + r.height / 2 < 0) askWhenSeen(el);
+      }
       if (!keptOver.has(media)) keptOver.set(media, new Set());
       keptOver.get(media).add(el);
       const under = outerLayer(media, el);
@@ -2601,21 +2710,7 @@
       if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect(), child) > m.width * m.height * 0.5 && child.querySelector('img, video')) return;
       overPending.add(child);
     };
-    // Is there something solid between the picture and what lies over it (eleadcrm.com's footer,
-    // on a grey band that covers the lower half of a pattern)? Then the picture doesn't matter to it.
-    const shielded = (child) => {
-      const c = child.getBoundingClientRect();
-      const x = c.left + c.width / 2;
-      const y = c.top + c.height / 2;
-      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
-      let under = false;
-      for (const e of document.elementsFromPoint(x, y)) {
-        if (e === media) return false;
-        if (e === child) under = true;
-        else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && (paintedColour(getComputedStyle(e))[3] > 0.9 || paleAt(getComputedStyle(e), e, x, y))) return true;
-      }
-      return false;
-    };
+    const shielded = (child) => isShielded(media, child, fixOf);
     const found = [];
     let prev = media;
     let a = composedParent(media);
@@ -3008,6 +3103,32 @@
     return imageInfo(url, el, share >= 0.4 ? 'page' : true)?.glare >= (share >= 0.7 ? 0.3 : 0.45);
   };
 
+  // A film as white as such a picture is dimmed as well, where the page may look at it: one from its own site.
+  // The first picture of it that there is decides.
+  const films = new Map(); // address -> its facts, or null while they are being measured or can't be
+  function filmGlares(film, url) {
+    const box = film.getBoundingClientRect();
+    const share = box.width * Math.min(box.height, innerHeight) / (innerWidth * innerHeight);
+    if (!url || (box.width < innerWidth * 0.6 && share < 0.4) || box.height < 300) return false;
+    if (films.has(url)) return films.get(url)?.glare >= (share >= 0.7 ? 0.3 : 0.45);
+    if (film.readyState < 2) return false; // (asked again once it has one: onFilm)
+    films.set(url, null);
+    Promise.resolve().then(() => pixelsOf(film)).then((facts) => {
+      if (!facts || facts.clear > 0.9) return void films.delete(url); // (not drawn yet: asked again when it plays)
+      films.set(url, facts);
+      checked.delete(film);
+      lookAgain(film);
+      pump();
+    }, () => {}); // (from another site: the browser doesn't let it be read)
+    return false;
+  }
+  function onFilm(e) {
+    if (!active || !(e.target instanceof HTMLVideoElement)) return;
+    checked.delete(e.target);
+    lookAgain(e.target);
+    pump();
+  }
+
   // (However dark the photo, if a pale layer is drawn over it by ::before or ::after: wexfsm.com.)
   function lightVeil(el, box) {
     return el.tagName !== 'IMG' && ['::before', '::after'].some((p) => {
@@ -3086,6 +3207,7 @@
   // Images get their size, and their pixels can be checked, only once loaded; a lazy one's
   // photo (its currentSrc) is known only then too.
   document.addEventListener('load', onImageLoad, true);
+  for (const event of ['loadeddata', 'playing']) document.addEventListener(event, onFilm, true);
 
   // A background or text colour can also change with nothing on the page changing at all:
   // a CSS transition or animation running its course (a promo strip fading from blue to

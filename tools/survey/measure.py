@@ -22,20 +22,31 @@ def unseen(P, N, p, n):
 # Pictures whose light parts are dark and whose dark parts are light. Not counted: drawings (SVG), which go with the
 # page, and black lettering on nothing, which is turned on purpose ("ink").
 def negative(P, N, p, n):
-    R = []; there = {q[4]: q for q in n['pics'] if len(q) > 10 and q[4]}
+    R = []; there = {q[4]: q for q in n['pics'] if len(q) > 11 and q[4]}
     for q in p['pics']:
-        if len(q) < 11 or not q[4] or not q[6] or q[4] not in there or '.svg' in q[4].lower() or 'image/svg' in q[4][:20]: continue
+        if len(q) < 12 or not q[4] or not q[6] or q[4] not in there or '.svg' in q[4].lower() or 'image/svg' in q[4][:20]: continue
         m = there[q[4]]
         if m[5] == 'ink' or not m[6] or abs(m[2] - q[2]) > 4 or abs(m[3] - q[3]) > 4: continue
         H, W = P['grey'].shape; l = max(0, -q[0], -m[0], q[7] - q[0], m[7] - m[0]); t = max(0, -q[1], -m[1], q[8] - q[1], m[8] - m[1])
         r = min(q[2], W - q[0], W - m[0], q[9] - q[0], m[9] - m[0]); b = min(q[3], H - q[1], H - m[1], q[10] - q[1], m[10] - m[1])
-        if r - l < 120 or b - t < 80: continue
+        if r - l < 120 or b - t < 80 or q[11] < 6: continue # (too small, or behind something else)
+        # (Under a menu fixed to the top of the window, that menu would be taken for part of it. The window before shows it whole.)
+        if min(q[1] + t, m[1] + t) < 110 and q[10] - q[8] < 700 and q[1] < 0: continue
         A = P['grey'][q[1] + t:q[1] + b, q[0] + l:q[0] + r]; B = N['grey'][m[1] + t:m[1] + b, m[0] + l:m[0] + r]
         if A.shape != B.shape: continue
         # What is drawn in it (whatever differs from its most common shade, its ground or the page shining through): does
         # each part of that lie nearer to how it was designed, dimmed or not, or to its negative?
+        # (Words over it are no part of it.)
+        words = np.zeros(A.shape); x0, y0 = q[0] + l, q[1] + t
+        for x, y, w, h in p['lines']: words[max(0, y - y0 - 3):max(0, y + h - y0 + 3), max(0, x - x0 - 3):max(0, x + w - x0 + 3)] = 1
         small = lambda a: np.asarray(Image.fromarray((a * 255).astype('uint8')).resize((48, 48), Image.BOX), dtype=float).ravel()
-        A, B = small(A), small(B); ground = np.bincount(A.astype(int), minlength=256).argmax()
+        # (A gradient saved as a picture, with no edge anywhere in it, is a ground like any other, and goes dark with the page.)
+        g = small(A).reshape(48, 48); w = small(words).reshape(48, 48) >= 20
+        step = np.maximum(np.abs(np.diff(g, axis=0))[:, :-1], np.abs(np.diff(g, axis=1))[:-1, :]); clear = ~(w[:-1, :-1] | w[1:, :-1] | w[:-1, 1:])
+        if not clear.any() or np.percentile(step[clear], 99) < 10: continue
+        free = small(words) < 20; A, B = small(A)[free], small(B)[free]
+        if len(A) < 400: continue
+        ground = np.bincount(A.astype(int), minlength=256).argmax()
         turned = 29 + 203 * (1 - A / 255); drawn = (np.abs(A - ground) > 12) & (np.abs(turned - A) > 50)
         if drawn.mean() < 0.02: continue # (next to nothing in it, or all of it mid-grey)
         kept = np.minimum(np.abs(B - A), np.abs(B - 0.74 * A))

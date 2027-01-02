@@ -79,6 +79,15 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
+Found by the first tests of whole pages (2 January 2027), not fixed yet:
+- messages.google.com and business.google.com: films on a nearly white ground stay glaring further down the page. They come from another
+  site, and the browser doesn't let the page, or Night Reader, look at their pictures. (White films from the page's own site are dimmed.)
+- www.microsoft.com: the black cards of its carousel turn white, a screen down. They are web components: a card is a child of the carousel in the page,
+  but drawn inside another part of it, so flipOverlays() takes the card that holds the picture for something lying over it. Skipping everything the
+  picture is in (composedParent) was tried on 2 January 2027 and is not enough: the card's own white then turns, and its white words vanish.
+- play.google.com: dark words on the pink event cards come out dark on dark. By itself the page is right a second after scrolling to them, but not in the survey; cause not found yet.
+- play.google.com: the "Install" button on a pink event card, dark letters on a see-through grey, goes from 6.2:1 to 3.3:1.
+
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
   Every word can be read.

@@ -26,7 +26,7 @@
 (() => {
   'use strict';
 
-  const NIGHT_CSS = "/*\n * Night Reader. Every rule is scoped to html[data-nightread], so this file does\n * nothing until content.js flips that switch. (\":root\" says nothing more; it only makes\n * each rule outrank a page's own rule about the same thing: k1speed.com's film.)\n *\n * The page is inverted, hues are turned back around, and the range is squeezed so\n * white lands on a warm charcoal (#1d1d1c) and black on a soft off-white (#e9e6e2).\n * FIX=\"flip\" (set by content.js) undoes that for one element and its contents.\n */\n@media screen {\n  html:root[data-nightread] {\n    --nightread-dark: invert(1) hue-rotate(180deg) contrast(0.78) sepia(0.08);\n    --nightread-undo: invert(1) hue-rotate(180deg) contrast(1.282);\n    --nightread-redo: contrast(0.78) hue-rotate(180deg) invert(1); /* undo's exact reverse */\n    filter: var(--nightread-dark) !important;\n  }\n\n  /* Pages with no background show the browser's default canvas, which the filter\n     can't reach; a white layer behind everything goes through it to charcoal. */\n  html:root[data-nightread]::before {\n    content: \"\" !important;\n    display: block !important;\n    position: fixed !important;\n    inset: 0 !important;\n    z-index: -2147483648 !important;\n    background: #fff !important;\n    pointer-events: none !important;\n  }\n\n  /* Where a dark page's <body> paints its own background over that layer (BASE, set by\n     content.js), it is cleared, or it would come out light. */\n  html:root[data-nightread][data-nightread-base] > body {\n    background: transparent !important;\n  }\n\n  /* #region top-layer: left out of the Firefox build (tools/build.mjs), because Firefox\n     draws these inside the page's filter already and they would be inverted twice.\n     Modal dialogs and popovers are drawn in the browser's top layer, outside the\n     page's filter, so they need their own. */\n  html:root[data-nightread] :is(:modal, :popover-open):not(#nr#nr) {\n    filter: var(--nightread-dark) !important;\n  }\n  /* One that forbids a filter on itself (FIX=\"shell\"): its contents get it. */\n  html:root[data-nightread] :modal[data-nightread-fix=\"shell\"] > *:not([data-nightread-fix=\"flip\"]) {\n    filter: var(--nightread-dark) !important;\n  }\n  html:root[data-nightread] :modal[data-nightread-fix=\"shell\"] > [data-nightread-fix=\"flip\"] {\n    filter: none !important;\n  }\n  /* One that is dark already and kept as designed (FIX=\"flip\") needs no filter at all:\n     there is no page filter above it to undo. The same goes for what it sees behind it. */\n  html:root[data-nightread] :is(:modal, :popover-open)[data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: none !important;\n  }\n  html:root[data-nightread] :is(:modal, :popover-open)[data-nightread-fix=\"flip\"][data-nightread-backdrop] {\n    backdrop-filter: var(--nightread-backdrop) !important;\n    -webkit-backdrop-filter: var(--nightread-backdrop) !important;\n  }\n  /* #endregion */\n\n  /* Photos, video, embeds and flipped blocks get the exact inverse so they look\n     as designed; only the very brightest whites end up slightly softened. */\n  html:root[data-nightread] :is(img:not([src*=\".svg\" i], [src^=\"data:image/svg\" i]), video, iframe, embed:not([type=\"application/pdf\"]), object),\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-undo) !important;\n  }\n\n  /* Blocks inside blocks take turns: a light card inside a block kept as designed is darkened\n     the way the page is, a coloured button inside that card is kept again, and so on. Using\n     the same filter each time would add its contrast up until colours are lost (a red button\n     two blocks deep came out black). */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-dark) !important;\n  }\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-dark) !important;\n  }\n\n  /* White lettering on a strong mid-tone colour (a blue button) loses contrast to the softer\n     white; the colour is taken down a little to make up for it. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-deep]:not(#nr, :modal, :popover-open) {\n    filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important;\n  }\n\n  /* The same for a coloured button or band inside a flipped block, which has no filter of its own. */\n  html:root[data-nightread] [data-nightread-deep]:not([data-nightread-fix=\"flip\"]) {\n    filter: brightness(0.9) contrast(1.24) !important;\n  }\n\n  /* Dark lettering on a bright colour (a yellow or green button) loses contrast as that colour comes\n     out duller; it is given some back first. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-deep=\"bright\"]:not(#nr, :modal, :popover-open) {\n    filter: contrast(1.2) var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-deep=\"bright\"]:not([data-nightread-fix=\"flip\"]) {\n    filter: contrast(1.2) !important;\n  }\n\n  /* A dark layer an element draws with ::before or ::after (content.js, keepShade) stays dark. */\n  html:root[data-nightread] [data-nightread-shade~=\"before\"]:not([data-nightread-fix=\"flip\"])::before,\n  html:root[data-nightread] [data-nightread-shade~=\"after\"]:not([data-nightread-fix=\"flip\"])::after {\n    filter: var(--nightread-undo) !important;\n  }\n\n  /* Inside a flipped block, media is already the right way round... */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] :is(img, video, iframe, embed, object),\n  /* ...and so is full-screen video, which is also drawn outside the page's filter. */\n  html:root[data-nightread] :fullscreen,\n  html:root[data-nightread] :fullscreen * {\n    filter: none !important;\n  }\n\n  /* ...unless it sits in a light card that was flipped once more. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] :is(img:not([src*=\".svg\" i], [src^=\"data:image/svg\" i]), video, iframe, embed:not([type=\"application/pdf\"]), object) {\n    filter: var(--nightread-undo) !important;\n  }\n\n  /* Black logos and icons on a clear background (FIX=\"ink\") stay inverted with the\n     page, so they show up light instead of vanishing into the charcoal. */\n  html:root[data-nightread] img[data-nightread-fix=\"ink\"][data-nightread-fix=\"ink\"][data-nightread-fix=\"ink\"][data-nightread-fix=\"ink\"] {\n    filter: none !important;\n  }\n\n  /* Filters stack along the order things are drawn in, and the rules above can't count\n     past two flipped blocks, or see one outside the web component a picture sits in; an\n     image's src can also be a placeholder for the photo it really shows. Where the rules\n     come out wrong, content.js says outright: FIX=\"undo\" shows the media as designed,\n     FIX=\"plain\" gives it no filter of its own. (The repeated attribute outranks the\n     rules above; full-screen video is drawn outside the page's filter, as said.) */\n  html:root[data-nightread] :is(img, image, video, iframe, embed, object)[data-nightread-fix=\"undo\"][data-nightread-fix=\"undo\"][data-nightread-fix=\"undo\"][data-nightread-fix=\"undo\"]:not(:fullscreen, :fullscreen *) {\n    filter: var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix=\"plain\"][data-nightread-fix=\"plain\"][data-nightread-fix=\"plain\"][data-nightread-fix=\"plain\"] {\n    filter: none !important;\n  }\n\n  /* A picture that fills most of the window and is mostly white is taken down by a quarter\n     (content.js, glares): \"undo\" straight on the page, \"kept\" inside a flipped block. */\n  html:root[data-nightread] [data-nightread-dim=\"undo\"]:is(img, image, [data-nightread-fix=\"flip\"]):not(#nr#nr, :fullscreen) {\n    filter: brightness(0.74) var(--nightread-undo) !important;\n  }\n  /* Dark lettering and links on such a picture go a little further, to stay as readable. */\n  html:root[data-nightread] [data-nightread-dim=\"along\"][data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: brightness(0.68) var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-dim=\"kept\"]:not(#nr#nr, :fullscreen) {\n    filter: brightness(0.74) !important;\n  }\n  /* Where that picture is the background of a whole block, its cards are dimmed along with it.\n     They are dark already, so they get that light back; their buttons keep as much contrast\n     as fits under the dimming. */\n  html:root[data-nightread] [data-nightread-dim=\"undo\"] [data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: var(--nightread-dark) brightness(1.35) !important;\n  }\n  html:root[data-nightread] [data-nightread-dim=\"undo\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: brightness(0.74) var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-dim=\"undo\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"][data-nightread-deep]:not(#nr#nr) {\n    filter: brightness(0.74) invert(1) hue-rotate(180deg) contrast(1.6) !important;\n  }\n\n  /* A flipped block that blurs what's behind it (a frosted caption, a see-through header)\n     sees the page through its own filter as well, which would show it as a negative; so\n     what it sees is turned back first. content.js copies the block's own blur into the\n     variable and tags it. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-backdrop] {\n    backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;\n    -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;\n  }\n\n  /* A dark see-through backdrop behind a popup would invert into a white haze;\n     a white one inverts back to a dark dimming layer, as strong as the page's own\n     and in its colour if it has a strong one (content.js, dimAsMuch). (The :not() outranks a page that\n     sets its own backdrop by id with !important.) */\n  html:root[data-nightread] [data-nightread-fix=\"scrim\"]:not(#nr#nr) {\n    background: rgb(var(--nightread-tint, 255 255 255) / var(--nightread-scrim, 0.6)) !important;\n  }\n\n  /* The same, where the dimming is a popup's own shadow, reaching past the window (content.js, dimByShadow). */\n  html:root[data-nightread] [data-nightread-cast]:not([data-nightread-fix=\"flip\"]) {\n    box-shadow: var(--nightread-cast) !important;\n  }\n\n  /* The same, where ::before or ::after draws that backdrop. */\n  html:root[data-nightread] [data-nightread-fix=\"dims\"]:not(#nr#nr)::before,\n  html:root[data-nightread] [data-nightread-fix=\"dims\"]:not(#nr#nr)::after {\n    background-color: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important;\n  }\n\n  /* A page whose <body> draws its dark backdrop with ::before or ::after: charcoal instead. */\n  html:root[data-nightread] > body[data-nightread-fix=\"curtain\"]:not(#nr#nr)::before,\n  html:root[data-nightread] > body[data-nightread-fix=\"curtain\"]:not(#nr#nr)::after {\n    background: #fff !important;\n  }\n\n  /* A dark block that can't be kept as designed, because it holds something fixed to the\n     window that a filter would trap: its colour gives way to the page's charcoal. */\n  html:root[data-nightread] [data-nightread-fix=\"cleared\"]:not(#nr#nr) {\n    background: #fff !important;\n  }\n\n  /* A picture's own filter raises it over placed things that come before it in the page;\n     those are raised a step too (content.js, keepAbove). */\n  html:root[data-nightread] [data-nightread-over]:not([data-nightread-lift]) {\n    z-index: 1 !important;\n  }\n\n  /* A flipped block is drawn as one flat layer. Where something inside it was raised above\n     the rest of the page (an open menu below a dark header, a headline over a picture that\n     comes later), content.js gives the block that layer, so it doesn't sink under the page. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-lift] {\n    z-index: var(--nightread-z) !important;\n  }\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-lift=\"still\"] {\n    position: relative !important;\n  }\n\n  /* Something the page put behind everything from inside a flipped block, which now holds it in:\n     cut off where the block ends (content.js, keepBehind). */\n  html:root[data-nightread] [data-nightread-behind] {\n    clip-path: var(--nightread-cut) !important;\n  }\n\n  /* A card that reaches into the flipped block before it, held above that block's filter\n     (content.js, keepNextAbove). Unlike a position, this moves nothing inside the card. */\n  html:root[data-nightread] [data-nightread-above] {\n    isolation: isolate !important;\n  }\n}\n";
+  const NIGHT_CSS = "/*\n * Night Reader. Every rule is scoped to html[data-nightread], so this file does\n * nothing until content.js flips that switch. (\":root\" says nothing more; it only makes\n * each rule outrank a page's own rule about the same thing: k1speed.com's film.)\n *\n * The page is inverted, hues are turned back around, and the range is squeezed so\n * white lands on a warm charcoal (#1d1d1c) and black on a soft off-white (#e9e6e2).\n * FIX=\"flip\" (set by content.js) undoes that for one element and its contents.\n */\n@media screen {\n  html:root[data-nightread] {\n    --nightread-dark: invert(1) hue-rotate(180deg) contrast(0.78) sepia(0.08);\n    --nightread-undo: invert(1) hue-rotate(180deg) contrast(1.282);\n    --nightread-redo: contrast(0.78) hue-rotate(180deg) invert(1); /* undo's exact reverse */\n    filter: var(--nightread-dark) !important;\n  }\n\n  /* Pages with no background show the browser's default canvas, which the filter\n     can't reach; a white layer behind everything goes through it to charcoal. */\n  html:root[data-nightread]::before {\n    content: \"\" !important;\n    display: block !important;\n    position: fixed !important;\n    inset: 0 !important;\n    z-index: -2147483648 !important;\n    background: #fff !important;\n    pointer-events: none !important;\n  }\n\n  /* Where a dark page's <body> paints its own background over that layer (BASE, set by\n     content.js), it is cleared, or it would come out light. */\n  html:root[data-nightread][data-nightread-base] > body {\n    background: transparent !important;\n  }\n\n  /* #region top-layer: left out of the Firefox build (tools/build.mjs), because Firefox\n     draws these inside the page's filter already and they would be inverted twice.\n     Modal dialogs and popovers are drawn in the browser's top layer, outside the\n     page's filter, so they need their own. */\n  html:root[data-nightread] :is(:modal, :popover-open):not(#nr#nr) {\n    filter: var(--nightread-dark) !important;\n  }\n  /* One that forbids a filter on itself (FIX=\"shell\"): its contents get it. */\n  html:root[data-nightread] :modal[data-nightread-fix=\"shell\"] > *:not([data-nightread-fix=\"flip\"]) {\n    filter: var(--nightread-dark) !important;\n  }\n  html:root[data-nightread] :modal[data-nightread-fix=\"shell\"] > [data-nightread-fix=\"flip\"] {\n    filter: none !important;\n  }\n  /* One that is dark already and kept as designed (FIX=\"flip\") needs no filter at all:\n     there is no page filter above it to undo. The same goes for what it sees behind it. */\n  html:root[data-nightread] :is(:modal, :popover-open)[data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: none !important;\n  }\n  html:root[data-nightread] :is(:modal, :popover-open)[data-nightread-fix=\"flip\"][data-nightread-backdrop] {\n    backdrop-filter: var(--nightread-backdrop) !important;\n    -webkit-backdrop-filter: var(--nightread-backdrop) !important;\n  }\n  /* #endregion */\n\n  /* Photos, video, embeds and flipped blocks get the exact inverse so they look\n     as designed; only the very brightest whites end up slightly softened. */\n  html:root[data-nightread] :is(img:not([src*=\".svg\" i], [src^=\"data:image/svg\" i]), video, iframe, embed:not([type=\"application/pdf\"]), object),\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-undo) !important;\n  }\n\n  /* Blocks inside blocks take turns: a light card inside a block kept as designed is darkened\n     the way the page is, a coloured button inside that card is kept again, and so on. Using\n     the same filter each time would add its contrast up until colours are lost (a red button\n     two blocks deep came out black). */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-dark) !important;\n  }\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] {\n    filter: var(--nightread-dark) !important;\n  }\n\n  /* White lettering on a strong mid-tone colour (a blue button) loses contrast to the softer\n     white; the colour is taken down a little to make up for it. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-deep]:not(#nr, :modal, :popover-open) {\n    filter: brightness(0.87) invert(1) hue-rotate(180deg) contrast(1.36) !important;\n  }\n\n  /* The same for a coloured button or band inside a flipped block, which has no filter of its own. */\n  html:root[data-nightread] [data-nightread-deep]:not([data-nightread-fix=\"flip\"]) {\n    filter: brightness(0.9) contrast(1.24) !important;\n  }\n\n  /* Dark lettering on a bright colour (a yellow or green button) loses contrast as that colour comes\n     out duller; it is given some back first. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-deep=\"bright\"]:not(#nr, :modal, :popover-open) {\n    filter: contrast(1.2) var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-deep=\"bright\"]:not([data-nightread-fix=\"flip\"]) {\n    filter: contrast(1.2) !important;\n  }\n\n  /* A dark layer an element draws with ::before or ::after (content.js, keepShade) stays dark. */\n  html:root[data-nightread] [data-nightread-shade~=\"before\"]:not([data-nightread-fix=\"flip\"])::before,\n  html:root[data-nightread] [data-nightread-shade~=\"after\"]:not([data-nightread-fix=\"flip\"])::after {\n    filter: var(--nightread-undo) !important;\n  }\n\n  /* Inside a flipped block, media is already the right way round... */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] :is(img, video, iframe, embed, object),\n  /* ...and so is full-screen video, which is also drawn outside the page's filter. */\n  html:root[data-nightread] :fullscreen,\n  html:root[data-nightread] :fullscreen * {\n    filter: none !important;\n  }\n\n  /* ...unless it sits in a light card that was flipped once more. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"] :is(img:not([src*=\".svg\" i], [src^=\"data:image/svg\" i]), video, iframe, embed:not([type=\"application/pdf\"]), object) {\n    filter: var(--nightread-undo) !important;\n  }\n\n  /* Black logos and icons on a clear background (FIX=\"ink\") stay inverted with the\n     page, so they show up light instead of vanishing into the charcoal. */\n  html:root[data-nightread] img[data-nightread-fix=\"ink\"][data-nightread-fix=\"ink\"][data-nightread-fix=\"ink\"][data-nightread-fix=\"ink\"] {\n    filter: none !important;\n  }\n\n  /* Filters stack along the order things are drawn in, and the rules above can't count\n     past two flipped blocks, or see one outside the web component a picture sits in; an\n     image's src can also be a placeholder for the photo it really shows. Where the rules\n     come out wrong, content.js says outright: FIX=\"undo\" shows the media as designed,\n     FIX=\"plain\" gives it no filter of its own. (The repeated attribute outranks the\n     rules above; full-screen video is drawn outside the page's filter, as said.) */\n  html:root[data-nightread] :is(img, image, video, iframe, embed, object)[data-nightread-fix=\"undo\"][data-nightread-fix=\"undo\"][data-nightread-fix=\"undo\"][data-nightread-fix=\"undo\"]:not(:fullscreen, :fullscreen *) {\n    filter: var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] :is(img, video, iframe, embed, object)[data-nightread-fix=\"plain\"][data-nightread-fix=\"plain\"][data-nightread-fix=\"plain\"][data-nightread-fix=\"plain\"] {\n    filter: none !important;\n  }\n\n  /* A picture that fills most of the window and is mostly white is taken down by a quarter\n     (content.js, glares): \"undo\" straight on the page, \"kept\" inside a flipped block. */\n  html:root[data-nightread] [data-nightread-dim=\"undo\"]:is(img, image, video, [data-nightread-fix=\"flip\"]):not(#nr#nr, :fullscreen) {\n    filter: brightness(0.74) var(--nightread-undo) !important;\n  }\n  /* Dark lettering and links on such a picture go a little further, to stay as readable. */\n  html:root[data-nightread] [data-nightread-dim=\"along\"][data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: brightness(0.68) var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-dim=\"kept\"]:not(#nr#nr, :fullscreen) {\n    filter: brightness(0.74) !important;\n  }\n  /* Where that picture is the background of a whole block, its cards are dimmed along with it.\n     They are dark already, so they get that light back; their buttons keep as much contrast\n     as fits under the dimming. */\n  html:root[data-nightread] [data-nightread-dim=\"undo\"] [data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: var(--nightread-dark) brightness(1.35) !important;\n  }\n  html:root[data-nightread] [data-nightread-dim=\"undo\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"]:not(#nr#nr) {\n    filter: brightness(0.74) var(--nightread-undo) !important;\n  }\n  html:root[data-nightread] [data-nightread-dim=\"undo\"] [data-nightread-fix=\"flip\"] [data-nightread-fix=\"flip\"][data-nightread-deep]:not(#nr#nr) {\n    filter: brightness(0.74) invert(1) hue-rotate(180deg) contrast(1.6) !important;\n  }\n\n  /* A flipped block that blurs what's behind it (a frosted caption, a see-through header)\n     sees the page through its own filter as well, which would show it as a negative; so\n     what it sees is turned back first. content.js copies the block's own blur into the\n     variable and tags it. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-backdrop] {\n    backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;\n    -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;\n  }\n\n  /* A dark see-through backdrop behind a popup would invert into a white haze;\n     a white one inverts back to a dark dimming layer, as strong as the page's own\n     and in its colour if it has a strong one (content.js, dimAsMuch). (The :not() outranks a page that\n     sets its own backdrop by id with !important.) */\n  html:root[data-nightread] [data-nightread-fix=\"scrim\"]:not(#nr#nr) {\n    background: rgb(var(--nightread-tint, 255 255 255) / var(--nightread-scrim, 0.6)) !important;\n  }\n\n  /* The same, where the dimming is a popup's own shadow, reaching past the window (content.js, dimByShadow). */\n  html:root[data-nightread] [data-nightread-cast]:not([data-nightread-fix=\"flip\"]) {\n    box-shadow: var(--nightread-cast) !important;\n  }\n\n  /* The same, where ::before or ::after draws that backdrop. */\n  html:root[data-nightread] [data-nightread-fix=\"dims\"]:not(#nr#nr)::before,\n  html:root[data-nightread] [data-nightread-fix=\"dims\"]:not(#nr#nr)::after {\n    background-color: rgb(255 255 255 / var(--nightread-scrim, 0.6)) !important;\n  }\n\n  /* A page whose <body> draws its dark backdrop with ::before or ::after: charcoal instead. */\n  html:root[data-nightread] > body[data-nightread-fix=\"curtain\"]:not(#nr#nr)::before,\n  html:root[data-nightread] > body[data-nightread-fix=\"curtain\"]:not(#nr#nr)::after {\n    background: #fff !important;\n  }\n\n  /* A dark block that can't be kept as designed, because it holds something fixed to the\n     window that a filter would trap: its colour gives way to the page's charcoal. */\n  html:root[data-nightread] [data-nightread-fix=\"cleared\"]:not(#nr#nr) {\n    background: #fff !important;\n  }\n\n  /* A picture's own filter raises it over placed things that come before it in the page;\n     those are raised a step too (content.js, keepAbove). */\n  html:root[data-nightread] [data-nightread-over]:not([data-nightread-lift]) {\n    z-index: 1 !important;\n  }\n\n  /* A flipped block is drawn as one flat layer. Where something inside it was raised above\n     the rest of the page (an open menu below a dark header, a headline over a picture that\n     comes later), content.js gives the block that layer, so it doesn't sink under the page. */\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-lift] {\n    z-index: var(--nightread-z) !important;\n  }\n  html:root[data-nightread] [data-nightread-fix=\"flip\"][data-nightread-lift=\"still\"] {\n    position: relative !important;\n  }\n\n  /* Something the page put behind everything from inside a flipped block, which now holds it in:\n     cut off where the block ends (content.js, keepBehind). */\n  html:root[data-nightread] [data-nightread-behind] {\n    clip-path: var(--nightread-cut) !important;\n  }\n\n  /* A card that reaches into the flipped block before it, held above that block's filter\n     (content.js, keepNextAbove). Unlike a position, this moves nothing inside the card. */\n  html:root[data-nightread] [data-nightread-above] {\n    isolation: isolate !important;\n  }\n}\n";
   const HAS_GM = typeof GM !== 'undefined';
 
   // --- What the extension's browser APIs do, done with the userscript ones -----
@@ -169,14 +169,17 @@
   // dark marks on a largely clear background; clear = the transparent share; flat = a strip
   // of colour rather than a picture (every row the same, or every column), the kind of image
   // old sites tile down a page as its column background or across it as a gradient; soft =
-  // light all over with next to nothing in it, like the pale gradient behind a page's
-  // opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
+  // light all over with next to nothing in it, and nothing darker than pale, like the pale gradient
+  // behind a page's opening section. (Measured on real pages: such a backdrop changes by about 0.4 from one
   // sample to the next, on a 0-255 scale; the smoothest light photo found changed by 6.)
   // chalk = the opposite of ink: mostly white marks on a clear background (a white icon);
   // deep = darker than mid-grey on average, so that only light words read on it;
   // gloom = dark all over;
   // paper = a drawing in a few plain colours on white (a school's pattern behind its sign-in),
-  // which goes dark like a page would; a photo on white has many more colours.
+  // which goes dark like a page would; a photo on white has many more colours. But white things on white
+  // have as few (Apple's AirPods, its card, a Mac mini), and turned with the page they come out black. What tells
+  // them apart: a pattern is spread over most of the picture, or is nothing but thin lines; a thing that was
+  // photographed lies in one place, and its shades run into each other.
   // glare = the share of it that is close to white.
   // dusk = the share of it that would come out light if it were turned with the page;
   // massed = it is made of areas, not of lettering or thin lines.
@@ -207,6 +210,9 @@
     let dusk = 0; // samples darker than mid-tone
     let edges = 0; // samples where something drawn meets nothing
     const inks = new Map(); // the colours of everything else, roughly
+    const drawnIn = new Set(); // which of 8 by 8 parts of the picture have something drawn in them
+    let shades = 0; // samples of it that run into their neighbours
+    let darkest = 255;
     let change = 0; // summed difference between each sample and the ones right of and below it
     for (let i = 0; i < data.length; i += 4) {
       const brightness = 0.2126 * LINEAR[data[i]] + 0.7152 * LINEAR[data[i + 1]] + 0.0722 * LINEAR[data[i + 2]];
@@ -216,6 +222,12 @@
       else {
         const colour = (data[i] >> 5) * 64 + (data[i + 1] >> 5) * 8 + (data[i + 2] >> 5);
         inks.set(colour, (inks.get(colour) || 0) + 1);
+        const at = i / 4;
+        const [x, y] = [at % side, Math.floor(at / side)];
+        drawnIn.add(Math.floor(y * 8 / side) * 8 + Math.floor(x * 8 / side));
+        const grey = (k) => data[k] + data[k + 1] + data[k + 2];
+        if (data[i + 3] >= 250) darkest = Math.min(darkest, grey(i) / 3);
+        if (x && y && x < side - 1 && y < side - 1 && [i - 4, i + 4, i - side * 4, i + side * 4].filter((k) => Math.abs(grey(i) - grey(k)) < 36).length >= 3) shades++;
       }
       const right = (i / 4 + 1) % side ? i + 4 : i;
       const below = i + side * 4 < data.length ? i + side * 4 : i;
@@ -232,12 +244,12 @@
     }
     const mainInks = [...inks.values()].sort((a, b) => b - a).slice(0, 3).reduce((sum, n) => sum + n, 0);
     return {
-      paper: blank >= total * 0.75 && mainInks >= (total - blank) * 0.6,
+      paper: blank >= total * 0.75 && mainInks >= (total - blank) * 0.6 && (drawnIn.size >= 32 || shades < (total - blank) * 0.1),
       ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
       lettering: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.4,
       clear: clear / total,
       flat: rowsSame || columnsSame,
-      soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5,
+      soft: solid === total && light / total >= 0.6 && change / (total * 6) <= 1.5 && darkest >= 170,
       glare: white / total,
       deep: solid >= total * 0.9 && light / total < 0.42,
       gloom: solid >= total * 0.5 && light / total < 0.1,
@@ -779,11 +791,12 @@
         return [0, 1, 2].map((k) => (alpha ? (a.colour[k] * a.colour[3] * (1 - part) + b.colour[k] * b.colour[3] * part) / alpha : 0)).concat(alpha);
       }
       // Is a light layer, fading out across a photo, as good as solid at this point (g2g.com's headline)? It goes
-      // dark with the page, so the words on it turn light.
+      // dark with the page, so the words on it turn light. (Where nothing shines through it at all, a stronger colour does
+      // so too: the pink that Google Play's event cards fade into.)
       function paleAt(style, el, x, y) {
         if (!style.backgroundImage.startsWith('linear-gradient(') || style.backgroundImage.includes('url(')) return false;
         const c = gradientAt(style, el.getBoundingClientRect(), x, y);
-        return !!c && c[3] >= 0.6 && luminance(c) > 0.6;
+        return !!c && ((c[3] >= 0.6 && luminance(c) > 0.6) || (c[3] >= 0.95 && luminance(c) > 0.35));
       }
 
       // What shows behind everything: body's background, html's, or the browser's own canvas.
@@ -1022,7 +1035,7 @@
           backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
           -webkit-backdrop-filter: var(--nightread-redo) var(--nightread-backdrop) !important;
         }
-        [${DIM}="undo"]:is(img, image, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
+        [${DIM}="undo"]:is(img, image, video, [${FIX}="flip"]):not(#nr#nr) { filter: brightness(0.74) var(--nightread-undo) !important; }
         [${DIM}="along"][${FIX}="flip"]:not(#nr#nr) { filter: brightness(0.68) var(--nightread-undo) !important; }
         [${DIM}="kept"]:not(#nr#nr) { filter: brightness(0.74) !important; }
         [${DIM}="undo"] [${FIX}="flip"]:not(#nr#nr) { filter: var(--nightread-dark) brightness(1.35) !important; }
@@ -1159,6 +1172,8 @@
         urgent.clear();
         arrivals.clear();
         parkedMedia.clear();
+        unseen.disconnect();
+        awaitingView.clear();
         paused.length = 0;
         popupStart = null;
         walker = null;
@@ -1534,7 +1549,7 @@
               if ((small && isInk(url, el)) || (isBanner(r) && isLettering(url, el))) fix = 'ink';
             }
           }
-          const dim = !fix && !backdrop && !asPage && el.tagName === 'IMG' && glares(url, el, el.getBoundingClientRect()) ? (inverted ? 'undo' : 'kept') : null;
+          const dim = !fix && !backdrop && !asPage && (el.tagName === 'IMG' ? glares(url, el, el.getBoundingClientRect()) : el.tagName === 'VIDEO' && filmGlares(el, url)) ? (inverted ? 'undo' : 'kept') : null;
           if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
           if (dim) dimAlong(el, [...(keptOver.get(el) || []), ...againstPicture], fixOf);
           // (A black logo that sticks out of the picture its block was kept for, with the words beside it.)
@@ -1920,6 +1935,7 @@
         if (cutOut && !cutOuts.has(el)) rereadLightText(box);
         if (photo) cutOut ? cutOuts.add(el) : cutOuts.delete(el);
         if (fix === 'flip' && photo && !cutOut) noteBigPicture(el);
+        if (fix === 'flip' && !photo && inverted && style.pointerEvents === 'none' && !el.textContent.trim()) quiet.add(el);
         if (fix === 'flip' && !photo && fixOf(el) !== 'flip') {
           if (inverted) rereadLightText(box);
           else if ((box.width >= 200 && box.height >= 100 && (style.position === 'absolute' || (style.position === 'relative' && !el.textContent.trim()))) || holdsValue(el)) {
@@ -2470,6 +2486,22 @@
         if (pictureShows.get(media) === shows) return;
         pictureShows.set(media, shows);
         rereadLightText(m);
+        // Dark words over a film that only now began to show (the "Home" tile on www.apple.com) are read again too. (What
+        // lies over a picture is found from the picture: flipOverlays.)
+        if (media.tagName !== 'VIDEO') return;
+        let around = media;
+        for (let a = composedParent(media); a && a !== document.body && a !== root; a = composedParent(a)) {
+          const r = a.getBoundingClientRect();
+          if (r.width * r.height > m.width * m.height * 1.6) break;
+          around = a;
+        }
+        let left = 300;
+        for (const el of around.getElementsByTagName('*')) {
+          if (!left--) break;
+          if (SKIP_TAGS.test(el.tagName) || !hasOwnText(el) || el.getAttribute(FIX) === 'flip') continue;
+          checked.delete(el);
+          lookAgain(el);
+        }
       }
       // Text looked at before what is behind it came along, or was kept as designed, is read again.
       function rereadLightText(m) {
@@ -2506,7 +2538,7 @@
       function overBigPicture(el) {
         if (!bigPictures.size) return false;
         const whole = el.getBoundingClientRect();
-        if (!whole.width || whole.top >= innerHeight || whole.bottom <= 0) return false;
+        if (!whole.width) return false;
         let near = false;
         for (const p of bigPictures) {
           const m = boxOf(p);
@@ -2514,6 +2546,10 @@
           if (near) break;
         }
         if (!near) return false;
+        if (whole.top >= innerHeight || whole.bottom <= 0) {
+          askWhenSeen(el);
+          return false;
+        }
         const t = wordsBox(el);
         const x = t.left + t.width / 2;
         const y = t.top + t.height / 2;
@@ -2586,7 +2622,10 @@
       function overPicture(el, fixOf, light = false) {
         // (Nothing outside the window can be asked about, and its box is quicker to ask for than its words'.)
         const whole = el.getBoundingClientRect();
-        if (!whole.width || whole.bottom <= 0 || whole.top >= innerHeight || whole.right <= 0 || whole.left >= innerWidth) return false;
+        if (!whole.width || whole.bottom <= 0 || whole.top >= innerHeight || whole.right <= 0 || whole.left >= innerWidth) {
+          if (light && whole.width) askWhenSeen(el);
+          return false;
+        }
         const t = wordsBox(el);
         const x = t.left + t.width / 2;
         const y = t.top + t.height / 2;
@@ -2599,7 +2638,9 @@
             if (fixOf(a) !== 'scrim' && paintedColour(s)[3] > 0.6) return false;
           }
         }
+        if (light && quiet.size && overQuiet(el, x, y, fixOf)) return true;
         let under = false;
+        let passes = null;
         let bare = light && luminance(toRGBA(getComputedStyle(el).color)) > 0.7; // nothing painted found below it yet
         // (Inside a web component, its own layers come first; the document doesn't list them.)
         const home = el.getRootNode();
@@ -2608,7 +2649,14 @@
           if (e === el || e.contains(el) || (e.shadowRoot && e.shadowRoot === el.getRootNode())) {
             under = true;
             if (e === el) continue;
-          } else if (!under) continue;
+          } else if (!under) {
+            // (Words the pointer passes through aren't listed, so what comes before the block around them may still
+            // lie under them: the film on www.apple.com's "Home" tile.)
+            passes ??= getComputedStyle(el).pointerEvents === 'none';
+            if (!passes || !/^(VIDEO|IMG)$/.test(e.tagName)) continue;
+            const [words, picture] = [outerLayer(el, e), outerLayer(e, el)];
+            if (words < picture || (words === picture && !(e.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))) continue;
+          }
           if (e === root) break;
           if (e === document.body) {
             // A backdrop placed behind everything (z-index: -1) comes after <body>.
@@ -2724,6 +2772,52 @@
           }
         }
         return false;
+      }
+      // The same for a small dark block that the pointer passes through, with white words in front of it from
+      // elsewhere: the black pill behind the chosen tab on apple.com/mac.
+      const quiet = new Set();
+      function overQuiet(el, x, y, fixOf) {
+        for (const q of quiet) {
+          if (!q.isConnected) {
+            quiet.delete(q);
+            continue;
+          }
+          if (fixOf(q) !== 'flip' || q.contains(el) || !(q.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || isBehind(q))) continue;
+          const b = q.getBoundingClientRect();
+          if (x <= b.left || x >= b.right || y <= b.top || y >= b.bottom || !q.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          let ground = false;
+          for (let a = el; a && a !== root && !a.contains(q) && !ground; a = composedParent(a)) ground = paintedColour(getComputedStyle(a))[3] > 0.6;
+          if (!ground) return true;
+        }
+        return false;
+      }
+      // What lies under words outside the window can't be asked, so light ones, and dark ones where a picture or a
+      // film is (the "Upgrade" tile on www.apple.com), are asked about again as soon as they are scrolled into it.
+      const unseen = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting, boundingClientRect: b } of entries) {
+          if (!isIntersecting || b.top + b.height / 2 < 0 || b.top + b.height / 2 >= innerHeight) continue;
+          unseen.unobserve(target);
+          awaitingView.delete(target);
+          if (!active || !target.isConnected) continue;
+          const over = laidOver.get(target);
+          if (over) {
+            if (!over.media.isConnected || !isShielded(over.media, target, (a) => a.getAttribute(FIX))) continue;
+            overlays.delete(target);
+            laidOver.delete(target);
+            comesFirst.delete(target);
+            keptOver.get(over.media)?.delete(target);
+          }
+          checked.delete(target);
+          lookAgain(target);
+        }
+        pump();
+      }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+      const awaitingView = new Set();
+      const MAX_UNSEEN = 4000;
+      function askWhenSeen(el) {
+        if (awaitingView.has(el) || awaitingView.size >= MAX_UNSEEN) return;
+        awaitingView.add(el);
+        unseen.observe(el);
       }
       function keepArt(img) {
         if (darkArt.has(img)) return;
@@ -2847,6 +2941,28 @@
         return style.overflowX !== 'visible' || style.overflowY !== 'visible';
       };
 
+      // Is there something solid between a picture and what lies over it (eleadcrm.com's footer,
+      // on a grey band that covers the lower half of a pattern)? Then the picture doesn't matter to it.
+      function isShielded(media, child, fixOf) {
+        const c = child.getBoundingClientRect();
+        const y = c.top + c.height / 2;
+        // (Of a card that a carousel cuts off, only one side can be asked about.)
+        let x;
+        let stack = [];
+        for (const part of [0.5, 0.15, 0.85]) {
+          x = c.left + c.width * part;
+          if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+          stack = document.elementsFromPoint(x, y);
+          if (stack.includes(child)) break;
+        }
+        let under = false;
+        for (const e of stack) {
+          if (e === media) return false;
+          if (e === child) under = true;
+          else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && (paintedColour(getComputedStyle(e))[3] > 0.9 || paleAt(getComputedStyle(e), e, x, y))) return true;
+        }
+        return false;
+      }
       function flipOverlays(media, pending, fixOf, behind) {
         const m = media.getBoundingClientRect();
         // Pictures must be photo-sized; a block kept dark can be a thin bar, like a promo strip
@@ -2870,7 +2986,12 @@
         const keep = (el) => {
           if (asDesigned(el) || blendsAway(el)) return;
           overlays.add(el);
-          if (behind !== 'solid' && laidOver.size < 500) laidOver.set(el, { media, strikes: 0 });
+          if (behind !== 'solid' && laidOver.size < 500) {
+            laidOver.set(el, { media, strikes: 0 });
+            // (Outside the window nobody can say what lies between the two: see isShielded.)
+            const r = el.getBoundingClientRect();
+            if (r.top + r.height / 2 >= innerHeight || r.top + r.height / 2 < 0) askWhenSeen(el);
+          }
           if (!keptOver.has(media)) keptOver.set(media, new Set());
           keptOver.get(media).add(el);
           const under = outerLayer(media, el);
@@ -2964,21 +3085,7 @@
           if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect(), child) > m.width * m.height * 0.5 && child.querySelector('img, video')) return;
           overPending.add(child);
         };
-        // Is there something solid between the picture and what lies over it (eleadcrm.com's footer,
-        // on a grey band that covers the lower half of a pattern)? Then the picture doesn't matter to it.
-        const shielded = (child) => {
-          const c = child.getBoundingClientRect();
-          const x = c.left + c.width / 2;
-          const y = c.top + c.height / 2;
-          if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
-          let under = false;
-          for (const e of document.elementsFromPoint(x, y)) {
-            if (e === media) return false;
-            if (e === child) under = true;
-            else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && (paintedColour(getComputedStyle(e))[3] > 0.9 || paleAt(getComputedStyle(e), e, x, y))) return true;
-          }
-          return false;
-        };
+        const shielded = (child) => isShielded(media, child, fixOf);
         const found = [];
         let prev = media;
         let a = composedParent(media);
@@ -3371,6 +3478,32 @@
         return imageInfo(url, el, share >= 0.4 ? 'page' : true)?.glare >= (share >= 0.7 ? 0.3 : 0.45);
       };
 
+      // A film as white as such a picture is dimmed as well, where the page may look at it: one from its own site.
+      // The first picture of it that there is decides.
+      const films = new Map(); // address -> its facts, or null while they are being measured or can't be
+      function filmGlares(film, url) {
+        const box = film.getBoundingClientRect();
+        const share = box.width * Math.min(box.height, innerHeight) / (innerWidth * innerHeight);
+        if (!url || (box.width < innerWidth * 0.6 && share < 0.4) || box.height < 300) return false;
+        if (films.has(url)) return films.get(url)?.glare >= (share >= 0.7 ? 0.3 : 0.45);
+        if (film.readyState < 2) return false; // (asked again once it has one: onFilm)
+        films.set(url, null);
+        Promise.resolve().then(() => pixelsOf(film)).then((facts) => {
+          if (!facts || facts.clear > 0.9) return void films.delete(url); // (not drawn yet: asked again when it plays)
+          films.set(url, facts);
+          checked.delete(film);
+          lookAgain(film);
+          pump();
+        }, () => {}); // (from another site: the browser doesn't let it be read)
+        return false;
+      }
+      function onFilm(e) {
+        if (!active || !(e.target instanceof HTMLVideoElement)) return;
+        checked.delete(e.target);
+        lookAgain(e.target);
+        pump();
+      }
+
       // (However dark the photo, if a pale layer is drawn over it by ::before or ::after: wexfsm.com.)
       function lightVeil(el, box) {
         return el.tagName !== 'IMG' && ['::before', '::after'].some((p) => {
@@ -3449,6 +3582,7 @@
       // Images get their size, and their pixels can be checked, only once loaded; a lazy one's
       // photo (its currentSrc) is known only then too.
       document.addEventListener('load', onImageLoad, true);
+      for (const event of ['loadeddata', 'playing']) document.addEventListener(event, onFilm, true);
 
       // A background or text colour can also change with nothing on the page changing at all:
       // a CSS transition or animation running its course (a promo strip fading from blue to
