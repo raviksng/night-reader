@@ -2553,7 +2553,9 @@
         quiet.delete(q);
         continue;
       }
-      if (fixOf(q) !== 'flip' || q.contains(el) || !(q.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || isBehind(q))) continue;
+      // (Or it comes later in the page and still lies behind them: then the first ground painted around the words is as light
+      // as they are, and nobody could read them if the dark block weren't in between. wayground.com's headline.)
+      if (fixOf(q) !== 'flip' || q.contains(el) || !(q.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || isBehind(q) || lostOnGround(el))) continue;
       const b = q.getBoundingClientRect();
       if (x <= b.left || x >= b.right || y <= b.top || y >= b.bottom || !q.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       let ground = false;
@@ -2614,6 +2616,15 @@
         if (paintedColour(getComputedStyle(a))[3] > 0.6) return false;
       }
       return true;
+    }
+    return false;
+  }
+  // Are el's words nearly the colour of the first solid ground painted around them?
+  function lostOnGround(el) {
+    const ink = toRGBA(getComputedStyle(el).color);
+    for (let a = composedParent(el); a && a !== root; a = composedParent(a)) {
+      const ground = paintedColour(getComputedStyle(a));
+      if (ground[3] > 0.9) return contrastRatio(ink, ground) < 1.5;
     }
     return false;
   }
@@ -3150,7 +3161,13 @@
     const fix = inverted && !isFaint(svg) ? 'flip' : null;
     if (fix === fixOf(svg)) return;
     pending.set(svg, fix);
-    if (fix) keepNextAbove(svg);
+    if (fix) {
+      keepNextAbove(svg);
+      // (The pointer may pass through it, and then the browser doesn't list it under the words in front of it: the
+      // wine-red shape behind wayground.com's headline. Where it fills its place, light words over it stay light.)
+      if (getComputedStyle(svg).pointerEvents === 'none' && facts.clear < 0.1) quiet.add(svg);
+      rereadLightText(r);
+    }
   }
   // A photo can be set inside a drawing (the car beamng.com opens with; the round portraits of many sites): it is
   // shown as designed like any other picture, unless the whole drawing is, or it is black lettering on nothing.
