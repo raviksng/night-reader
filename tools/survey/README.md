@@ -144,6 +144,17 @@ Found in batch 2 (2 January 2027, 120 pages of 44 sites), not fixed:
 - False alarms, 3 of 11 failing pages: the dotted decorations of garlandisd.net, in one pale colour, go dark with the page as they are meant to;
   a card lying over them keeps the test from seeing that they are drawings.
 
+Found in batch 3 (2 January 2027, 115 pages of 41 sites), not fixed:
+- Words that lose contrast without anything going wrong around them: small ones on a dark panel that is kept (byu.instructure.com's sign-in, floridalottery.com's
+  green foot: every colour loses a little to the softer white), dark ones over a bright photo that is dimmed (store.taylorswift.com's menu, as before), and grey
+  ones on a see-through light card over a photo, which goes mid-grey (app.typingagent.com's sign-in, as on www.theweathernetwork.com).
+- Light pictures under the page's words, only dimmed: the opening section of easyhomescreen.com, a quotation's card on www.clever.com (2 pages), the empty
+  wish list of store.taylorswift.com. Product photos on white: www.tomsguide.com.
+- slack.com: a picture of its own app is taken for a drawing on white and goes dark with the page, as on bit.ly.
+- southingtonschools.instructure.com (passes): the district's name at the foot of its sign-in, dark lettering in a large picture, can't be seen on the dark
+  page. (A smaller one, three and a half times as wide as tall, turns light since 2 January 2027: ogdensd.instructure.com.)
+- False alarm, 1 of 15 failing pages: tenor.com's moving pictures come in another order at every visit.
+
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
   Every word can be read.

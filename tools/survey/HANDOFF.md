@@ -53,11 +53,11 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - A scheduled task works on this repository too, every three hours (1:23, 4:23 ... 22:23 Pacific). It leaves the extension's code alone if someone pushed in the last 30 minutes, so push often.
 
 ## Where things stand
-- Build in `next`: 334 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
+- Build in `next`: 335 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the Mac (2 January 2027, 11:00 UTC)
+## From the Mac (2 January 2027, 11:40 UTC)
 The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count:
 looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
 that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now.
@@ -72,7 +72,13 @@ that Night Reader only dims to a light grey, with the page's words on it. That c
   pages has a fault the test doesn't ask for (athleta.gap.com's light popup). After fixing, on build e06dd996: 9 of 119 (7.6%). Fixed: www.bufordcityschools.org (2 pages),
   a light texture stretched behind the whole page. The judge no longer takes a drawing in one or two plain colours that goes dark with the page for a negative
   (4 such pages on fluency.amplify.com); batch 1 judged anew from its pictures comes out the same. 334 checks pass; speed 1.02 times 1.4.6.
-- Next: batch 3 (`--batch 3 --pages 100 --keep b3`).
+- Batch 3, first try on build e06dd996: 15 of 115 pages fail (13.0%), 10 of 41 sites; 1 false alarm, 1 fault missed in 10 passing pages. After fixing, on build
+  cffbc6ec: 17 of 114 (14.9%). **That is not lower, as it should be.** One fix was made (a name in dark lettering that stayed dark, ogdensd.instructure.com), and the test
+  fails that page for another picture. Two pages fail that passed before, neither for the fix: an advertisement on fantasy.espn.com whose caption can't be seen, and
+  www.wattpad.com with other covers than before. What is left in all three batches is mostly of kinds that were not fixed on purpose: light pictures under the page's
+  words and product photos on white, which are only dimmed (about half of the failing pages), and words that lose a little contrast. Whether those should count, or what
+  Night Reader should do with them, is Ravi's call: see "Found in batch 1" in `README.md`. 335 checks pass; speed 0.96 times 1.4.6.
+- Next: batch 4 (`--batch 4 --pages 100 --keep b4`).
 
 ## From the scheduled task (2 January 2027, 08:40 UTC)
 In `next` now, with 320 checks: dark people and products cut out of a photo are no negatives any more, www.microsoft.com's black cards, quick-link icons and "Back to top" stay
