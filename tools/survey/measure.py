@@ -44,6 +44,16 @@ def negative(P, N, p, n):
         g = small(A).reshape(48, 48); w = small(words).reshape(48, 48) >= 20
         step = np.maximum(np.abs(np.diff(g, axis=0))[:, :-1], np.abs(np.diff(g, axis=1))[:-1, :]); clear = ~(w[:-1, :-1] | w[1:, :-1] | w[:-1, 1:])
         if not clear.any() or np.percentile(step[clear], 99) < 10: continue
+        # (A drawing in one or two plain colours on a ground of one colour, such as a row of blue dots or a green grid, goes dark with
+        # the page as an SVG file does, and is meant to. A photo has more colours, and a white thing photographed on white has none.
+        # Seen in batch 2: 7 of 15 failing pages were such drawings, on fluency.amplify.com and garlandisd.net.)
+        C = P['rgb'][q[1] + t:q[1] + b, q[0] + l:q[0] + r].reshape(-1, 3).astype(np.int64); key = (C[:, 0] >> 4) * 256 + (C[:, 1] >> 4) * 16 + (C[:, 2] >> 4)
+        count = np.bincount(key, minlength=4096); drawn = C[key != count.argmax()]
+        if count.max() >= 0.5 * len(C) and len(drawn):
+            strong = drawn[(drawn.max(axis=1) - drawn.min(axis=1)) >= 60]
+            if len(strong) >= 0.7 * len(drawn):
+                hue = np.where(strong.argmax(axis=1) == 0, 0, np.where(strong.argmax(axis=1) == 1, 4, 8)) + np.where(strong.argmax(axis=1) == 0, strong[:, 1] - strong[:, 2], np.where(strong.argmax(axis=1) == 1, strong[:, 2] - strong[:, 0], strong[:, 0] - strong[:, 1])) * 2 / (strong.max(axis=1) - strong.min(axis=1))
+                if np.sort(np.bincount(np.floor(hue).astype(np.int64) % 12, minlength=12))[-2:].sum() >= 0.9 * len(strong): continue
         free = small(words) < 20; A, B = small(A)[free], small(B)[free]
         if len(A) < 400: continue
         # (Pale all over, with nothing dark in it: a ground for words, which goes dark with the page. On one set as a background, small icons may lie.)
@@ -74,7 +84,7 @@ def look(path, boxes, pics=()):
         h = np.bincount(grey[mid].astype(np.int64), minlength=256); t = int(h.argmax()); band = (grey >= t - 3) & (grey <= t + 3); pale = float(band.mean())
         on = sum(1 for x, y, w, h_ in boxes if (b := grey[max(0, y):y + h_, max(0, x):x + w]).size >= 60 and t - 3 <= np.percentile(b, 97) <= t + 3)
         ground = pale if on >= 5 else float((band & outside).mean())
-    return {'lum': lum, 'moving': moving, 'page': float(((grey > 200) & outside).mean()), 'pale': pale, 'ground': ground, 'grey': grey / 255, 'bright': float((grey > 200).mean()), 'readable': float(np.mean([v >= 4.5 for v in q])) if len(q) >= 10 else None}
+    return {'rgb': np.asarray(im), 'lum': lum, 'moving': moving, 'page': float(((grey > 200) & outside).mean()), 'pale': pale, 'ground': ground, 'grey': grey / 255, 'bright': float((grey > 200).mean()), 'readable': float(np.mean([v >= 4.5 for v in q])) if len(q) >= 10 else None}
 def lighter(a, b, k=0):
     if a['grey'].shape != b['grey'].shape: return 0.0
     # (Films and embedded pages show something else at every visit. A film that is a negative is found by its filters: see negative.)
