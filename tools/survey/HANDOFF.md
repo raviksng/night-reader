@@ -75,3 +75,12 @@ In `next` now, with 320 checks: dark people and products cut out of a photo are 
 as they are, a menu that changes its colours when the page is scrolled is looked at again right away (zoom.us), and so are words below a picture that was cut off, half-dark gradients
 in a section that can't be kept, and words on glass over a photo (apps.apple.com). White sections on a page that begins black (tv.youtube.com) were tried and taken out again: see `README.md`.
 14 of batch 1's passing sites (40 pages) were tested again with it, and all still pass. Its failing sites weren't.
+
+## From the scheduled task (2 January 2027, 10:35 UTC)
+64 more of the most visited sites were tested (`--mode new`), the failing ones twice. Four causes are found, and their fixes are being made here, each with a check. They go in once nobody
+has pushed for half an hour, so please leave these to it:
+- www.facebook.com/reg/, its policy pages and Instagram's: nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8% (an SVG's `opacity`), is taken for a
+  solid block, and the words over it are kept dark.
+- www.shopify.com/analytics: the white ground of a menu that sticks to the top is its `::after`. The film that passes behind it is taken for what the menu's words lie on.
+- discord.com/blog: a white pill (383 by 64) behind dark words goes dark in a kept block, and the words don't turn with it.
+- sports.yahoo.com/sports-business/: a dark photo that a `::before` draws along the top of a block many windows high comes out as a negative.
