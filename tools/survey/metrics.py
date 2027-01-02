@@ -7,7 +7,7 @@ def lines(f): return sorted((json.loads(l) for l in open(H + '/' + f) if l.strip
 JUDGE = 3 # (see run.mjs: results of an older test can't be compared, and don't count)
 def counts(x): return (x.get('judge') or (2 if x['at'] >= '2027-01-02T07:59Z' else 1)) >= JUDGE
 def pages(x): # every page of one site that could be tested: (address, failed?)
-    return [(x['url'], x['home'] == 'fail')] + [(i['url'], i['verdict'] == 'fail') for i in x.get('inner', []) if i['verdict'] in ('pass', 'fail')] if x.get('pages') else []
+    return [(x['url'], x['home'] == 'fail')] + [(i['url'], i['verdict'] == 'fail') for i in x.get('inner', []) if i['verdict'] in ('pass', 'fail')] if x.get('pages') and x['verdict'] != 'adult' else [] # (sites that are left out don't count, whatever was seen before that was noticed)
 def rate(sites): # share of pages that fail, and where it lies in 95 of 100 draws (sites are drawn, not pages: pages of one site fail together)
     P = [[f for _, f in pages(x)] for x in sites]; P = [p for p in P if p]; n = sum(map(len, P))
     if not n: return None

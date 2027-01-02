@@ -3,6 +3,7 @@
 Does Night Reader work on the 10,000 most visited websites? This folder answers it, starting
 with the US. `sites-us.txt` lists 9,607 addresses, most visited first (Chrome UX Report,
 November 2026, ordered with the Tranco list; adult and betting sites and nytimes.com left out).
+imgsrc.ru, where strangers keep photo albums, is left out since 2 January 2027 (marked `adult` in `results.jsonl`, its pages removed there).
 
 ## How a site is judged
 `run.mjs` opens the site's first page twice, as designed and with Night Reader, and goes down both from top to
