@@ -1335,13 +1335,22 @@
     }
     // A see-through dark gradient behind a block of text (a score panel) stays as it is.
     // (Or a tinted one behind light words: multistate.us.)
-    if (!photo && !solid && image.includes('gradient(') && style.position !== 'fixed' && drawsDarkLayer(style, false, 0.35) && (drawsDarkLayer(style) || lightWords(el, style)) && insideInverted() && el.textContent.trim()) {
+    // (Or behind a menu in white fixed to the window: thenationaldesk.com.)
+    if (!photo && !solid && image.includes('gradient(') && (style.position !== 'fixed' || lightWords(el, style)) && drawsDarkLayer(style, false, 0.35) && (drawsDarkLayer(style) || lightWords(el, style)) && insideInverted() && el.textContent.trim()) {
       const b = el.getBoundingClientRect();
-      if (b.width >= 60 && b.height >= 20 && b.height <= innerHeight) {
+      if (b.width >= 60 && b.height >= 20 && b.height <= innerHeight && !(style.position === 'fixed' && fillsWindow(b))) {
         // (It can't be kept if it holds a header fixed to the window: help.disneyplus.com. Then it dims instead.)
         const kept = mustNotFlip(el) ? 'scrim' : 'flip';
         if (kept === 'scrim') scrimColour.set(el, [0, 0, 0, Math.min(0.85, Math.max(0.35, ...coloursIn(image).map((c) => c[3])))]);
         if (fixOf(el) !== kept) pending.set(el, kept);
+        return;
+      }
+    }
+    // A faint dark bar with white words on it, over a picture, is kept whole too (www.wicourts.gov's header).
+    if (!photo && image === 'none' && bg[3] > 0.1 && bg[3] <= 0.3 && isDark(bg) && bigPictures.size && insideInverted() && !mustNotFlip(el) && lightWords(el, style)) {
+      const b = el.getBoundingClientRect();
+      if (b.width >= 200 && b.height >= 14 && b.height <= 300 && !!el.textContent.trim() && overBigPicture(el) && overPicture(el, fixOf, true)) {
+        if (fixOf(el) !== 'flip') pending.set(el, 'flip');
         return;
       }
     }
@@ -1647,10 +1656,25 @@
         for (let i = 0; i < level.length && i < 40; i++) {
           const e = level[i];
           if (!into(e.getBoundingClientRect())) level.push(...[...e.children].slice(0, 4));
-          else if (getComputedStyle(e).position === 'static' && !e.hasAttribute(ABOVE)) abovePending.add(e);
+          else if (getComputedStyle(e).position === 'static' && !e.hasAttribute(ABOVE)) {
+            // (A layer would hold in what is raised above the rest of the page already: www.deltadental.com's
+            // cards, in front of a dark gradient.)
+            if (raisedWithin(e)) level.push(...[...e.children].slice(0, 4));
+            else abovePending.add(e);
+          }
         }
       }
     }
+  }
+
+  function raisedWithin(e) {
+    const level = [...e.children].slice(0, 4);
+    for (let i = 0; i < level.length && i < 12; i++) {
+      const s = getComputedStyle(level[i]);
+      if (s.position !== 'static' && +s.zIndex > 0) return true;
+      if (!ownLayer(s)) level.push(...[...level[i].children].slice(0, 4));
+    }
+    return false;
   }
 
   // And above the placed things before it: a badge in the corner of a product's picture (garmin.com)
@@ -1865,7 +1889,9 @@
     // (Under a picture the colour says enough only of a low bar: www.ncdot.gov's orange menu.)
     const tone = wanted && (!style.backgroundImage.includes('url(') || (box.height <= LOW_BAR && bg[3] > 0.9)) ? luminance(bg) : 0;
     // (Dark words on a yellow one gain from it just as well: noredink.com.)
-    const deep = tone > 0.1 && tone < 0.75 && lightWords(el, style) === tone < 0.32 && (inverted || tone >= 0.32 || !deepAround(el, fixOf));
+    const deep = tone > 0.1 && tone < 0.75 && lightWords(el, style) === tone < 0.32 && (inverted || tone >= 0.32 || !deepAround(el, fixOf)) &&
+      // (With nothing in it but a picture, that picture would lose its colours for no words at all: www.karafun.com's covers.)
+      !(!el.textContent.trim() && el.querySelector('img, video'));
     if (deep !== el.hasAttribute(DEEP)) deepPending.set(el, deep);
     else deepPending.delete(el);
   }
@@ -2278,7 +2304,8 @@
   // drawn over a picture so that white text on it reads.
   function drawsDarkLayer(style, pseudo = false, upTo = 0.2) {
     const isDark = (c) => luminance(c) < upTo;
-    if (pseudo && (style.content === 'none' || !/absolute|fixed/.test(style.position))) return false;
+    // (One that isn't placed still comes in front of what is, if it is see-through as a whole: www.primerahora.com.)
+    if (pseudo && (style.content === 'none' || !(/absolute|fixed/.test(style.position) || (+style.opacity < 1 && style.display === 'block' && parseFloat(style.height) >= 60)))) return false;
     const bg = toRGBA(style.backgroundColor);
     if (pseudo) bg[3] *= +style.opacity; // Vuetify's dialogs: solid, at 46% opacity
     if (bg[3] >= 0.1 && bg[3] < 0.95 && isDark(bg)) return true;

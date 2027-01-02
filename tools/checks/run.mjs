@@ -322,6 +322,16 @@ const PAGES = {
   '/through-card.html': () => page(`<section style="position:relative;height:600px"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:600px"><div style="position:absolute;inset:0"><div id=throughcard style="position:relative;width:340px;margin:50px 0 0 20px;padding:20px;background:#fff;pointer-events:none"><h2 id=onthrough style="margin:0;color:#000">The end of season sale</h2><p id=onthrough2 style="color:#000">Dreaming of warmer days?</p></div></div></section>${text(20)}`, 'body{margin:0;padding:0}'),
   // White words on an orange menu bar drawn as a picture (www.ncdot.gov).
   '/orange-bar.html': () => page(`<nav id=orangebar style="height:80px;color:#ecf0f3;background:rgb(192,84,17) url(/fixtures/orange-bar.jpg)"><a id=onorange style="display:inline-block;padding:28px 40px">Travel and maps</a><a>Projects</a></nav>${text(20)}`, 'body{margin:0;padding:0}'),
+  // Cards raised above a dark gradient that their section draws in front of its photo with ::after, in a block that reaches back into the photo (www.deltadental.com).
+  '/raised-cards.html': () => page(`<section id=raisedsection style="position:relative"><div><img src=/fixtures/photo.jpg style="display:block;width:100%;height:480px"></div><div style="margin-top:-480px;height:480px"><div style="position:relative;z-index:2;padding:60px 0 0 860px"><div style="background:rgba(0,0,0,.6);color:#fff;padding:16px;width:340px"><p id=onraised style="margin:0">Looking to cover yourself or your family? We have a plan for you.</p></div></div></div></section>${text(20)}`, 'body{margin:0;padding:0}#raisedsection::after{content:"";position:absolute;top:0;right:0;width:60%;height:100%;z-index:1;background:linear-gradient(to right,transparent,rgba(0,0,0,.65) 50%,rgba(0,0,0,.95))}'),
+  // A dark gradient that a <picture> lays over its photo with an ::after that isn't placed, only see-through (www.primerahora.com).
+  '/see-through-after.html': () => page(`<div style="position:relative;width:440px;height:600px"><a><picture id=afterframe style="position:absolute;inset:0;z-index:1"><img src=/fixtures/photo-light.jpg style="position:absolute;left:0;top:0;width:100%;height:100%"></picture></a><div style="position:absolute;left:0;bottom:10px;width:100%;z-index:5;padding-left:15px;color:#fff"><h2 id=onafter style="display:inline-block;margin:0">A headline over the photo</h2></div></div>${text(20)}`, 'body{margin:0;padding:0}#afterframe::after{content:" ";display:block;width:100%;height:100%;opacity:.9;background:linear-gradient(0deg,#000,rgba(0,0,0,.8) 40%,rgba(0,0,0,.2) 60%,transparent 65%)}'),
+  // A menu fixed to the top of the window on a gradient from black to nothing, over a photo (thenationaldesk.com).
+  '/fixed-gradient.html': () => page(`<nav id=fixedgradient style="position:fixed;top:0;left:0;width:100%;height:150px;z-index:3;background:linear-gradient(#000,transparent);color:#fff"><a id=onfixedgradient style="display:inline-block;padding:20px 40px">Fact check team</a><a>Politics</a></nav><div style="position:relative;height:600px;background:#000"><img src=/fixtures/photo-light.jpg style="position:absolute;inset:0;width:100%;height:600px"></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A header with a faint dark colour and white words, raised over the photo of the section after it (www.wicourts.gov).
+  '/faint-header.html': () => page(`<header id=faintheader style="position:relative;z-index:199;height:160px;margin-bottom:-160px;background:rgba(0,0,0,.2);color:#fff"><a id=onfaint style="display:inline-block;padding:60px">Case search</a><a>Opinions</a></header><section style="position:relative;height:400px;background:url(/fixtures/photo.jpg) center/cover"></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  // Covers on a grey that shows until their picture is there, and a blue button with words (www.karafun.com).
+  '/covers.html': () => page(`<div style="display:flex;gap:30px;padding:20px"><a id=cover style="display:block;width:100px;height:100px;background:rgb(97,97,97)"><img src=/fixtures/photo.jpg style="display:block;width:100px;height:100px"></a><a id=blueword style="display:block;background:#2b6cb0;color:#fff;padding:20px">Discover the playlists</a></div>${text(20)}`, 'body{margin:0;padding:0}'),
   // A popup that arrives deep in the page, its dimming holding the popup itself (Klaviyo).
   '/deep-popup.html': () => page(`${text(20)}<div><div id=portal></div></div>`),
 };
@@ -917,6 +927,20 @@ await tab.goto(A + '/through-card.html'); await sleep(4500);
 await readable('words on a card the pointer passes through go by the card, not by the photo behind it', 'onthrough', 'onthrough2');
 await tab.goto(A + '/orange-bar.html'); await sleep(4500);
 check('pages', 'an orange bar drawn as a picture is taken down for its white words', await tab.evaluate(() => document.getElementById('orangebar').hasAttribute('data-nightread-deep')));
+
+await tab.goto(A + '/raised-cards.html'); await sleep(4500);
+await readable("cards raised above a section's dark gradient stay above it", 'onraised');
+await tab.goto(A + '/see-through-after.html'); await sleep(4500);
+await readable('a dark gradient over a photo stays dark where only its opacity puts it in front', 'onafter');
+await tab.goto(A + '/fixed-gradient.html'); await sleep(4500);
+await readable('a menu fixed to the window on a gradient from black to nothing stays as designed', 'onfixedgradient');
+check('pages', 'and so does the gradient', (await shade('fixedgradient')) < 0.4, `brightness ${(await shade('fixedgradient')).toFixed(2)}`);
+await tab.goto(A + '/faint-header.html'); await sleep(4500);
+check('pages', 'a faint dark header with white words over a photo is kept whole', (await turns('faintheader')) === 1 && (await turns('onfaint')) === 1, `${await turns('faintheader')} and ${await turns('onfaint')} turns`);
+
+await tab.goto(A + '/covers.html'); await sleep(4500);
+const coverMarks = await tab.evaluate(() => ['cover', 'blueword'].map((i) => document.getElementById(i).hasAttribute('data-nightread-deep')));
+check('pages', 'a block that holds nothing but a picture is not taken down as if it had white words, a blue button is', !coverMarks[0] && coverMarks[1], coverMarks.join(', '));
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

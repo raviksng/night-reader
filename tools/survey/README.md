@@ -66,6 +66,8 @@ claim about one version.
   public.govdelivery.com's are a light page embedded in another (an iframe). Night Reader shows embedded pages
   as they are and doesn't run inside them. To darken those it would have to run in every frame, advertisements
   and films included, which costs time on every page. Not decided.
+- www.karafun.com opens with another photo at every visit. It failed once for that and passed on the last test of 1 January 2027, so it
+  may fail again. (Its covers, which lost their colours, are fixed.)
 - www.physicsclassroom.com: the teal and brown words of its menu are just above 4.5:1 on white and come out just below it
   on charcoal. Every word can be read.
 - www.ncdot.gov: its orange menu bar is taken down for its white words since 1 January 2027, but it is a picture with a lighter
