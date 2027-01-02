@@ -1,0 +1,62 @@
+diff --git a/content.js b/content.js
+--- a/content.js
++++ b/content.js
+@@ -1298,6 +1298,8 @@
+     const colour = style.backgroundColor;
+     // (Nothing see-through in it, so it can't be a dark layer over something: see drawsDarkLayer.)
+     const solid = colour === 'rgba(0, 0, 0, 0)' && (image === 'none' || coloursIn(image).every((c) => c[3] >= 0.95));
++    // (Raised before its picture was there, it would lie over what comes after it: www.hulu.com's wall of posters.)
++    if (image.includes('url(') && el.hasAttribute(OVER) && el.getBoundingClientRect().width >= innerWidth * 0.6 && !el.textContent.trim()) el.removeAttribute(OVER);
+     // Something raised above the rest of the page (an open menu, a headline placed over a
+     // picture) keeps its place even inside a block that is kept as designed.
+     const z = position === 'static' ? 0 : +style.zIndex || 0;
+@@ -1900,6 +1902,10 @@
+     return false;
+   }
+ 
++  // An empty layer that shows nothing yet: its picture may come with a style that arrives later (www.hulu.com), and then it is a backdrop.
++  const paintsNothing = (e, s) => !e.childElementCount && s.backgroundImage === 'none' && toRGBA(s.backgroundColor)[3] < 0.05 &&
++    ['::before', '::after'].every((p) => getComputedStyle(e, p).content === 'none');
++
+   // And above the placed things before it: a badge in the corner of a product's picture (garmin.com)
+   // went under that picture.
+   function keepPlacedAbove(block) {
+@@ -1929,7 +1935,7 @@
+           // A picture behind this one, or an empty band of colour (raised, it would cover the card that
+           // comes later: passport.amazon.jobs). (The picture may be drawn as a background: the wall of posters on
+           // www.hulu.com, behind the blue strip at its foot, came to lie over the headline, the prices and the buttons.)
+-          if (!e.textContent.trim() && across * down > b.width * b.height * 0.5 && (e.querySelector('img, video') || es.backgroundImage.includes('url(') || paintedColour(es)[3] > 0.9)) continue;
++          if (!e.textContent.trim() && across * down > b.width * b.height * 0.5 && (e.querySelector('img, video') || es.backgroundImage.includes('url(') || paintedColour(es)[3] > 0.9 || paintsNothing(e, es))) continue;
+           overPending.add(e);
+         }
+       }
+@@ -2958,7 +2964,7 @@
+       if (!(child.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+       for (let b = media; b && !b.contains(child); b = composedParent(b)) if (getComputedStyle(b).position !== 'static') return; // on top by design
+       // (A picture as large as this one, with no words in it, is behind it: garmin.com's first card.)
+-      if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect(), child) > m.width * m.height * 0.5 && (child.querySelector('img, video') || style.backgroundImage.includes('url('))) return;
++      if (!child.textContent.trim() && overlapWith(child.getBoundingClientRect(), child) > m.width * m.height * 0.5 && (child.querySelector('img, video') || style.backgroundImage.includes('url(') || paintsNothing(child, style))) return;
+       overPending.add(child);
+     };
+     const shielded = (child) => isShielded(media, child, fixOf);
+diff --git a/tools/checks/run.mjs b/tools/checks/run.mjs
+--- a/tools/checks/run.mjs
++++ b/tools/checks/run.mjs
+@@ -435,7 +435,7 @@ const PAGES = {
+   '/half-gradient.html': () => page(`<section id=halfblock style="position:relative;display:flex;height:330px;background:linear-gradient(to right,#0f2e21 50%,transparent 50%);color:#1e2124"><div style="width:50%;color:#fff"><h2 id=onhalf style="margin:60px 40px">Survey best practices</h2></div><div style="width:50%"><p id=besidehalf style="margin:60px 40px">Learn how to create surveys and collect responses</p></div></section><section id=halfphoto style="position:relative;height:330px;margin-top:20px;background:linear-gradient(90deg,#0f2e21 50%,transparent 50%);color:#1e2124"><img src=/fixtures/photo-light.jpg style="position:absolute;left:50%;top:0;width:50%;height:330px"><h2 style="position:relative;margin:0;padding:60px 40px;color:#fff">White words</h2><p id=halfonphoto style="position:absolute;left:56%;top:110px;margin:0;font-size:22px;font-weight:700">Dark words on the light photo</p></section>${text(20)}`, 'body{padding:0}'),
+   // A picture drawn as the background of a layer, behind a headline and a dark strip that come after it (www.hulu.com's wall of
+   // posters). One can see through it to the block's own dark colour, which comes from a style sheet that arrives a little later.
+-  '/strip-on-picture.html': () => page(`<section id=wallblock style="position:relative;height:520px;color:#fff"><div><div id=wall style="position:absolute;inset:0;background:url(/fixtures/pattern-see-through.png)"></div></div><div style="position:relative;z-index:0;height:380px;padding:60px;box-sizing:border-box;text-align:center"><h1 id=onwall>Entertainment for every day</h1></div><div style="height:140px;background:linear-gradient(318deg,#0f495c,#0d3640 50%,#081420);padding:30px;box-sizing:border-box"><b id=onstrip>Save 38% per month</b></div></section>${text(20)}<script>setTimeout(() => { const s = document.createElement('style'); s.textContent = '#wallblock{background:linear-gradient(135deg,#231437,#2c385e 50%,#1f4e4b)}'; document.head.append(s); }, 1500)</script>`, 'body{padding:0}'),
++  '/strip-on-picture.html': (q) => page(`<section id=wallblock style="position:relative;height:520px;color:#fff"><div><div id=wall style="position:absolute;inset:0${q === 'late' ? '' : ';background:url(/fixtures/pattern-see-through.png)'}"></div></div><div style="position:relative;z-index:0;height:380px;padding:60px;box-sizing:border-box;text-align:center"><h1 id=onwall>Entertainment for every day</h1></div><div style="height:140px;background:linear-gradient(318deg,#0f495c,#0d3640 50%,#081420);padding:30px;box-sizing:border-box"><img src=/fixtures/photo.jpg width=200 height=48> <b id=onstrip>Save 38% per month</b></div></section>${text(20)}<script>setTimeout(() => { const s = document.createElement('style'); s.textContent = '#wallblock{background:linear-gradient(135deg,#231437,#2c385e 50%,#1f4e4b)}${q === 'late' ? '#wall{background:url(/fixtures/sunset.jpg) center/cover}' : ''}'; document.head.append(s); }, 1500)</script>`, 'body{padding:0}'),
+   // A light picture fixed to the window behind a page many windows high (www.usps.com/250/): it comes along as the page is scrolled.
+   '/fixed-picture.html': () => page(`<img src=/fixtures/photo-light.jpg style="position:fixed;left:0;top:0;width:100%;height:100vh;object-fit:cover;z-index:-1"><h1 id=onfixed>At the top of the page</h1><div style="height:2200px"></div><h2 id=laterfixed>Further down the page</h2><div style="height:900px"></div>`, 'body{background:none;color:#000}'),
+   // A black button that isn't there until the page is scrolled, shown by an attribute nobody watches (www.microsoft.com's "Back to top").
+@@ -1212,6 +1212,8 @@ check('pages', 'and dark words there stay dark where they lie on a light photo',
+ await tab.goto(A + '/strip-on-picture.html'); await sleep(5000);
+ check('pages', 'a picture drawn as a background is not raised over the headline that comes after it', await tab.evaluate(() => { const r = document.getElementById('onwall').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).id === 'onwall'; }));
+ await readable('and the white words on it can be read', 'onwall', 'onstrip');
++await tab.goto(A + '/strip-on-picture.html?late'); await sleep(5000);
++check('pages', 'nor is one whose picture comes with a style that arrives later', await tab.evaluate(() => { const r = document.getElementById('onwall').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).id === 'onwall'; }));
+ await tab.goto(A + '/fixed-picture.html'); await sleep(7000); // (until the page has settled: what lies far below is looked at after that)
+ await readable('dark words on a light picture that is fixed to the window stay dark', 'onfixed');
+ await tab.evaluate(() => document.getElementById('laterfixed').scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(1500);

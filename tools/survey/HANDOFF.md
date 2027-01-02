@@ -146,6 +146,7 @@ Somebody pushed every half hour, so the extension's code was left alone. `git ap
   passed on the next test, so it goes one way and the other). `--mode fails` for as long as there was time: **23 of the 129 sites that fail, not all of them**. 8 of them pass now. Of the 8 only
   www.surveymonkey.com passes for these fixes; www.facebook.com, m.facebook.com, www.instagram.com and sports.yahoo.com pass for the four fixes of 12:35 UTC; workspace.google.com,
   access.workspace.google.com and adsmanager.facebook.com without one that is known, so they may fail again.
-- **Next: www.hulu.com.** The wall of posters is marked `data-nightread-over` in about half of the visits of a survey round. Likely, not proven: the layer is looked at before its picture's style is
-  there, so it counts as an empty layer and is raised. To try: don't raise a layer that paints nothing, and take the mark off again when a picture turns up in one.
+- **Next: www.hulu.com, the fix is ready in `ready.patch`** (`git apply tools/survey/ready.patch`, made on 4a1a4ae; whoever takes it in says so here and deletes the file). A layer that paints nothing yet
+  isn't raised any more, and one that was raised is let down when a picture turns up in it. One check goes with it (352 then); it fails without the fix and passes with it. In the survey's own test the
+  headline was in front in 8 loads of 8. Still to do before it goes in: all checks, `--mode fails`, `--mode recheck --limit 40`, the speed test, the number of checks, `node tools/build.mjs`.
 - www.ixl.com/social-studies was looked into and isn't fixed (see `README.md`); www.att.com's and www.ikea.com's words are fine, they lay behind the cookie notice in one of the two pictures.

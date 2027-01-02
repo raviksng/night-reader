@@ -196,9 +196,9 @@ Found in batch 5 (2 January 2027, 119 pages of 40 sites), none of it looked into
   aws.amazon.com/data/context/ (the names of firms in coloured lettering turn light with the page, as they are meant to).
 
 Found by the scheduled task in 72 more sites, the most visited ones not tested with their inner pages yet (2 January 2027, 12:25 to 13:20 UTC), not fixed:
-- www.hulu.com: in some visits its wall of posters lies over the headline, the prices and the buttons, and they can't be seen at all. The layer that holds the posters is raised in front of what
-  comes after it (`keepPlacedAbove`, marked `data-nightread-over`) and stays there. That is put right for a layer whose picture is there when it is looked at (a check has it), and www.hulu.com
-  still fails with it. It can be seen in a round of the survey in about half of the visits, and has not been seen in a browser that is opened alone.
+- www.hulu.com: in about half of the visits of a survey round its wall of posters lies over the headline, the prices and the buttons, and they can't be seen at all. Cause proven: when the layer that
+  holds the posters is looked at, its picture hasn't come yet, so it is an empty layer, and it is raised in front of what comes after it (`keepPlacedAbove`). **The fix is ready in `ready.patch`**,
+  not in the build yet: see `HANDOFF.md`. With it the headline was in front in 8 loads of 8. The site still fails then, for words that are harder to read on its second and third window (not looked into).
 - www.usps.com/250/: black words on a blue picture that is fixed to the window and dimmed. They stay dark there since 2 January 2027 (before, they turned light and those on its pale left edge couldn't be
   read), and still lose contrast all over.
 - gemini.google.com/image: the word "Gemini" at the top left, black on a white column, can't be seen: the block around it is kept as designed while the column goes dark. So with the build before as well. (It passed on the last test, and may fail again.)
