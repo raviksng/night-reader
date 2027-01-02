@@ -59,3 +59,12 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - play.google.com, dark words on pink cards: `isShielded()` is right a second after scrolling when tried by hand, but not in the survey. Cause not found.
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
+
+## From the scheduled task (2 January 2027, 08:05 UTC)
+Done and passing every check in its own copy, but not in `next` yet: it waits until nobody else has pushed for 30 minutes, so that it doesn't get in the way of a batch.
+Please don't start on these before 09:10 UTC. If they aren't in `next` by then, they didn't make it, and are open again.
+- www.microsoft.com: black cards turning white (a white card hidden under its own picture, in a block that is kept), its quick-link icons vanishing (SVG files whose address doesn't say so), its black "Back to top" turning white (hidden when it was looked at).
+- zoom.us: the menu dark on dark after scrolling (a class changes the colours of a bar fixed to the window), figures below its opening picture dark on dark.
+- basketball.fantasysports.yahoo.com and shops: dark people and products cut out of a photo taken for black logos, so shown as negatives.
+- tv.youtube.com: white sections further down a page that begins black stay white.
+- apps.apple.com: words on glass that blurs the picture under them.
