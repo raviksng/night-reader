@@ -120,4 +120,5 @@ Somebody pushed every half hour, so the extension's code was left alone. `git ap
 - What they share: light pictures that stay bright. Tried here in a copy, not pushed: dimming to 0.5 instead of 0.74 in every rule. Of 18 failing pages on 14 such sites 13 still fail. Banners
   under the page's words do get dark (easyhomescreen.com, od.bkc.psu.edu pass), but their dark words get harder to read (www.gradescope.com, tires.costco.com), so the words would have to turn
   light as well. Product photos (oldnavy.gap.com, www.aloyoga.com) aren't dimmed by any rule and stay as bright as before. What to do with those is Ravi's call; he is asked.
-- Batch 4 is being done here on version 1.4.6 now, to see what all the work since then is worth. The Mac needn't do any comparison.
+- **Against the version in the stores the work does show.** Batch 4 on 1.4.6 (`control-1.4.6.jsonl`): 25 of 118 pages fail, against 13 of 119 on build cffbc6ec. 14 pages fail on 1.4.6 only, 2 on the newer
+  build only. Seven of the 25 are pages known for false alarms (www.airtable.com, www.zoho.com, yandex.com), and so are 8 of the 13. The Mac needn't do any comparison.
