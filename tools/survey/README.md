@@ -95,6 +95,9 @@ Run `--mode recheck` until every pass is from the current build. Only then is th
 claim about one version.
 
 ## Known, still open
+**Four fixes are ready but not in the build yet (2 January 2027): `ready.patch`.** They make the words of Facebook's sign-up page and of Facebook's and Instagram's policies readable
+again, and those of the menus on shopify.com, meta.com and Apple's AirPods page; what was tested and what is still to do is in `HANDOFF.md`, "four fixes are ready". Until it is in, these fail.
+
 Found by the first tests of whole pages (2 January 2027), not fixed yet:
 - messages.google.com and business.google.com: films on a nearly white ground stay glaring further down the page. They come from another
   site, and the browser doesn't let the page, or Night Reader, look at their pictures. (White films from the page's own site are dimmed.)
@@ -155,6 +158,26 @@ Found in batch 3 (2 January 2027, 115 pages of 41 sites), not fixed:
 - southingtonschools.instructure.com (passes): the district's name at the foot of its sign-in, dark lettering in a large picture, can't be seen on the dark
   page. (A smaller one, three and a half times as wide as tall, turns light since 2 January 2027: ogdensd.instructure.com.)
 - False alarm, 1 of 15 failing pages: tenor.com's moving pictures come in another order at every visit.
+
+Found by the scheduled task in the 88 most visited sites it tested with their inner pages (2 January 2027, 09:25 to 11:00 UTC), not fixed:
+- www.nbcnews.com/philadelphia: its opening photo loses the navy tint over it, and the white words on it can't be read. The tint is the see-through colour of the
+  section (rgba(16,32,57,.67)), and the photo lies behind it with z-index -1. Kept with a filter, the section becomes a layer of its own, and the photo is painted in front
+  of that colour. So the section can't have the filter when it holds a picture like that: its colour has to give way like a popup's dimming (`scrim`).
+- www.nbcnews.com, on every page with a film near its top: the navy menu that sticks to the top turns light blue once the page is scrolled, while its white words stay white. Cause not found yet.
+- www.playstation.com: dark words on a light photo, over a white glow that fades out (round, not straight): the glow goes dark and the words stay dark.
+  `paleAt` knows straight gradients only.
+- www.cbsnews.com/live/: the covers of its other channels come out lighter than designed. Likely, not proven: the page darkens them with a filter of its own, which Night Reader's replaces.
+- duckduckgo.com/updates: a picture of its own app, taken for a drawing on white, goes dark with the page, as on bit.ly.
+- support.microsoft.com (a help page on PowerPoint): large white pictures of screens, as in batch 1.
+- www.snapchat.com/local/...: a map made of picture tiles stays light (see bustime.mta.info below).
+- www.dailymotion.com/video/...: a picture written into the page itself is called a negative; nothing on the page looks wrong.
+- discord.com/blog: the white name at the top left comes out black. It is four drawings laid over each other.
+- photos3.walmart.com (passes): the white magnifying glass on its round search button can't be seen, in a search field that goes dark in the blue head of the page.
+- False alarms: archive.org (the light pictures on its cards are inside web components, which the test doesn't know as pictures, so it takes them for the page), a drawing on
+  www.linkedin.com/products/... (an SVG file whose address doesn't say so), www.eventbrite.com (its words take turns fading out).
+- gemini.google.com and login.yahoo.com passed on a second test without a fix made for them, so they may fail again: the first shows other pictures, the second another
+  advertisement at every visit. www.tumblr.com was tested on blogs of single people first, and failed on them (a dark part turned light); such pages are left out
+  now, and on its own pages it passes.
 
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.

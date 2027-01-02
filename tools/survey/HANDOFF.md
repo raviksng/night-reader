@@ -86,14 +86,21 @@ as they are, a menu that changes its colours when the page is scrolled is looked
 in a section that can't be kept, and words on glass over a photo (apps.apple.com). White sections on a page that begins black (tv.youtube.com) were tried and taken out again: see `README.md`.
 14 of batch 1's passing sites (40 pages) were tested again with it, and all still pass. Its failing sites weren't.
 
-## From the scheduled task (2 January 2027, 10:35 UTC)
-64 more of the most visited sites were tested (`--mode new`), the failing ones twice. Four causes are found, and their fixes are being made here, each with a check. They go in once nobody
-has pushed for half an hour, so please leave these to it:
-- www.facebook.com/reg/, its policy pages and Instagram's: nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8% (an SVG's `opacity`), is taken for a
-  solid block, and the words over it are kept dark.
-- www.shopify.com/analytics: the white ground of a menu that sticks to the top is its `::after`. The film that passes behind it is taken for what the menu's words lie on.
-- discord.com/blog: a white pill (383 by 64) behind dark words goes dark in a kept block, and the words don't turn with it.
-- sports.yahoo.com/sports-business/: a dark photo that a `::before` draws along the top of a block many windows high comes out as a negative.
+## From the scheduled task (2 January 2027, 12:00 UTC): four fixes are ready in `ready.patch`, not in the build yet
+Somebody pushed every half hour, so the extension's code was left alone. `git apply tools/survey/ready.patch` puts the fixes and their 8 checks in (made on f387131). Whoever takes it in says so here, and deletes the file.
+- **Facebook and Instagram** (www.facebook.com/reg/, its policies, www.instagram.com/legal/privacy/): nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8%
+  (an SVG's `opacity`) and was taken for a solid block, so the words over it were kept dark. Now a block shown that faintly is nothing that words lie on.
+- **Menus that stick to the top** (www.shopify.com, www.meta.com/vr-glasses/, www.apple.com/airpods-5/): their white ground is an `::after`, or a layer that the pointer passes through. The browser names
+  neither, so the film or photo passing behind was taken for what the words lie on (`quietGround`).
+- **discord.com/blog**: a white pill behind a few dark words goes dark in a kept block, and now the words and the mark beside them turn with it.
+- **sports.yahoo.com/sports-business/**: a dark photo that a `::before` draws along the top of a block many windows high was a negative (`isTopPhoto`).
+- Done with it: 342 of 342 checks pass on build e06dd996 with the patch (334 there, 8 new; all 8 fail without it). The pages named above were opened with it and looked at: all right.
+  18 sites were tested with it on build cffbc6ec: 13 pass, among them www.facebook.com, m.facebook.com, www.instagram.com and discord.com, which failed before. 5 fail, by eye none for the patch:
+  www.shopify.com/analytics (its menu is right now; still counted are words that lie hidden under that menu, as before), www.meta.com (the two browsers got two designs; its two inner
+  pages that failed pass now), a film page of sports.yahoo.com (another film; /sports-business/ passes now), photos3.walmart.com (its map didn't load), finance.yahoo.com (other figures beside the
+  page; it passed the next time).
+- Still to do before it goes in: the checks on the newest build, `--mode fails`, `--mode recheck --limit 40`, the speed test, the number of checks (8 more), `node tools/build.mjs`.
+- Next after that: www.nbcnews.com, see `README.md` under "Found by the scheduled task": the tint over its photos is lost, and its menu turns light under white words.
 
 ## From the cloud session (2 January 2027, 11:15 UTC)
 - **imgsrc.ru is left out from now on.** It holds strangers' photo albums, and three album pages had got into batch 2. They are taken out of `results.jsonl`. On the Mac, delete what
