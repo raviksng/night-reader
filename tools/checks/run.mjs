@@ -93,6 +93,8 @@ const PAGES = {
   '/soft-card.html': () => page(`<div id=softcard style="width:300px;height:400px;padding:20px;background:url(/fixtures/backdrop-soft.jpg) center/cover"><b id=softwords>Results for the morning draw</b><p>8 8 3 0</p></div>${text(10)}`),
   // A light texture, the same all over, stretched behind the whole window (www.bufordcityschools.org's linen).
   '/light-linen.html': () => page(`<div id=linen style="position:fixed;top:0;left:0;right:0;bottom:0;background:url(/fixtures/light-texture.png?linen) 0 0/cover"></div><div style="position:relative;width:420px;margin:150px auto"><h2 id=linenwords>Login shortcuts</h2><input><input></div>`, 'body{margin:0}'),
+  // A name in dark lettering beside a coloured emblem, under four times as wide as it is tall (ogdensd.instructure.com's, beside Canvas's).
+  '/wordmark.html': () => page(`<img id=wm src="/fixtures/banner-dark-lettering.png?wm" style="display:block;width:372px;height:99px">${text(10)}`),
   '/nested.html': () => page(`<div style="position:relative;height:500px;background:url(/fixtures/bright.jpg) center/cover"><div id=ncard style="position:relative;background:#fff;width:400px;margin:0 80px;padding:40px"><button id=nred style="background:#c00;color:#fff;width:200px;height:46px;border:0">Sign in</button></div></div>${text(20)}`, 'body{margin:0}'),
   '/school.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/fixtures/bright.jpg) center/cover;min-height:900px}'),
   '/school-photo.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school2>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/big-photo.jpg) center/cover;min-height:900px}'),
@@ -1116,6 +1118,8 @@ await readable('and its words can be read', 'softwords');
 await tab.goto(A + '/light-linen.html'); await sleep(3500);
 check('pages', 'a light texture stretched behind the whole window goes dark with the page', (await fix('linen')) !== 'flip' && (await shade('linen')) < 0.3, `treated as ${await fix('linen')}, brightness ${(await shade('linen')).toFixed(2)}`);
 await readable('and the words over it can be read', 'linenwords');
+await tab.goto(A + '/wordmark.html'); await sleep(3500);
+check('pages', 'a name in dark lettering three and a half times as wide as tall turns light with the page', (await fix('wm')) === 'ink', `treated as ${await fix('wm')}`);
 await tab.goto(A + '/white-ground.html?things'); await sleep(3500);
 check('pages', "white things photographed on white stay as designed under a page's words", (await fix('panel')) === 'flip', `treated as ${await fix('panel')}`);
 await tab.goto(A + '/film-below.html'); await sleep(4500);

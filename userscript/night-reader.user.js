@@ -3597,7 +3597,8 @@
       // A wordmark banner is several times wider than it is tall (a site's name across its
       // header). Dark lettering there is often drawn next to a coloured emblem, which keeps the
       // image from counting as ink; left as designed, the lettering would be black on charcoal.
-      const isBanner = (box) => box.height >= 8 && box.height <= 220 && box.width <= 1600 && box.width >= box.height * 4;
+      // (Three and a half times as wide is enough: the name of Ogden's school district beside Canvas's, 372 by 99.)
+      const isBanner = (box) => box.height >= 8 && box.height <= 220 && box.width <= 1600 && box.width >= box.height * 3.5;
       const isLettering = (url, el) => !!url && !isJpeg(url) && !!imageInfo(url, el)?.lettering;
       const isOpaque = (url, el) => isJpeg(url) || imageInfo(url, el)?.clear < 0.02;
       // A picture that is light all over with nothing in it: the pale gradient behind a page's
