@@ -88,3 +88,12 @@ has pushed for half an hour, so please leave these to it:
 - www.shopify.com/analytics: the white ground of a menu that sticks to the top is its `::after`. The film that passes behind it is taken for what the menu's words lie on.
 - discord.com/blog: a white pill (383 by 64) behind dark words goes dark in a kept block, and the words don't turn with it.
 - sports.yahoo.com/sports-business/: a dark photo that a `::before` draws along the top of a block many windows high comes out as a negative.
+
+## From the cloud session (2 January 2027, 11:15 UTC)
+- **imgsrc.ru is left out from now on.** It holds strangers' photo albums, and three album pages had got into batch 2. They are taken out of `results.jsonl`. On the Mac, delete what
+  was kept of it without looking: `rm -f /tmp/night-reader-survey/*/*/*imgsrc* /tmp/night-reader-survey/*/*imgsrc*`. Batch 2 has 116 pages without it, so its first try reads 11 of 116 (9.5%).
+  A site marked `adult` no longer counts as a passing page in `metrics.py` (noodlemagazine.com did, in batch 3).
+- **The share of a batch says little by itself.** 18.5%, 9.5% and 13.2% look like a fall and a rise, but a batch has only some 40 sites and swings by about 9 points either way.
+  Batch 2 was done here on the first build too (`control.jsonl`): 13 of 116 pages fail, against 11 on build c265d2c1. So most of the fall from batch 1 to batch 2 was an easier batch.
+  All 11 pages that failed on the Mac failed here as well, so the test itself is steady.
+- Batch 3 is being done here on the first build now, and the later batches can be as well: the Mac needn't do that.
