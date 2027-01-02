@@ -81,12 +81,15 @@ def judge(p, a, n, cp, ca, cn, k=0):
     if p['readable'] is not None and n['readable'] is not None and n['readable'] < p['readable'] - max(0.10, 2 * nt): R.append('text harder')
     if not k and cp > 800 and cn < 0.5 * cp and ca > 0.5 * cp: R.append('text lost')
     return {'reasons': R, 'bright': rd(n['bright']), 'page': rd(n['page']), 'lighter': rd(nl), 'readable': rd(n['readable'])}
-for line in sys.stdin:
-    r = json.loads(line); s = r['shots']; k = s.pop('k', 0); out = {'id': r['id']}
+def measure(s):
+    out = {}; k = s.pop('k', 0)
     try:
         L = {x: look(v['png'], v['text'], v.get('pics') or ()) for x, v in s.items()}
         out['plain'] = {'bright': rd(L['plain']['bright']), 'readable': rd(L['plain']['readable'])}
         g = 'again' if 'again' in L else 'plain'; out['nr'] = judge(L['plain'], L[g], L['nr'], s['plain']['chars'], s[g]['chars'], s['nr']['chars'], k)
         out['unseen'] = unseen(L['plain'], L['nr'], s['plain'], s['nr']); out['negative'] = negative(L['plain'], L['nr'], s['plain'], s['nr'])
     except Exception as e: out['error'] = str(e)[:100]
-    print(json.dumps(out), flush=True)
+    return out
+if __name__ == '__main__':
+    for line in sys.stdin:
+        r = json.loads(line); print(json.dumps({'id': r['id'], **measure(r['shots'])}), flush=True)

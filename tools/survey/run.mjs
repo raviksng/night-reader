@@ -1,28 +1,37 @@
 // Opens popular websites with and without Night Reader and judges the pair (see README.md here).
-import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import { createInterface } from 'node:readline'; import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, cpSync, readdirSync, renameSync } from 'node:fs';
+import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import { createInterface } from 'node:readline'; import { createHash } from 'node:crypto'; import { availableParallelism, totalmem } from 'node:os';
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, cpSync, readdirSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const HERE = import.meta.dirname, REPO = HERE + '/../..';
-// Options: --mode new (sites never tested on their whole page, most visited first) | fails (sites that fail) | recheck (passes from older builds) | retry (timeouts)
+// Options: --mode new (sites never tested with their inner pages, most visited first) | fails (sites that fail) | recheck (passes from older builds) | retry (timeouts)
 //          --minutes N (stop after that long)  --limit N (stop after that many)  --workers N  --only a.com,b.com
+// Batches (see metrics.py): --batch K --pages N tests sites nobody has looked at yet, in an order drawn once by lot from the 2,000 most visited,
+//          until N pages are done; --again K tests the same pages of that batch again. --keep NAME keeps every picture in /tmp/night-reader-survey/keep/NAME
+//          (rejudge.py can judge them anew). --ext FOLDER tests another build, --out FILE writes its results elsewhere, so that they don't count.
 const opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const mode = opt('mode', 'new'), minutes = +opt('minutes', 0), limit = +opt('limit', 0), workers = +opt('workers', 2), only = opt('only', '');
-const out = HERE + '/results.jsonl', WORK = '/tmp/night-reader-survey', D = WORK + '/shots'; mkdirSync(D, { recursive: true });
+const mode = opt('mode', 'new'), minutes = +opt('minutes', 0), limit = +opt('limit', 0), workers = +opt('workers', Math.max(1, Math.min(8, availableParallelism(), Math.floor(totalmem() / 3e9)))), only = opt('only', ''), batch = +opt('batch', 0), again = +opt('again', 0), enough = +opt('pages', 0), keep = opt('keep', '');
+const INNER = 3; // pages behind the first one that are looked at as well
+const results = HERE + '/results.jsonl', out = opt('out', results), WORK = '/tmp/night-reader-survey', D = WORK + (keep ? '/keep/' + keep : '/shots'); mkdirSync(D, { recursive: true });
 { const L = WORK + '/lock'; if (existsSync(L)) { try { process.kill(+readFileSync(L, 'utf8'), 0); console.log('already running'); process.exit(1); } catch (e) { if (e.code !== 'ESRCH') throw e; } } writeFileSync(L, String(process.pid)); }
 // The extension as it is now, copied so that edits during a run don't reach the browser. BUILD names it by its content.
-const FILES = ['manifest.json', 'content.js', 'background.js', 'night.css'];
-const BUILD = createHash('sha256').update(['content.js', 'background.js', 'night.css'].map(f => readFileSync(REPO + '/' + f)).join('')).digest('hex').slice(0, 8);
-const copy = mkdtempSync('/tmp/nr-ext-'); for (const f of FILES) cpSync(REPO + '/' + f, copy + '/' + f);
-for (const f of readdirSync(REPO)) if (/^(icons?|images|_locales)$/.test(f) || /\.(png|html)$/.test(f)) cpSync(REPO + '/' + f, copy + '/' + f, { recursive: true });
+const FROM = opt('ext', REPO); const FILES = ['manifest.json', 'content.js', 'background.js', 'night.css'];
+const BUILD = createHash('sha256').update(['content.js', 'background.js', 'night.css'].map(f => readFileSync(FROM + '/' + f)).join('')).digest('hex').slice(0, 8);
+const copy = mkdtempSync('/tmp/nr-ext-'); for (const f of FILES) cpSync(FROM + '/' + f, copy + '/' + f);
+for (const f of readdirSync(FROM)) if (/^(icons?|images|_locales)$/.test(f) || /\.(png|html)$/.test(f)) cpSync(FROM + '/' + f, copy + '/' + f, { recursive: true });
 const EXT = { plain: null, again: null, nr: copy };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const within = (p, ms, w) => { let t; return Promise.race([p, new Promise((_, n) => { t = setTimeout(() => n(new Error('timeout ' + w)), ms); })]).finally(() => clearTimeout(t)); };
 // results.jsonl only ever grows: one line for each test, the last one for a site is what counts.
-const last = new Map(); if (existsSync(out)) for (const l of readFileSync(out, 'utf8').split('\n').filter(Boolean)) { const x = JSON.parse(l); last.set(x.url, x); }
+const last = new Map(), drawn = new Map(); for (const l of readFileSync(results, 'utf8').split('\n').filter(Boolean)) { const x = JSON.parse(l); last.set(x.url, x); if (x.batch && !x.again) drawn.set(x.url, x); }
 const rank = new Map(); readFileSync(HERE + '/sites-us.txt', 'utf8').split('\n').filter(Boolean).forEach((u, i) => rank.set(u.trim(), i + 1));
-const want = { new: (x) => !x || (x.verdict === 'pass' && !x.full), fails: (x) => x?.verdict === 'fail', retry: (x) => x?.verdict === 'could not test' && /timeout|has been closed|Target/i.test(x.why || ''), recheck: (x) => x?.verdict === 'pass' && x.full && x.build !== BUILD };
+const want = { new: (x) => !x || (x.verdict === 'pass' && !x.pages), fails: (x) => x?.verdict === 'fail', retry: (x) => x?.verdict === 'could not test' && /timeout|has been closed|Target/i.test(x.why || ''), recheck: (x) => x?.verdict === 'pass' && x.pages && x.build !== BUILD };
 if (!want[mode]) throw new Error('unknown mode ' + mode);
-let todo = [...rank.keys()].filter(u => only ? only.split(',').includes(u.split('//')[1]) : want[mode](last.get(u))); if (limit) todo = todo.slice(0, limit);
+let todo = [...rank.keys()].filter(u => only ? only.split(',').includes(u.split('//')[1]) : want[mode](last.get(u))); 
+// A batch: in an order that only depends on the address, so that every batch is as hard as the next.
+const lot = (u) => createHash('sha256').update('night reader ' + u).digest('hex');
+if (batch) todo = [...rank.keys()].filter(u => rank.get(u) <= 2000 && !drawn.has(u) && /^(pass|fail)$/.test(last.get(u)?.verdict || '') && !last.get(u).full).sort((a, b) => lot(a) < lot(b) ? -1 : 1);
+if (again) todo = [...drawn.values()].filter(x => x.batch === again && x.verdict !== 'could not test' && x.verdict !== 'adult').map(x => x.url);
+if (limit) todo = todo.slice(0, limit);
 console.log(`build ${BUILD}, mode ${mode}: ${todo.length} sites to do`);
 // What an untestable page showed, sorted without keeping its text.
 function kindOf(url, s = {}, why = '') { const t = ((s.title || '') + ' ' + (s.said || '')).toLowerCase(), n = (s.note || '') + why;
@@ -30,7 +39,7 @@ function kindOf(url, s = {}, why = '') { const t = ((s.title || '') + ' ' + (s.s
   if (/verify you are human|not a robot|press & hold|robot or human|human side|security verification|just a moment|checking your browser|one more step|not a bot|verify(ing)? (that )?you|are you a human|make sure you.re a human|confirm you|captcha|unusual traffic/.test(t) || (s.widget && [403, 429, 405, 401, 202].includes(s.status))) return 'human';
   if (/access denied|blocked|forbidden|access (to this (page|site) )?(is |has been )?(temporarily )?(restricted|denied)|not authori[sz]ed|request could not be satisfied|unusual (activity|behavior)|don.t have access|browsing activity has been paused|error 1\d\d\d|rate limit/.test(t) || [401, 402, 403, 418, 429, 430].includes(s.status)) return 'refused';
   return /HTTP2_PROTOCOL|CONNECTION_RESET|RESPONSE_CODE_FAILURE|EMPTY_RESPONSE/.test(n) ? 'dropped' : 'other'; }
-const py = spawn('python3', ['-I', HERE + '/measure.py'], { stdio: ['pipe', 'pipe', 'inherit'] }); const wait = new Map(); let id = 0;
+const py = spawn(existsSync(REPO + '/.venv/bin/python3') ? REPO + '/.venv/bin/python3' : 'python3', ['-I', HERE + '/measure.py'], { stdio: ['pipe', 'pipe', 'inherit'] }); const wait = new Map(); let id = 0;
 createInterface({ input: py.stdout }).on('line', l => { const m = JSON.parse(l); wait.get(m.id)?.(m); wait.delete(m.id); });
 const measure = shots => within(new Promise(r => { wait.set(id, r); py.stdin.write(JSON.stringify({ id: id++, shots }) + '\n'); }), 60000, 'measure');
 const collect = () => { const text = [], words = [], out = [], lines = []; // (lines: where every line of words is, to leave them out when pictures are compared)
@@ -91,30 +100,47 @@ async function walk(S, f, wait) { const shots = [{ plain: S.plain, nr: S.nr }]; 
     const d = await within(further(S.nr.page, P.words.map((w, i) => [w, P.text[i][1] + y])), 8000, 'further').catch(() => null); if (d !== null) off = d; await scrollTo(S.nr.page, y + off); await sleep(wait); const N = await within(S.nr.page.evaluate(collect), 15000, 'collect');
     P.png = `${f('plain')}-${k}.png`; N.png = `${f('nr')}-${k}.png`; await Promise.all([S.plain.page.screenshot({ path: P.png, timeout: 25000 }), S.nr.page.screenshot({ path: N.png, timeout: 25000 })]); shots.push({ plain: P, nr: N }); if (y + view >= h - 4) break; }
   return { shots, of: Math.max(shots.length, Math.ceil((high - view) / STEP) + 1) }; }
+// Pages of the same site to look at as well: from different parts of it, spread over the page's links. Nothing that signs in or out, buys, sends or downloads.
+const inner = () => { const bare = (h) => h.replace(/^www\./, ''), here = location.pathname.replace(/\/$/, ''), part = (p) => { const s = p.split('/').filter(Boolean); return /^[a-z]{2}([-_][a-z]{2})?$/i.test(s[0] || '') && s[1] ? s[1] : s[0]; }; const found = new Map();
+  for (const a of document.querySelectorAll('a[href]')) { let u; try { u = new URL(a.href); } catch { continue; } const p = u.pathname.replace(/\/$/, ''); if (!/^https?:$/.test(u.protocol) || bare(u.hostname) !== bare(location.hostname) || !p || p === here || p.length > 90 || a.hasAttribute('download')) continue;
+    if (/\.(pdf|zip|jpe?g|png|gif|svg|webp|mp[34]|docx?|xlsx?|pptx?|dmg|exe|apk|xml|rss|ics|csv|txt|json)$/i.test(p) || /(log|sign)[-_]?(in|out|up|off|on)|logout|regist|account|cart|checkout|basket|\bbag\b|auth|sso|password|unsubscribe|subscribe|donat|payment|delete|remove|vote|share|print|download|adult|casino|bet(ting)?\b|javascript/i.test(p)) continue;
+    const k = part(p); if (k && !found.has(k)) found.set(k, u.origin + u.pathname); }
+  const all = [...found.values()]; return all.length <= 3 ? all : [0.15, 0.5, 0.85].map((q) => all[Math.floor(all.length * q)]); };
 // One try: what is wrong, and where. `before` is the try before it: what differs between two visits to the page as designed is not Night Reader's doing.
-async function look(B, url, f, wait, pause, before) { const S = {}; [S.plain, S.nr] = await Promise.all([load(B.plain, url, f('plain'), wait), load(B.nr, url, f('nr'), wait)]); const out = { S, wrong: [] };
-  try { if (S.plain.adult || bad(S.plain) || bad(S.nr)) return out; const w = await walk(S, f, pause); Object.assign(out, w); const light = ({ page, ...r }) => r;
-    for (let k = 0; k < w.shots.length; k++) { const T = { plain: light(w.shots[k].plain), nr: light(w.shots[k].nr), k }; if (before?.shots?.[k]) T.again = light(before.shots[k].plain); const m = await measure(readAlong(T)); if (m.error) { out.error = m.error; continue; } for (const r of m.nr.reasons) out.wrong.push({ r, k, what: '' }); for (const t of m.unseen) out.wrong.push({ r: 'words invisible', k, what: t }); for (const t of m.negative) out.wrong.push({ r: 'picture negative', k, what: t }); } }
+async function look(B, url, f, wait, pause, before, tag) { const S = {}; [S.plain, S.nr] = await Promise.all([load(B.plain, url, f('plain'), wait), load(B.nr, url, f('nr'), wait)]); const out = { S, wrong: [] };
+  try { if (S.plain.adult || bad(S.plain) || bad(S.nr)) return out; if (!before) out.links = await within(S.plain.page.evaluate(inner), 8000, 'links').catch(() => []); const w = await walk(S, f, pause); Object.assign(out, w); const light = ({ page, ...r }) => r;
+    for (let k = 0; k < w.shots.length; k++) { const T = { plain: light(w.shots[k].plain), nr: light(w.shots[k].nr), k }; if (before?.shots?.[k]) T.again = light(before.shots[k].plain); readAlong(T); if (keep) appendFileSync(D + '/tries.jsonl', JSON.stringify({ tag, url, try: before ? 2 : 1, k, shots: T }) + '\n'); const m = await measure(T); if (m.error) { out.error = m.error; continue; } for (const r of m.nr.reasons) out.wrong.push({ r, k, what: '' }); for (const t of m.unseen) out.wrong.push({ r: 'words invisible', k, what: t }); for (const t of m.negative) out.wrong.push({ r: 'picture negative', k, what: t }); } }
   finally { await Promise.all([done(B.plain, S.plain.page), done(B.nr, S.nr.page)]); delete S.plain.page; delete S.nr.page; } return out; }
 // (Chrome's own page about a broken connection isn't the site: login.ny.gov.)
 const bad = r => r.type && !/html/.test(r.type) ? 'not a web page (' + r.type + ')' : r.chars < 400 && /\bERR_[A-Z_]{5,}/.test(r.said || '') ? 'browser error page ' + /\bERR_[A-Z_]+/.exec(r.said)[0] : r.error ? 'error ' + r.error : r.note && r.chars < 400 ? r.note : wall.test(r.title || '') ? 'human check or refusal' : ((r.text?.length ?? 0) + (r.out?.length ?? 0) < 3 || (r.chars < 400 && r.status !== 200)) ? `nothing to see (status ${r.status})` : [403, 429, 503].includes(r.status) && r.chars < 1500 ? 'refused' : null;
-let next = 0, fin = 0; const tally = {}; const t0 = Date.now(); process.on('unhandledRejection', () => {});
-async function worker() { let B = null, used = 0; while (next < todo.length && !(minutes && Date.now() - t0 > minutes * 60000)) { const i = next++, url = todo[i], rec = { rank: rank.get(url), url }; const h = new URL(url).hostname;
+let next = 0, fin = 0, pages = 0, badPages = 0; const tally = {}; const t0 = Date.now(); process.on('unhandledRejection', () => {});
+// One page: loaded twice, gone down, judged; and once more if anything is wrong.
+async function testPage(B, url, tag) { const rec = {}, f = k => `${D}/${tag}-${k}`, one = await within(look(B, url, f, 7000, 700, null, tag), 170000, 'site'), S = one.S;
+  (globalThis.lastPlain ||= {})[url] = { status: S.plain.status, title: S.plain.title, said: S.plain.said, widget: S.plain.widget, note: S.plain.note || S.plain.error }; rec.links = one.links || [];
+  if (S.plain.adult) rec.verdict = 'adult'; else if (bad(S.plain)) { rec.verdict = 'could not test'; rec.why = bad(S.plain); }
+  else if (bad(S.nr)) { rec.verdict = 'could not test'; rec.why = 'nr: ' + bad(S.nr); } else if (!one.shots || (one.error && one.shots.length === 1)) { rec.verdict = 'could not test'; rec.why = one.error || 'no pictures'; }
+  else { rec.screens = one.shots.length; rec.of = one.of; rec.verdict = 'pass';
+    // A fault counts only if it is there again at a second try: the same picture, the same words, or the same kind of fault in the same place.
+    if (one.wrong.length) { const two = await within(look(B, url, k => f(k) + '-2', 12000, 1400, one, tag), 230000, 'site'); if (!two.shots) { rec.verdict = 'could not test'; rec.why = 'second try: ' + (bad(two.S.plain) || bad(two.S.nr) || 'nothing'); }
+      else { const both = two.wrong.filter(b => one.wrong.some(a => a.r === b.r && a.what === b.what && (b.what || Math.abs(a.k - b.k) <= 1))); if (both.length) { rec.verdict = 'fail'; rec.reasons = [...new Set(both.map(b => b.r))]; rec.where = [...new Set(both.map(b => b.k + 1))]; console.log('  FAIL', url, both.slice(0, 6).map(b => `${b.r} on screen ${b.k + 1}${b.what ? ': ' + b.what.slice(0, 90) : ''}`).join(' | '));
+        for (const k of ['plain', 'nr']) cpSync(`${f(k)}-2-${both[0].k}.png`, `${f(k)}.png`); } } } }
+  if (!keep) for (const x of readdirSync(D)) if (x.startsWith(tag + '-') && (rec.verdict !== 'fail' || /-\d+\.png$/.test(x))) rmSync(`${D}/${x}`, { force: true });
+  if (/^(pass|fail)$/.test(rec.verdict)) { pages++; if (rec.verdict === 'fail') badPages++; } return rec; }
+const short = ({ links, ...r }) => r;
+async function worker() { let B = null, used = 0; while (next < todo.length && !(minutes && Date.now() - t0 > minutes * 60000) && !(enough && pages >= enough)) { const i = next++, url = todo[i], rec = { rank: rank.get(url), url }; const h = new URL(url).hostname;
   try { if (!B || used >= 20) { if (B) for (const k in B) await shut(B[k]); B = {}; for (const k of ['plain', 'nr']) B[k] = await open(EXT[k]); used = 0; } used++;
-    const f = k => `${D}/${h}-${k}`; const one = await within(look(B, url, f, 7000, 700), 170000, 'site'), S = one.S;
-    (globalThis.lastPlain ||= {})[url] = { status: S.plain.status, title: S.plain.title, said: S.plain.said, widget: S.plain.widget, note: S.plain.note || S.plain.error };
-    if (/^chromewebstore/.test(h)) { rec.verdict = 'could not test'; rec.why = 'Chrome allows no extension on its own store'; } else if (S.plain.adult) rec.verdict = 'adult'; else if (bad(S.plain)) { rec.verdict = 'could not test'; rec.why = bad(S.plain); }
-    else if (bad(S.nr)) { rec.verdict = 'could not test'; rec.why = 'nr: ' + bad(S.nr); } else if (!one.shots || (one.error && one.shots.length === 1)) { rec.verdict = 'could not test'; rec.why = one.error || 'no pictures'; }
-    else { rec.full = 1; rec.screens = one.shots.length; rec.of = one.of; rec.verdict = 'pass';
-      // A fault counts only if it is there again at a second try: the same picture, the same words, or the same kind of fault in the same place.
-      if (one.wrong.length) { const two = await within(look(B, url, k => f(k) + '-2', 12000, 1400, one), 230000, 'site'); if (!two.shots) { rec.verdict = 'could not test'; rec.why = 'second try: ' + (bad(two.S.plain) || bad(two.S.nr) || 'nothing'); delete rec.full; }
-        else { const both = two.wrong.filter(b => one.wrong.some(a => a.r === b.r && a.what === b.what && (b.what || Math.abs(a.k - b.k) <= 1))); if (both.length) { rec.verdict = 'fail'; rec.reasons = [...new Set(both.map(b => b.r))]; rec.where = [...new Set(both.map(b => b.k + 1))]; console.log('  FAIL', h, both.slice(0, 6).map(b => `${b.r} on screen ${b.k + 1}${b.what ? ': ' + b.what.slice(0, 90) : ''}`).join(' | '));
-          for (const k of ['plain', 'nr']) renameSync(`${f(k)}-2-${both[0].k}.png`, `${f(k)}.png`); } } } }
-  } catch (e) { rec.verdict = 'could not test'; rec.why = e.message.slice(0, 90); used = 99; }
-  for (const x of readdirSync(D)) if (x.startsWith(h + '-') && (rec.verdict !== 'fail' || /-\d+\.png$/.test(x))) rmSync(`${D}/${x}`, { force: true });
+    if (/^chromewebstore/.test(h)) Object.assign(rec, { verdict: 'could not test', why: 'Chrome allows no extension on its own store' });
+    else { const home = await testPage(B, url, h); Object.assign(rec, short(home));
+      if (/^(pass|fail)$/.test(home.verdict)) { rec.full = 1; rec.pages = 1; rec.on = home.verdict === 'fail' ? ['/'] : []; rec.inner = []; rec.home = home.verdict;
+        // (The same pages as last time, where there was one: else a result could change because another page was drawn.)
+        const list = last.get(url)?.inner?.map(x => x.url) || home.links;
+        for (let n = 0; n < Math.min(list.length, INNER); n++) { let r; try { r = await testPage(B, list[n], `${h}~${n + 1}`); } catch (e) { r = { verdict: 'could not test', why: e.message.slice(0, 60) }; } const p = new URL(list[n]).pathname; if (r.verdict === 'adult') { rec.verdict = 'adult'; break; }
+          rec.inner.push({ url: list[n], verdict: r.verdict, ...(r.reasons ? { reasons: r.reasons, where: r.where } : {}), ...(r.screens ? { screens: r.screens } : {}), ...(r.why ? { why: String(r.why).slice(0, 60) } : {}) });
+          if (/^(pass|fail)$/.test(r.verdict)) rec.pages++; if (r.verdict === 'fail') { rec.verdict = 'fail'; rec.on.push(p); rec.reasons = [...new Set([...(rec.reasons || []), ...r.reasons])]; } } } }
+  } catch (e) { rec.verdict = 'could not test'; rec.why = e.message.slice(0, 90); delete rec.full; delete rec.pages; used = 99; }
   if (rec.verdict === 'could not test') rec.kind = kindOf(url, globalThis.lastPlain?.[url], rec.why);
-  const line = { rank: rec.rank, url, verdict: rec.verdict, ...(rec.full ? { full: 1, screens: rec.screens, of: rec.of } : {}), ...(rec.reasons ? { reasons: rec.reasons, where: rec.where } : {}), ...(rec.kind ? { kind: rec.kind, why: String(rec.why).slice(0, 60) } : {}), at: new Date().toISOString().slice(0, 16) + 'Z', build: BUILD };
+  const line = { rank: rec.rank, url, verdict: rec.verdict, ...(rec.full ? { full: 1, pages: rec.pages, home: rec.home, screens: rec.screens, of: rec.of, inner: rec.inner } : {}), ...(rec.reasons ? { reasons: rec.reasons, where: rec.where, on: rec.on } : {}), ...(rec.kind ? { kind: rec.kind, why: String(rec.why).slice(0, 60) } : {}), ...(batch || again ? { batch: batch || again } : {}), ...(again ? { again: 1 } : {}), at: new Date().toISOString().slice(0, 16) + 'Z', build: BUILD };
   appendFileSync(out, JSON.stringify(line) + '\n'); tally[rec.verdict] = (tally[rec.verdict] || 0) + 1;
-  if (++fin % 10 === 0) console.log(fin, '/', todo.length, JSON.stringify(tally), ((Date.now() - t0) / 60000).toFixed(1) + ' min'); }
+  if (++fin % 5 === 0) console.log(fin, 'sites', JSON.stringify(tally), `${pages} pages, ${badPages} fail`, ((Date.now() - t0) / 60000).toFixed(1) + ' min'); }
   if (B) for (const k in B) await shut(B[k]); }
-await Promise.all(Array.from({ length: +workers || 2 }, async (_, i) => { await sleep(i * 5000); return worker(); })); console.log('DONE', JSON.stringify(tally)); process.exit(0);
+await Promise.all(Array.from({ length: +workers || 2 }, async (_, i) => { await sleep(i * 5000); return worker(); })); console.log('DONE', JSON.stringify(tally), `${pages} pages, ${badPages} fail`); process.exit(0);
