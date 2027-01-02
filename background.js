@@ -146,6 +146,8 @@ async function measure(url, whole) {
     const opaque = { ink: false, clear: 0 }; // all there is to say about a JPEG without reading it
     if (jpeg && !whole) return { ...opaque, unread: true, ...jpegSize(first.value || []) };
     const svg = whole === 'svg' && /^image\/svg\+xml/.test(type);
+    // (An SVG file whose address doesn't say so: the icons of www.microsoft.com.)
+    if (!whole && /^image\/svg\+xml/.test(type)) return { ...UNKNOWN, svg: true };
     if (!jpeg && !svg && !(whole !== 'svg' && /^image\/(png|webp|gif|avif)/.test(type))) return UNKNOWN;
     // A JPEG too big to be a plain backdrop is a photo: stop there.
     let most = svg ? MAX_SVG_BYTES : !jpeg ? MAX_BYTES : whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES;
@@ -274,6 +276,9 @@ function jpegSize(b) {
 // coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
 // recorded pages: banners with dark lettering had 47% to 57% dark pixels, banners with
 // white lettering 15% or less.)
+// shades = it has as many colours as only a photo or a painted picture has: then it is no ink, however dark
+// it is. (Measured on live pages: black logos had 1 to 28, cut-out photos of people and products 83 to 550.)
+const MANY_SHADES = 60;
 function pixelFacts(data) {
   const total = data.length / 4;
   const side = Math.round(Math.sqrt(total));
@@ -297,6 +302,7 @@ function pixelFacts(data) {
   let dusk = 0; // samples darker than mid-tone
   let edges = 0; // samples where something drawn meets nothing
   const inks = new Map(); // the colours of everything else, roughly
+  const tones = new Set(); // the colours of everything solid, more finely
   const drawnIn = new Set(); // which of 8 by 8 parts of the picture have something drawn in them
   let shades = 0; // samples of it that run into their neighbours
   let darkest = 255;
@@ -324,15 +330,18 @@ function pixelFacts(data) {
     if (data[i + 3] < 16) clear++;
     else if (data[i + 3] >= 128) {
       solid++;
+      if (data[i + 3] >= 250) tones.add((data[i] >> 3) * 1024 + (data[i + 1] >> 3) * 32 + (data[i + 2] >> 3));
       // Too dark to see on charcoal (contrast under ~2.5:1). Bright brand colours,
       // like a red logo, show up fine and keep their colour.
       if (brightness < 0.1) dark++;
     }
   }
   const mainInks = [...inks.values()].sort((a, b) => b - a).slice(0, 3).reduce((sum, n) => sum + n, 0);
+  const many = tones.size >= MANY_SHADES && solid > 0 && edges <= solid * 0.25;
   return {
+    shades: many,
     paper: blank >= total * 0.75 && mainInks >= (total - blank) * 0.6 && (drawnIn.size >= 32 || shades < (total - blank) * 0.1),
-    ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
+    ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6 && !many,
     lettering: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.4,
     clear: clear / total,
     flat: rowsSame || columnsSame,

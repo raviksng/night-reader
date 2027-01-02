@@ -26,7 +26,12 @@ A fail has to show up in two separate tries: the same picture, the same words, o
 at, and the first two faults of this list weren't looked for at all. Ravi found both on www.apple.com, which had "passed" more than twenty
 times: its AirPods and its card, two windows down, were negatives, and the words of a tab had vanished on /mac. Those older passes
 are kept in results.jsonl but are no passes: `tracker.py` lists them as "first screen only", and `--mode new` tests them again.
-Not covered still: pages behind a sign-in, what opens on a click, and other window sizes than 1366 by 900.
+In the first 92 sites tested that way the two pages were lined up by all the words on them, those of a menu fixed to the window too, so one page
+could stand at its top while the other had gone down. Six sites passed once that was put right, on the same build, and are not counted as
+fixed: messages.google.com, apps.apple.com, www.linkedin.com, www.pinterest.com, www.dropbox.com and shopify.com.
+
+Not covered still: pages behind a sign-in, what opens on a click, and other window sizes than 1366 by 900. And two kinds of picture are not compared one
+by one, only by how light or dark their window comes out: those inside web components, and photos that a style sheet sets behind a block.
 
 Sites that ask for proof of being human, refuse, or
 show nothing are "could not test". So is a site that ends on Chrome's own "This page isn't
@@ -88,11 +93,17 @@ claim about one version.
 Found by the first tests of whole pages (2 January 2027), not fixed yet:
 - messages.google.com and business.google.com: films on a nearly white ground stay glaring further down the page. They come from another
   site, and the browser doesn't let the page, or Night Reader, look at their pictures. (White films from the page's own site are dimmed.)
-- www.microsoft.com: the black cards of its carousel turn white, a screen down. They are web components: a card is a child of the carousel in the page,
-  but drawn inside another part of it, so flipOverlays() takes the card that holds the picture for something lying over it. Skipping everything the
-  picture is in (composedParent) was tried on 2 January 2027 and is not enough: the card's own white then turns, and its white words vanish.
-- play.google.com: dark words on the pink event cards come out dark on dark. By itself the page is right a second after scrolling to them, but not in the survey; cause not found yet.
-- play.google.com: the "Install" button on a pink event card, dark letters on a see-through grey, goes from 6.2:1 to 3.3:1.
+- play.google.com shows its games in another order at every visit, so it may fail for that. The "Install" button on a pink event card, dark letters
+  on a see-through grey, goes from 6.2:1 to 3.3:1. (The dark words on those cards turn light since 2 January 2027.)
+- zoom.us: its opening section, a gradient from black to white drawn by ::before, came out as a negative in the survey on 2 January 2027 (www.zoom.com/it too), but was right when
+  the page was opened by itself. It opens in two ways, by lot. Cause not found. Its menu, dark on dark after scrolling, is fixed.
+- tv.youtube.com, a page that begins black: its white sections further down stay white, as a page that looks dark is left alone. Taking such a page for a light one
+  was tried on 2 January 2027 and taken out again: on /learn/nflsundayticket/ the dark layer over the opening photo turned into a white haze.
+- kdp.amazon.com and its inner pages: dark words on white banners that seem to be pictures turn light with the page while the banner stays white, so they can't be seen ("Make more money and
+  reach more readers"). On its first page every word can be read; the teal links lose some contrast.
+- www.microsoft.com/en-us/store/b/sale: the word "New" on a white label over a product's picture can't be seen on one of its cards.
+- business.google.com/es-all/business-profile/: words on a white card, on a yellow block that goes dark, turn light while the card stays white.
+- workspace.google.com/integrations/: two pictures come out as negatives; not looked into yet.
 
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.

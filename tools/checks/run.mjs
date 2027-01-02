@@ -115,7 +115,7 @@ const PAGES = {
   '/light-layer.html': () => page(`<section style="position:relative;background:#005ea2;height:500px"><div style="position:absolute;inset:0;background:linear-gradient(#fff,#e8f5ff)"></div><div style="position:relative"><h2 id=onlayer style="color:#112f4e;margin:0;padding:80px 20px">Dark headline on a light layer</h2></div></section>${text(20)}`, 'body{margin:0}'),
   '/late-photo.html': () => page(`<header style="position:fixed;top:0;left:0;right:0;z-index:5"><a id=menu style="color:#fff;padding:20px;display:inline-block">Menu over a late photo</a></header><div id=slot style="height:420px"></div>${text(20)}<script>setTimeout(()=>{slot.innerHTML='<img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px">'},1800)</script>`, 'body{margin:0}'),
   '/through-photo.html': () => page(`<div style="position:relative;height:420px"><div style="position:absolute;inset:0;z-index:-1;pointer-events:none"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:420px"></div><h1 id=through style="color:#fff;margin:0;padding:150px 60px">Light text, picture the pointer ignores</h1></div>${text(20)}`, 'body{margin:0}'),
-  '/faint-photo.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px;opacity:.15"></div></div><div><div style="position:absolute;top:100px;left:60px"><div><span id=onfaint style="color:#111">Dark text over a faint tint</span></div></div></div>${text(20)}`, 'body{margin:0}'),
+  '/faint-under-dark.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px;opacity:.15"></div></div><div><div style="position:absolute;top:100px;left:60px"><div><span id=onfaint style="color:#111">Dark text over a faint tint</span></div></div></div>${text(20)}`, 'body{margin:0}'),
   '/dark-text-photo.html': () => page(`<div><div><img src=/fixtures/photo.jpg style="display:block;width:1000px;height:400px"></div></div><div><div style="position:absolute;top:100px;left:60px"><div><span id=ontop style="color:#111">Dark text over the photo</span></div></div></div>${text(20)}`, 'body{margin:0}'),
   '/empty-layer.html': () => page(`<div style="height:300px;background:#fff"></div><div id=mask style="position:absolute;top:0;left:0;width:1200px;height:300px;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.1))"></div>${text(20)}`),
   '/pseudo-dark.html': () => page(`<div id=pdark style="position:relative;z-index:0;height:400px;color:#fff"><h1>White on black</h1></div>${text(20)}`, 'body{margin:0}#pdark::after{content:"";position:absolute;inset:0;z-index:-1;background:#000}'),
@@ -386,6 +386,25 @@ const PAGES = {
   '/fixed-page.html': () => `<!doctype html><html style="background:#202020"><head><meta charset=utf-8><title>check</title></head><body style="margin:0"><div id=app><div id=fixedpage style="position:fixed;inset:0;background:#fdf6e3;color:#222;padding:40px;overflow:auto">${text(20)}</div></div></body></html>`,
   // A menu in white, raised over the film of the section after it, which lets the pointer through and lies on a cream colour (www.crunchlabs.com).
   '/film-after.html': () => page(`<header style="position:absolute;top:0;left:0;right:0;z-index:10;padding:30px 60px;color:#fff"><a id=onfilm style="font-size:20px">Shop the boxes</a></header><section style="position:relative;height:600px;background:#fff8ec"><video style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none"></video></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A person with dark hair and skin cut out of a photo, as a picture and as a background (basketball.fantasysports.yahoo.com).
+  '/portrait.html': () => page(`<img id=portrait src=/fixtures/portrait.png style="display:block;width:300px;height:240px"><div id=portraitbg style="width:150px;height:120px;background:url(/fixtures/portrait.png) center/contain no-repeat"></div>${text(20)}`),
+  // A black icon that is an SVG file, though its address doesn't say so (www.microsoft.com's quick links).
+  '/unnamed-icon.html': () => page(`<img id=unnamed src="${B}/content/quick-link-tablet?fmt=best" style="width:160px;height:40px">${text(20)}`),
+  // A white card, inside a block that is kept, whose photo and dark fade hide all of the white, with white words over them (www.microsoft.com's offers).
+  '/hidden-white-card.html': () => page(`<section style="background:#0b1020;padding:40px"><div id=whitecard style="background:#fff;width:380px;height:400px;position:relative;overflow:hidden;border-radius:20px"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:100%"><div id=fade style="position:absolute;inset:0;background:linear-gradient(transparent,#000 60%)"><h2 id=oncard style="color:#fff;margin:300px 20px 0">Think big, travel light</h2></div></div></section>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A menu fixed to the window, in white over a film, that turns into dark words on white once the page is scrolled (zoom.us), and back.
+  '/scrolled-menu.html': () => page(`<header id=scrollbar1><svg id=menumark width=24 height=24 viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg><a id=inmenu>Products and solutions</a><div id=menustrip>Sale</div></header><video style="display:block;width:100%;height:600px;background:#123"></video><div style="height:1800px;padding:24px">${text(20)}</div><script>addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 300))</script>`,
+    'body{margin:0;padding:0}header{position:fixed;top:0;left:0;right:0;height:70px;z-index:9;color:#fff;display:flex;align-items:center;gap:20px;padding:0 20px}header svg{fill:#fff}.scrolled header{background:#fff;color:#00053d}.scrolled header svg{fill:#00053d}#menustrip{width:200px;height:40px}.scrolled #menustrip{background:#101040;color:#fff}'),
+  // A photo that fades into the mid-tone colour of its card, where dark words lie (play.google.com's events).
+  '/fades-to-pink.html': () => page(`<div id=pinkcard style="position:relative;width:500px;height:370px;background:#efb2a3"><div style="position:absolute;inset:0 0 90px"><img src=/fixtures/photo.jpg style="display:block;width:100%;height:280px"><div style="position:absolute;inset:0;background:linear-gradient(transparent 44%,#efb2a3 80%)"></div><div style="position:absolute;left:0;right:0;bottom:0;padding:0 24px;height:60px;color:#202124"><h3 id=onpink style="margin:20px 0 0">Christmas hunt is on! Cook and feast together</h3></div></div></div>${text(20)}`),
+  // A section whose ::before draws a gradient, black at the top and white at the foot, and that holds a layer fixed to the window (zoom.us).
+  '/held-hero.html': () => page(`<section id=heldhero style="position:relative;height:600px;color:#fff;padding:60px"><h1 id=onheld>Find out what is possible when work connects</h1><div style="position:fixed;inset:0;z-index:90;pointer-events:none"><i style="position:absolute;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;background:#48f"></i></div></section>${text(20)}`, 'body{margin:0;padding:0}#heldhero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#00031d,#0a2a8a 45%,#c7c5fd 90%,#fff)}'),
+  // An opening section kept dark, with a picture behind it that reaches far below it, and dark words there (zoom.us).
+  '/cut-off-picture.html': () => page(`<section id=cuthero style="position:relative;height:300px;color:#fff;padding:40px 60px"><div style="position:absolute;top:0;left:0;right:0;z-index:-1"><img src=/fixtures/photo-light.jpg style="display:block;width:100%;height:900px"></div><h1>Find out what is possible</h1></section><div style="padding:60px;height:200px;color:#111"><h2 id=undercut style="margin:0">4.5 out of 5 stars</h2></div>${text(20)}`, 'body{margin:0;padding:0}#cuthero::before{content:"";position:absolute;inset:0;z-index:-1;background:#0b1440}'),
+  // A card in a mid-tone colour, filled by a photo, with words on glass that blurs it (apps.apple.com).
+  '/glass-card.html': () => page(`<div id=glasscard style="position:relative;width:600px;height:480px;background:#c39bc4;overflow:hidden;border-radius:16px"><img src=/fixtures/photo-light.jpg style="display:block;width:100%;height:100%"><div id=glassover style="position:absolute;inset:0"><div style="position:absolute;left:0;right:0;bottom:0;height:200px"><div style="position:absolute;inset:0;background:rgba(0,0,0,.18);backdrop-filter:blur(34px)"></div><p id=onglass style="position:relative;color:#fff;margin:80px 20px">Sell stacks of popular books</p></div></div></div>${text(20)}`),
+  // A black button that isn't there until the page is scrolled, shown by an attribute nobody watches (www.microsoft.com's "Back to top").
+  '/later-button.html': () => page(`<div id=totop style="position:fixed;right:20px;bottom:20px"><b id=topbutton style="display:block;background:#000;color:#fff;padding:12px 30px">Back to top</b></div>${text(20)}<script>setTimeout(() => { document.getElementById('totop').setAttribute('visible', ''); document.body.append(document.createElement('i')); }, 8000)</script>`, '#totop:not([visible]){display:none}'),
 };
 const serverA = http.createServer((req, res) => {
   const [path, q = ''] = req.url.split('?');
@@ -417,6 +436,7 @@ const serverB = http.createServer((req, res) => {
     return pump();
   }
   if (path.startsWith('/device/')) return send('image/png', fixture('logo-ink.png'));
+  if (path === '/content/quick-link-tablet') return send('image/svg+xml', SVGS['/black-name.svg']);
   // A picture whose server doesn't say what it is.
   if (path.startsWith('/unlabelled/')) return send('application/octet-stream', fixture(path.slice(12)));
   if (path === '/slow.png') return; // a picture that never comes, so the page never finishes loading
@@ -612,7 +632,7 @@ await tab.goto(A + '/late-photo.html'); await sleep(5000);
 check('pages', 'light menu text stays light over a photo that arrives late', await tab.evaluate(() => !!document.getElementById('menu').closest('[data-nightread-fix="flip"]')));
 await tab.goto(A + '/through-photo.html'); await sleep(3500);
 check('pages', 'light text stays light over a picture the pointer ignores', (await fix('through')) === 'flip');
-await tab.goto(A + '/faint-photo.html'); await sleep(3500);
+await tab.goto(A + '/faint-under-dark.html'); await sleep(3500);
 check('pages', 'dark text over a faint picture turns light with the page', (await fix('onfaint')) !== 'flip');
 await tab.goto(A + '/dark-text-photo.html'); await sleep(3500);
 check('pages', 'dark text over a photo from elsewhere stays dark', (await fix('ontop')) === 'flip');
@@ -1080,6 +1100,33 @@ await tab.goto(A + '/no-filter.html'); await sleep(4500);
 check('pages', "a page's own rule against filters doesn't leave a photo a negative", await tab.evaluate(() => getComputedStyle(document.getElementById('nofilter')).filter !== 'none'));
 await tab.goto(A + '/film-after.html'); await sleep(4500);
 check('pages', 'white words over the film of the section after them stay white, though the pointer passes through it', (await turns('onfilm')) === 1, `${await turns('onfilm')} turns`);
+// (Found on 2 January 2027, when whole pages were looked at for the first time.)
+await tab.goto(A + '/portrait.html'); await sleep(4500);
+check('pages', 'a dark person cut out of a photo is no negative', (await fix('portrait')) !== 'ink', `treated as ${await fix('portrait')}`);
+check('pages', 'nor is one set as a background', (await fix('portraitbg')) === 'flip', `treated as ${await fix('portraitbg')}`);
+await tab.goto(A + '/unnamed-icon.html'); await sleep(4500);
+check('pages', "a black icon whose address doesn't say that it is an SVG file turns light", (await shade('unnamed')) > 0.6, `brightness ${(await shade('unnamed')).toFixed(2)}`);
+await tab.goto(A + '/hidden-white-card.html'); await sleep(4500);
+check('pages', 'the dark fade over a photo stays dark, on a white card that they hide, in a block that is kept', (await turns('whitecard')) === 1, `${await turns('whitecard')} turns`);
+await readable('and the white words on it stay white', 'oncard');
+await tab.goto(A + '/scrolled-menu.html'); await sleep(8000);
+await readable('a menu in white over a film can be read', 'inmenu');
+await tab.evaluate(() => scrollTo({ top: 900, behavior: 'instant' })); await sleep(700);
+await readable('and as soon as it turns into dark words on white', 'inmenu');
+check('pages', 'its white goes dark, its icon turns with it, and a dark strip that appears in it stays dark', (await shade('scrollbar1')) < 0.3 && !(await fix('menumark')) && (await shade('menustrip')) < 0.3, `icon ${await fix('menumark')}, strip ${(await shade('menustrip')).toFixed(2)}`);
+await tab.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await sleep(700);
+await readable('and as soon as it is white over the film again', 'inmenu');
+await tab.goto(A + '/later-button.html'); await sleep(10500);
+check('pages', 'a black button that was hidden at first stays black when it is shown', (await shade('topbutton')) < 0.3, `brightness ${(await shade('topbutton')).toFixed(2)}`);
+await tab.goto(A + '/fades-to-pink.html'); await sleep(4500);
+await readable('dark words where a photo has faded into the colour of its card go with that colour', 'onpink');
+await tab.goto(A + '/held-hero.html'); await sleep(4500);
+check('pages', 'the gradient, dark in part, of a section that holds something fixed to the window stays as it is', (await shade('heldhero')) < 0.3, `brightness ${(await shade('heldhero')).toFixed(2)}`);
+await readable('and so do the white words on it', 'onheld');
+await tab.goto(A + '/cut-off-picture.html'); await sleep(5500);
+await readable('dark words below a dark section whose picture was cut off at its edge can be read', 'undercut');
+await tab.goto(A + '/glass-card.html'); await sleep(5500);
+check('pages', 'a card whose words lie on glass that blurs its photo is kept as a whole, so the glass sees the photo', (await fix('glasscard')) === 'flip' && !(await fix('glassover')), `card ${await fix('glasscard')}, overlay ${await fix('glassover')}`);
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;
