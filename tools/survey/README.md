@@ -5,14 +5,24 @@ with the US. `sites-us.txt` lists 9,607 addresses, most visited first (Chrome UX
 November 2026, ordered with the Tranco list; adult and betting sites and nytimes.com left out).
 
 ## How a site is judged
-`run.mjs` opens the first screen twice, as designed and with Night Reader, and `measure.py`
-compares the two pictures. A site fails when:
-- the page stays light (photos and embedded ads keep their own look, but a screen that is
+`run.mjs` opens the site's first page twice, as designed and with Night Reader, and goes down both from top to
+bottom, one window after another (at most 12). `measure.py` compares the two pictures of each window. A site fails when:
+- a picture is shown as a negative (drawings that are SVG files, and black lettering on nothing, are turned on purpose and don't count);
+- words that could be read can't be seen any more, even if it is one word;
+- the page stays light (photos and embedded ads keep their own look, but a window that is
   mostly bright pictures fails too);
 - a dark part turned light;
 - text became harder to read, or went missing.
 
-A fail has to show up in two separate tries. Sites that ask for proof of being human, refuse, or
+A fail has to show up in two separate tries: the same picture, the same words, or the same kind of fault in the same place.
+
+**Only a test of the whole page counts as a pass** (`full` in results.jsonl). Until 2 January 2027 only the first window was looked
+at, and the first two faults of this list weren't looked for at all. Ravi found both on www.apple.com, which had "passed" more than twenty
+times: its AirPods and its card, two windows down, were negatives, and the words of a tab had vanished on /mac. Those older passes
+are kept in results.jsonl but are no passes: `tracker.py` lists them as "first screen only", and `--mode new` tests them again.
+Not covered still: the pages behind the first one, and other window sizes than 1366 by 900.
+
+Sites that ask for proof of being human, refuse, or
 show nothing are "could not test". So is a site that ends on Chrome's own "This page isn't
 working" (until 31 December 2026 that was judged as if it were the site: login.ny.gov). Nobody signs in, so pages behind a sign-in are not covered.
 
@@ -31,13 +41,13 @@ www.onet.pl, www.cms.gov, www.penguinrandomhouse.com, business.officedepot.com, 
 www.physicsclassroom.com, flingpals.com, bangtender.com, meltingme.com, spicywives.com and www.onepay.com. Of these, only
 www.onepay.com had a real fault that was fixed the same day: the words of its menu had vanished.)
 
-**The pass rate** is the sites proven to work out of every site checked. A site that could not be
+**The pass rate** is the sites proven to work, on their whole first page, out of every site checked that way or that could not be tested. A site that could not be
 tested is not a pass. The share of only the sites that could be tested is given beside it and
 always named as such.
 
 ## Files
 - `results.jsonl`: every test, one line each. It only grows; the last line for a site counts.
-- `run.mjs`: the test. `--mode new | fails | recheck | retry`, `--minutes N`, `--limit N`, `--workers N`, `--only host,host`
+- `run.mjs`: the test. `new` means never tested on the whole page. `--mode new | fails | recheck | retry`, `--minutes N`, `--limit N`, `--workers N`, `--only host,host`
 - `report.py`: lists the fails and puts their pictures side by side in `/tmp/night-reader-survey/report`
 - `tracker.py`: prints the totals and writes `page/data.json` for the tracker page
 

@@ -1,9 +1,9 @@
 // Opens popular websites with and without Night Reader and judges the pair (see README.md here).
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import { createInterface } from 'node:readline'; import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, cpSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, cpSync, readdirSync, renameSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const HERE = import.meta.dirname, REPO = HERE + '/../..';
-// Options: --mode new (sites never tested, most visited first) | fails (sites that fail) | recheck (passes from older builds) | retry (timeouts)
+// Options: --mode new (sites never tested on their whole page, most visited first) | fails (sites that fail) | recheck (passes from older builds) | retry (timeouts)
 //          --minutes N (stop after that long)  --limit N (stop after that many)  --workers N  --only a.com,b.com
 const opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const mode = opt('mode', 'new'), minutes = +opt('minutes', 0), limit = +opt('limit', 0), workers = +opt('workers', 2), only = opt('only', '');
@@ -20,7 +20,7 @@ const within = (p, ms, w) => { let t; return Promise.race([p, new Promise((_, n)
 // results.jsonl only ever grows: one line for each test, the last one for a site is what counts.
 const last = new Map(); if (existsSync(out)) for (const l of readFileSync(out, 'utf8').split('\n').filter(Boolean)) { const x = JSON.parse(l); last.set(x.url, x); }
 const rank = new Map(); readFileSync(HERE + '/sites-us.txt', 'utf8').split('\n').filter(Boolean).forEach((u, i) => rank.set(u.trim(), i + 1));
-const want = { new: (x) => !x, fails: (x) => x?.verdict === 'fail', retry: (x) => x?.verdict === 'could not test' && /timeout|has been closed|Target/i.test(x.why || ''), recheck: (x) => x?.verdict === 'pass' && x.build !== BUILD };
+const want = { new: (x) => !x || (x.verdict === 'pass' && !x.full), fails: (x) => x?.verdict === 'fail', retry: (x) => x?.verdict === 'could not test' && /timeout|has been closed|Target/i.test(x.why || ''), recheck: (x) => x?.verdict === 'pass' && x.full && x.build !== BUILD };
 if (!want[mode]) throw new Error('unknown mode ' + mode);
 let todo = [...rank.keys()].filter(u => only ? only.split(',').includes(u.split('//')[1]) : want[mode](last.get(u))); if (limit) todo = todo.slice(0, limit);
 console.log(`build ${BUILD}, mode ${mode}: ${todo.length} sites to do`);
@@ -54,11 +54,19 @@ const collect = () => { const text = [], words = [], out = [];
       if (!el || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|OPTION|TITLE)$/.test(el.tagName) || el.closest('svg') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const g = document.createRange(); g.selectNodeContents(n);
       for (const q of g.getClientRects()) { if (q.width < 14 || q.height < 9 || q.top < 0 || q.left < 0 || q.bottom > innerHeight || q.right > innerWidth) continue; if (hidden(q, el)) break; const box = [q.left, q.top, q.width, q.height].map(Math.round), w = n.data.trim().slice(0, 60); if (unseen(q, el)) out.push([w, box]); else { text.push(box); words.push(w); } break; } } }
-  const pics = []; for (const e of document.querySelectorAll('img,video,canvas,iframe,[style*="url("],[data-nightread-fix="flip"]')) { const b = e.getBoundingClientRect(); if (b.width < 40 || b.height < 40 || b.bottom < 0 || b.top > innerHeight || !e.checkVisibility()) continue; const c = getComputedStyle(e); if (!/^(IMG|VIDEO|CANVAS|IFRAME)$/.test(e.tagName) && !/url\(/.test(c.backgroundImage)) continue; pics.push([b.left, b.top, b.width, b.height].map(Math.round)); if (pics.length > 300) break; }
+  // (Only the part of a picture that its frame lets through.)
+  const shown = (e, b) => { let [l, t, r, d] = [b.left, b.top, b.right, b.bottom]; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowX === 'visible' && c.overflowY === 'visible') continue; const q = a.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); r = Math.min(r, q.right); d = Math.min(d, q.bottom); } return [l, t, r, d].map(Math.round); };
+  const pics = []; for (const e of document.querySelectorAll('img,video,canvas,iframe,[style*="url("],[data-nightread-fix="flip"]')) { const b = e.getBoundingClientRect(); if (b.width < 40 || b.height < 40 || b.bottom < 0 || b.top > innerHeight || !e.checkVisibility()) continue; const c = getComputedStyle(e); if (!/^(IMG|VIDEO|CANVAS|IFRAME)$/.test(e.tagName) && !/url\(/.test(c.backgroundImage)) continue; pics.push([...[b.left, b.top, b.width, b.height].map(Math.round), e.tagName === 'IMG' ? e.currentSrc : /^(VIDEO|CANVAS|IFRAME)$/.test(e.tagName) ? '' : /url\("?(.*?)"?\)/.exec(c.backgroundImage)?.[1] || '', e.getAttribute('data-nightread-fix') || '', e.naturalWidth === 0 ? 0 : 1, ...shown(e, b)].map((v) => typeof v === 'string' ? v.slice(0, 300) : v)); if (pics.length > 300) break; }
   const adult = !!document.querySelector('meta[name="rating" i][content*="adult" i], meta[name="rating" i][content*="mature" i], meta[content^="RTA-5042"]') || /\b(porn\w*|xxx|hentai|sex videos?|escorts?)\b/i.test(document.title);
   return { said: (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 220), widget: [...document.querySelectorAll('iframe[src],script[src]')].map(e => (/challenges\.cloudflare|captcha-delivery|px-cloud|perimeterx|hcaptcha|recaptcha|arkoselabs|awswaf|geetest/.exec(e.src) || [])[0]).find(Boolean) || null, type: document.contentType, text, words, out, pics, chars: document.body?.innerText.length ?? 0, title: document.title.slice(0, 80), adult }; };
 // (Only as many of them as are missing: a button that rolls to a second copy of its words when pointed at has that copy hidden
 // from the start, with and without Night Reader: onepay.com.)
+// The whole page is looked at, one window after another. Some pages scroll inside a block of their own.
+const SCREENS = 12, STEP = 840; // (the windows overlap a little, as a header fixed to the top hides the first lines)
+const scroller = () => { const own = document.scrollingElement; if (own && own.scrollHeight > innerHeight + 60 && !/hidden|clip/.test(getComputedStyle(own).overflowY)) return own; let best = own, most = innerWidth * innerHeight * 0.4; for (const e of document.querySelectorAll('body, body *')) { if (e.scrollHeight < e.clientHeight + 60 || e.clientHeight < innerHeight * 0.5) continue; if (!/auto|scroll/.test(getComputedStyle(e).overflowY)) continue; const a = e.clientWidth * e.clientHeight; if (a > most) [best, most] = [e, a]; } return best; };
+const scrollTo = async (p, y) => (p.scroller ||= await p.evaluateHandle(scroller)).evaluate((e, y) => { e.scrollTo({ top: y, behavior: 'instant' }); return [e.scrollTop, e.scrollHeight, e.clientHeight]; }, y);
+// How much further down the same words are on the other page (an advertisement or a banner can push everything down).
+const further = (p, words) => p.scroller.evaluate((e, words) => { const want = new Map(words), found = new Map(); const w = document.createTreeWalker(document.body, 4); for (let n, i = 0; i < 60000 && (n = w.nextNode()); i++) { const t = n.data.trim().slice(0, 60); if (!want.has(t) || !n.parentElement?.checkVisibility()) continue; const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (r.height) found.set(t, found.has(t) ? null : r.top + e.scrollTop); } const d = [...found].filter(([, y]) => y !== null).map(([t, y]) => y - want.get(t)).sort((a, b) => a - b); return d.length >= 3 ? Math.round(d[d.length >> 1]) : null; }, words);
 const readAlong = S => { const missing = new Map(); const count = (w, n) => missing.set(w, (missing.get(w) || 0) + n); for (const w of S.plain.words) count(w, 1); for (const w of S.nr.words) count(w, -1);
   for (const [w, box] of S.nr.out || []) if (missing.get(w) > 0) { count(w, -1); S.nr.text.push(box); } return S; };
 const wall = /just a moment|access denied|attention required|robot|captcha|blocked|are you a human|pardon our interruption|verify you are human|security check|rate limited|error 1\d\d\d/i;
@@ -69,27 +77,41 @@ async function open(ext) { const dir = mkdtempSync('/tmp/h2h-');
 const shut = async b => { if (b) { await within(b.ctx.close(), 15000, 'close').catch(() => {}); rmSync(b.dir, { recursive: true, force: true, maxRetries: 3 }); } };
 async function load(b, url, png, wait = 7000) { const r = {}; const p = await b.ctx.newPage(); p.on('dialog', d => d.dismiss().catch(() => {}));
   try { const resp = await p.goto(url, { waitUntil: 'load', timeout: 40000 }).catch(e => { r.note = e.message.split('\n')[0].slice(0, 80); return null; }); r.status = resp?.status() ?? null; await sleep(wait);
-    Object.assign(r, await within(p.evaluate(collect), 15000, 'collect')); if (!r.adult) { await p.screenshot({ path: png, timeout: 25000 }); r.png = png; } } catch (e) { r.error = e.message.split('\n')[0].slice(0, 90); }
+    Object.assign(r, await within(p.evaluate(collect), 15000, 'collect')); if (!r.adult) { await p.screenshot({ path: png + '-0.png', timeout: 25000 }); r.png = png + '-0.png'; } } catch (e) { r.error = e.message.split('\n')[0].slice(0, 90); }
+  r.page = p; return r; }
+async function done(b, p) {
   try { const c = await b.ctx.newCDPSession(p); const v = new Map(); c.on('ServiceWorker.workerVersionUpdated', e => e.versions.forEach(x => v.set(x.versionId, x))); await within(c.send('ServiceWorker.enable'), 3000, 's'); await sleep(200);
     for (const x of v.values()) if (!/^chrome-extension:/.test(x.scriptURL) && x.runningStatus !== 'stopped') await within(c.send('ServiceWorker.stopWorker', { versionId: x.versionId }), 2000, 's').catch(() => {}); } catch {}
-  for (const q of b.ctx.pages()) if (q !== b.blank) await within(q.close(), 5000, 'c').catch(() => {}); return r; }
+  for (const q of b.ctx.pages()) if (q !== b.blank) await within(q.close(), 5000, 'c').catch(() => {}); }
+// Both pages side by side, from top to bottom: [{ plain, nr }] for each window, and how many the page has.
+async function walk(S, f, wait) { const shots = [{ plain: S.plain, nr: S.nr }]; let off = 0; let [, high, view] = await scrollTo(S.plain.page, 0); await scrollTo(S.nr.page, 0);
+  for (let k = 1; k < SCREENS && k * STEP < high - view + STEP - 60; k++) { const [y, h] = await scrollTo(S.plain.page, k * STEP); high = h; await sleep(wait); const P = await within(S.plain.page.evaluate(collect), 15000, 'collect');
+    const d = await within(further(S.nr.page, P.words.map((w, i) => [w, P.text[i][1] + y])), 8000, 'further').catch(() => null); if (d !== null) off = d; await scrollTo(S.nr.page, y + off); await sleep(wait); const N = await within(S.nr.page.evaluate(collect), 15000, 'collect');
+    P.png = `${f('plain')}-${k}.png`; N.png = `${f('nr')}-${k}.png`; await Promise.all([S.plain.page.screenshot({ path: P.png, timeout: 25000 }), S.nr.page.screenshot({ path: N.png, timeout: 25000 })]); shots.push({ plain: P, nr: N }); if (y + view >= h - 4) break; }
+  return { shots, of: Math.max(shots.length, Math.ceil((high - view) / STEP) + 1) }; }
+// One try: what is wrong, and where. `before` is the try before it: what differs between two visits to the page as designed is not Night Reader's doing.
+async function look(B, url, f, wait, pause, before) { const S = {}; [S.plain, S.nr] = await Promise.all([load(B.plain, url, f('plain'), wait), load(B.nr, url, f('nr'), wait)]); const out = { S, wrong: [] };
+  try { if (S.plain.adult || bad(S.plain) || bad(S.nr)) return out; const w = await walk(S, f, pause); Object.assign(out, w); const light = ({ page, ...r }) => r;
+    for (let k = 0; k < w.shots.length; k++) { const T = { plain: light(w.shots[k].plain), nr: light(w.shots[k].nr), k }; if (before?.shots?.[k]) T.again = light(before.shots[k].plain); const m = await measure(readAlong(T)); if (m.error) { out.error = m.error; continue; } for (const r of m.nr.reasons) out.wrong.push({ r, k, what: '' }); for (const t of m.unseen) out.wrong.push({ r: 'words invisible', k, what: t }); for (const t of m.negative) out.wrong.push({ r: 'picture negative', k, what: t }); } }
+  finally { await Promise.all([done(B.plain, S.plain.page), done(B.nr, S.nr.page)]); delete S.plain.page; delete S.nr.page; } return out; }
 // (Chrome's own page about a broken connection isn't the site: login.ny.gov.)
 const bad = r => r.type && !/html/.test(r.type) ? 'not a web page (' + r.type + ')' : r.chars < 400 && /\bERR_[A-Z_]{5,}/.test(r.said || '') ? 'browser error page ' + /\bERR_[A-Z_]+/.exec(r.said)[0] : r.error ? 'error ' + r.error : r.note && r.chars < 400 ? r.note : wall.test(r.title || '') ? 'human check or refusal' : ((r.text?.length ?? 0) + (r.out?.length ?? 0) < 3 || (r.chars < 400 && r.status !== 200)) ? `nothing to see (status ${r.status})` : [403, 429, 503].includes(r.status) && r.chars < 1500 ? 'refused' : null;
 let next = 0, fin = 0; const tally = {}; const t0 = Date.now(); process.on('unhandledRejection', () => {});
 async function worker() { let B = null, used = 0; while (next < todo.length && !(minutes && Date.now() - t0 > minutes * 60000)) { const i = next++, url = todo[i], rec = { rank: rank.get(url), url }; const h = new URL(url).hostname;
   try { if (!B || used >= 20) { if (B) for (const k in B) await shut(B[k]); B = {}; for (const k of ['plain', 'nr']) B[k] = await open(EXT[k]); used = 0; } used++;
-    const S = {}; const f = k => `${D}/${h}-${k}.png`;
-    [S.plain, S.nr] = await within(Promise.all([load(B.plain, url, f('plain')), load(B.nr, url, f('nr'))]), 100000, 'site');
+    const f = k => `${D}/${h}-${k}`; const one = await within(look(B, url, f, 7000, 700), 170000, 'site'), S = one.S;
     (globalThis.lastPlain ||= {})[url] = { status: S.plain.status, title: S.plain.title, said: S.plain.said, widget: S.plain.widget, note: S.plain.note || S.plain.error };
     if (/^chromewebstore/.test(h)) { rec.verdict = 'could not test'; rec.why = 'Chrome allows no extension on its own store'; } else if (S.plain.adult) rec.verdict = 'adult'; else if (bad(S.plain)) { rec.verdict = 'could not test'; rec.why = bad(S.plain); }
-    else {
-      const b = ['nr'].map(k => bad(S[k]) && k + ': ' + bad(S[k])).filter(Boolean)[0];
-      if (b) { rec.verdict = 'could not test'; rec.why = b; } else { let m = await measure(readAlong(S)); if (m.nr?.reasons.length) { S.again = await within(load(B.plain, url, f('again')), 80000, 'site'); if (S.again.png && !bad(S.again)) m = await measure(S);
-        if (m.nr?.reasons.length) { const T = {}; [T.plain, T.nr] = await within(Promise.all([load(B.plain, url, f('plain'), 14000), load(B.nr, url, f('nr'), 14000)]), 115000, 'site'); if (T.plain.png && T.nr.png && !bad(T.plain) && !bad(T.nr)) { T.again = S.again.png ? S.again : undefined; if (!T.again) delete T.again; const k = await measure(readAlong(T)); if (k.nr) m = k; } } } if (m.error) { rec.verdict = 'could not test'; rec.why = m.error; } else { rec.verdict = m.nr.reasons.length ? 'fail' : 'pass'; rec.plain = m.plain; rec.nr = m.nr; } } }
+    else if (bad(S.nr)) { rec.verdict = 'could not test'; rec.why = 'nr: ' + bad(S.nr); } else if (!one.shots || (one.error && one.shots.length === 1)) { rec.verdict = 'could not test'; rec.why = one.error || 'no pictures'; }
+    else { rec.full = 1; rec.screens = one.shots.length; rec.of = one.of; rec.verdict = 'pass';
+      // A fault counts only if it is there again at a second try: the same picture, the same words, or the same kind of fault in the same place.
+      if (one.wrong.length) { const two = await within(look(B, url, k => f(k) + '-2', 12000, 1400, one), 230000, 'site'); if (!two.shots) { rec.verdict = 'could not test'; rec.why = 'second try: ' + (bad(two.S.plain) || bad(two.S.nr) || 'nothing'); delete rec.full; }
+        else { const both = two.wrong.filter(b => one.wrong.some(a => a.r === b.r && a.what === b.what && (b.what || Math.abs(a.k - b.k) <= 1))); if (both.length) { rec.verdict = 'fail'; rec.reasons = [...new Set(both.map(b => b.r))]; rec.where = [...new Set(both.map(b => b.k + 1))]; console.log('  FAIL', h, both.slice(0, 6).map(b => `${b.r} on screen ${b.k + 1}${b.what ? ': ' + b.what.slice(0, 90) : ''}`).join(' | '));
+          for (const k of ['plain', 'nr']) renameSync(`${f(k)}-2-${both[0].k}.png`, `${f(k)}.png`); } } } }
   } catch (e) { rec.verdict = 'could not test'; rec.why = e.message.slice(0, 90); used = 99; }
-  if (rec.verdict !== 'fail') for (const k of ['plain', 'nr', 'again']) rmSync(`${D}/${h}-${k}.png`, { force: true });
+  for (const x of readdirSync(D)) if (x.startsWith(h + '-') && (rec.verdict !== 'fail' || /-\d+\.png$/.test(x))) rmSync(`${D}/${x}`, { force: true });
   if (rec.verdict === 'could not test') rec.kind = kindOf(url, globalThis.lastPlain?.[url], rec.why);
-  const line = { rank: rec.rank, url, verdict: rec.verdict, ...(rec.nr?.reasons.length ? { reasons: rec.nr.reasons } : {}), ...(rec.kind ? { kind: rec.kind, why: String(rec.why).slice(0, 60) } : {}), at: new Date().toISOString().slice(0, 16) + 'Z', build: BUILD };
+  const line = { rank: rec.rank, url, verdict: rec.verdict, ...(rec.full ? { full: 1, screens: rec.screens, of: rec.of } : {}), ...(rec.reasons ? { reasons: rec.reasons, where: rec.where } : {}), ...(rec.kind ? { kind: rec.kind, why: String(rec.why).slice(0, 60) } : {}), at: new Date().toISOString().slice(0, 16) + 'Z', build: BUILD };
   appendFileSync(out, JSON.stringify(line) + '\n'); tally[rec.verdict] = (tally[rec.verdict] || 0) + 1;
   if (++fin % 10 === 0) console.log(fin, '/', todo.length, JSON.stringify(tally), ((Date.now() - t0) / 60000).toFixed(1) + ' min'); }
   if (B) for (const k in B) await shut(B[k]); }

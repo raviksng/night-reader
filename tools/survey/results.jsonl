@@ -10579,3 +10579,9 @@
 {"rank":8205,"url":"https://tandyleather.com","verdict":"pass","at":"2027-01-02T05:31Z","build":"ac8e9b44"}
 {"rank":8262,"url":"https://www.davidjeremiah.org","verdict":"pass","at":"2027-01-02T05:31Z","build":"ac8e9b44"}
 {"rank":8314,"url":"https://www.usdairy.com","verdict":"pass","at":"2027-01-02T05:31Z","build":"ac8e9b44"}
+{"rank":4,"url":"https://play.google.com","verdict":"fail","full":1,"screens":12,"of":14,"reasons":["text harder"],"where":[3,4,5,6,7,8,9,10,11,12],"at":"2027-01-02T05:59Z","build":"52f87b9f"}
+{"rank":7,"url":"https://meet.google.com","verdict":"pass","full":1,"screens":12,"of":12,"at":"2027-01-02T05:59Z","build":"52f87b9f"}
+{"rank":19,"url":"https://myactivity.google.com","verdict":"pass","full":1,"screens":1,"of":1,"at":"2027-01-02T05:59Z","build":"52f87b9f"}
+{"rank":20,"url":"https://myaccount.google.com","verdict":"pass","full":1,"screens":6,"of":6,"at":"2027-01-02T05:59Z","build":"52f87b9f"}
+{"rank":40,"url":"https://www.apple.com","verdict":"pass","full":1,"screens":8,"of":8,"at":"2027-01-02T06:00Z","build":"52f87b9f"}
+{"rank":16,"url":"https://workspace.google.com","verdict":"fail","full":1,"screens":10,"of":10,"reasons":["picture negative"],"where":[3],"at":"2027-01-02T06:00Z","build":"52f87b9f"}
