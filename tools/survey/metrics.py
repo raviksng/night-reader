@@ -2,7 +2,8 @@
 # Reads results.jsonl (and control.jsonl, reviewed.jsonl if they are there). Used by tracker.py as well.
 import json, os, random, collections
 H = os.path.dirname(os.path.abspath(__file__))
-def lines(f): return [json.loads(l) for l in open(H + '/' + f) if l.strip()] if os.path.exists(H + '/' + f) else []
+# (By the time of the test: when several computers push, git puts their lines one after the other, and the last line for a site needn't be the newest.)
+def lines(f): return sorted((json.loads(l) for l in open(H + '/' + f) if l.strip()), key=lambda x: x.get('at', '')) if os.path.exists(H + '/' + f) else []
 JUDGE = 3 # (see run.mjs: results of an older test can't be compared, and don't count)
 def counts(x): return (x.get('judge') or (2 if x['at'] >= '2027-01-02T07:59Z' else 1)) >= JUDGE
 def pages(x): # every page of one site that could be tested: (address, failed?)

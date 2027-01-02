@@ -5,8 +5,7 @@ from PIL import Image, ImageDraw
 H = os.path.dirname(os.path.abspath(__file__)); W = '/tmp/night-reader-survey'; O = W + '/report'; os.makedirs(O, exist_ok=True)
 for f in glob.glob(O + '/*.png'): os.remove(f)
 L = {}
-for l in open(H + '/results.jsonl'):
-    x = json.loads(l); L[x['url']] = x
+for x in sorted((json.loads(l) for l in open(H + '/results.jsonl') if l.strip()), key=lambda x: x['at']): L[x['url']] = x # (the newest one counts)
 F = [x for x in sorted(L.values(), key=lambda x: x['rank']) if x['verdict'] == 'fail']
 # (Adult and dating sites: listed, but their pictures are not looked at.)
 UNSEEN = {'m.adam4adamsfw.com', 'flingpals.com', 'bangtender.com', 'meltingme.com', 'spicywives.com'}

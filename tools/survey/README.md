@@ -103,7 +103,11 @@ Found by the first tests of whole pages (2 January 2027), not fixed yet:
   reach more readers"). On its first page every word can be read; the teal links lose some contrast.
 - www.microsoft.com/en-us/store/b/sale: the word "New" on a white label over a product's picture can't be seen on one of its cards.
 - business.google.com/es-all/business-profile/: words on a white card, on a yellow block that goes dark, turn light while the card stays white.
-- workspace.google.com/integrations/: two pictures come out as negatives; not looked into yet.
+- workspace.google.com/integrations/ (also linked from meet.google.com): the two pictures called negatives are a false alarm, blue and green logos on nothing that keep their
+  colours on charcoal. Beside them the dark letters of a logo with a coloured emblem (AODOCS) can't be seen: with four tenths of it dark it is no black logo, and only wide banners are
+  asked for that.
+- workspace.google.com/ai/business-transformation/ begins black and has white sections further down, which stay white (see tv.youtube.com).
+- www.android.com/auto/ opens with a photo of a bright sky over nearly the whole window. It is dimmed, and still too bright for the test.
 
 Found in batch 1 (2 January 2027, 119 pages of 41 sites drawn by lot), not fixed:
 - Light pictures under the page's words are only taken down by a quarter, so a third or more of the window stays light grey: the product tiles of
