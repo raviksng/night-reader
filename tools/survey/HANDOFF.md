@@ -102,11 +102,15 @@ Somebody pushed every half hour, so the extension's code was left alone. `git ap
 - Still to do before it goes in: the checks on the newest build, `--mode fails`, `--mode recheck --limit 40`, the speed test, the number of checks (8 more), `node tools/build.mjs`.
 - Next after that: www.nbcnews.com, see `README.md` under "Found by the scheduled task": the tint over its photos is lost, and its menu turns light under white words.
 
-## From the cloud session (2 January 2027, 11:15 UTC)
+## From the cloud session (2 January 2027, 12:05 UTC)
 - **imgsrc.ru is left out from now on.** It holds strangers' photo albums, and three album pages had got into batch 2. They are taken out of `results.jsonl`. On the Mac, delete what
   was kept of it without looking: `rm -f /tmp/night-reader-survey/*/*/*imgsrc* /tmp/night-reader-survey/*/*imgsrc*`. Batch 2 has 116 pages without it, so its first try reads 11 of 116 (9.5%).
   A site marked `adult` no longer counts as a passing page in `metrics.py` (noodlemagazine.com did, in batch 3).
-- **The share of a batch says little by itself.** 18.5%, 9.5% and 13.2% look like a fall and a rise, but a batch has only some 40 sites and swings by about 9 points either way.
-  Batch 2 was done here on the first build too (`control.jsonl`): 13 of 116 pages fail, against 11 on build c265d2c1. So most of the fall from batch 1 to batch 2 was an easier batch.
-  All 11 pages that failed on the Mac failed here as well, so the test itself is steady.
-- Batch 3 is being done here on the first build now, and the later batches can be as well: the Mac needn't do that.
+  The account names of four people on threads.com and tiktok.com are `@someone-1` to `@someone-4` in the results now.
+- **The fixes since build 391118c5 don't show on new sites.** Batches 2 and 3 were done here on that build too (`control.jsonl`): 28 of 229 pages fail on it, 26 of 230 on the builds they
+  were first tried on. 18.5%, 9.5%, 13.2% and 10.6% are batches that happen to be harder or easier, not progress: a batch has some 40 sites and swings by about 9 points either way.
+  The test is steady: all 11 pages of batch 2 that failed on the Mac failed here as well. So the fixes so far were for single sites, and what many sites share is still open.
+- What they share: light pictures that stay bright. Tried here in a copy, not pushed: dimming to 0.5 instead of 0.74 in every rule. Of 18 failing pages on 14 such sites 13 still fail. Banners
+  under the page's words do get dark (easyhomescreen.com, od.bkc.psu.edu pass), but their dark words get harder to read (www.gradescope.com, tires.costco.com), so the words would have to turn
+  light as well. Product photos (oldnavy.gap.com, www.aloyoga.com) aren't dimmed by any rule and stay as bright as before. What to do with those is Ravi's call; he is asked.
+- Batch 4 is being done here on version 1.4.6 now, to see what all the work since then is worth. The Mac needn't do any comparison.
