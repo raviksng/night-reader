@@ -21,15 +21,18 @@ for (const f of readdirSync(FROM)) if (/^(icons?|images|_locales)$/.test(f) || /
 const EXT = { plain: null, again: null, nr: copy };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const within = (p, ms, w) => { let t; return Promise.race([p, new Promise((_, n) => { t = setTimeout(() => n(new Error('timeout ' + w)), ms); })]).finally(() => clearTimeout(t)); };
+// Results count only if they come from this test, or a later one. Raise it, here and in metrics.py, when the judge changes so much that numbers from
+// before and after can't be compared. (Lines without it are from before 07:59 on 2 January 2027, when a judge that had failed still gave a pass, or from just after.)
+const JUDGE = 2, counts = (x) => !!x && ((x.judge || 0) >= JUDGE || (!x.judge && x.at >= '2027-01-02T07:59Z'));
 // results.jsonl only ever grows: one line for each test, the last one for a site is what counts.
-const last = new Map(), drawn = new Map(); for (const l of readFileSync(results, 'utf8').split('\n').filter(Boolean)) { const x = JSON.parse(l); last.set(x.url, x); if (x.batch && !x.again) drawn.set(x.url, x); }
+const last = new Map(), drawn = new Map(); for (const l of readFileSync(results, 'utf8').split('\n').filter(Boolean)) { const x = JSON.parse(l); last.set(x.url, x); if (x.batch && !x.again && counts(x)) drawn.set(x.url, x); }
 const rank = new Map(); readFileSync(HERE + '/sites-us.txt', 'utf8').split('\n').filter(Boolean).forEach((u, i) => rank.set(u.trim(), i + 1));
-const want = { new: (x) => !x || (x.verdict === 'pass' && !x.pages), fails: (x) => x?.verdict === 'fail', retry: (x) => x?.verdict === 'could not test' && /timeout|has been closed|Target/i.test(x.why || ''), recheck: (x) => x?.verdict === 'pass' && x.pages && x.build !== BUILD };
+const want = { new: (x) => !x || (x.verdict === 'pass' && !(x.pages && counts(x))), fails: (x) => x?.verdict === 'fail', retry: (x) => x?.verdict === 'could not test' && /timeout|has been closed|Target/i.test(x.why || ''), recheck: (x) => x?.verdict === 'pass' && x.pages && counts(x) && x.build !== BUILD };
 if (!want[mode]) throw new Error('unknown mode ' + mode);
 let todo = [...rank.keys()].filter(u => only ? only.split(',').includes(u.split('//')[1]) : want[mode](last.get(u))); 
 // A batch: in an order that only depends on the address, so that every batch is as hard as the next.
 const lot = (u) => createHash('sha256').update('night reader ' + u).digest('hex');
-if (batch) todo = [...rank.keys()].filter(u => rank.get(u) <= 2000 && !drawn.has(u) && /^(pass|fail)$/.test(last.get(u)?.verdict || '') && !last.get(u).full).sort((a, b) => lot(a) < lot(b) ? -1 : 1);
+if (batch) todo = [...rank.keys()].filter(u => rank.get(u) <= 2000 && !drawn.has(u) && /^(pass|fail)$/.test(last.get(u)?.verdict || '') && !(last.get(u).full && counts(last.get(u)))).sort((a, b) => lot(a) < lot(b) ? -1 : 1);
 if (again) todo = [...drawn.values()].filter(x => x.batch === again && x.verdict !== 'could not test' && x.verdict !== 'adult').map(x => x.url);
 if (limit) todo = todo.slice(0, limit);
 console.log(`build ${BUILD}, mode ${mode}: ${todo.length} sites to do`);
@@ -147,7 +150,7 @@ async function worker() { let B = null, used = 0; while (next < todo.length && !
           if (/^(pass|fail)$/.test(r.verdict)) rec.pages++; if (r.verdict === 'fail') { rec.verdict = 'fail'; rec.on.push(p); rec.reasons = [...new Set([...(rec.reasons || []), ...r.reasons])]; } } } }
   } catch (e) { rec.verdict = 'could not test'; rec.why = e.message.slice(0, 90); delete rec.full; delete rec.pages; used = 99; }
   if (rec.verdict === 'could not test') rec.kind = kindOf(url, globalThis.lastPlain?.[url], rec.why);
-  const line = { rank: rec.rank, url, verdict: rec.verdict, ...(rec.full ? { full: 1, pages: rec.pages, home: rec.home, screens: rec.screens, of: rec.of, inner: rec.inner } : {}), ...(rec.reasons ? { reasons: rec.reasons, where: rec.where, on: rec.on } : {}), ...(rec.kind ? { kind: rec.kind, why: String(rec.why).slice(0, 60) } : {}), ...(batch || again ? { batch: batch || again } : {}), ...(again ? { again: 1 } : {}), at: new Date().toISOString().slice(0, 16) + 'Z', build: BUILD };
+  const line = { rank: rec.rank, url, verdict: rec.verdict, ...(rec.full ? { full: 1, pages: rec.pages, home: rec.home, screens: rec.screens, of: rec.of, inner: rec.inner } : {}), ...(rec.reasons ? { reasons: rec.reasons, where: rec.where, on: rec.on } : {}), ...(rec.kind ? { kind: rec.kind, why: String(rec.why).slice(0, 60) } : {}), ...(batch || again ? { batch: batch || again } : {}), ...(again ? { again: 1 } : {}), at: new Date().toISOString().slice(0, 16) + 'Z', build: BUILD, judge: JUDGE };
   appendFileSync(out, JSON.stringify(line) + '\n'); tally[rec.verdict] = (tally[rec.verdict] || 0) + 1;
   if (++fin % 5 === 0) console.log(fin, 'sites', JSON.stringify(tally), `${pages} pages, ${badPages} fail`, ((Date.now() - t0) / 60000).toFixed(1) + ' min'); }
   if (B) for (const k in B) await shut(B[k]); }

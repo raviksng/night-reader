@@ -10,8 +10,9 @@ Read this, then `README.md` beside it (how sites are judged, what is still open)
 4. Keep the Mac awake while a round runs: `caffeinate -i node tools/survey/run.mjs ...`. Leave `--workers` out: it picks a number for this computer.
    If first tries fail far more often than second ones, the computer is overloaded; use fewer.
 
-**If batch 1 was started before commit "the judge proves itself" (2 January, about 08:00 UTC): stop it, throw its lines away (`git checkout tools/survey/results.jsonl`), pull, and start it again.**
-The test had faults that were put right in that commit, and numbers from before and after it can't be compared:
+**Batch 1 as pushed in 66d9426 (24 of 121 pages fail) doesn't count: it was done with a faulty test. Pull, then start batch 1 over.** Nothing has to be deleted: `run.mjs`, `metrics.py` and
+`tracker.py` leave those lines out by themselves (`judge` in results.jsonl), and the same sites are drawn again. Don't fix anything by the numbers of the first round.
+The test had faults that were put right at 07:57 UTC on 2 January, and numbers from before and after it can't be compared:
 - when the judge itself failed on a window, the page counted as a pass. Now it counts as not tested, and the judge has to find seven made-up faults before every round, or the round doesn't start;
 - false alarms: films (another frame at every visit), slides that are half faded, pale grounds that go dark with the page, and pages that had moved by a few lines.
 With it, www.apple.com and www.microsoft.com (8 pages) give 3 fails, all real: the menu of /airpods-5/ vanishes (Overview, Tech Specs, Compare), the "New" label on /en-us/store/b/sale vanishes,
