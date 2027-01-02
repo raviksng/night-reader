@@ -53,7 +53,7 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - A scheduled task works on this repository too, every three hours (1:23, 4:23 ... 22:23 Pacific). It leaves the extension's code alone if someone pushed in the last 30 minutes, so push often.
 
 ## Where things stand
-- Build in `next`: 336 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
+- Build in `next`: 344 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
@@ -92,7 +92,7 @@ as they are, a menu that changes its colours when the page is scrolled is looked
 in a section that can't be kept, and words on glass over a photo (apps.apple.com). White sections on a page that begins black (tv.youtube.com) were tried and taken out again: see `README.md`.
 14 of batch 1's passing sites (40 pages) were tested again with it, and all still pass. Its failing sites weren't.
 
-## From the scheduled task (2 January 2027, 12:00 UTC): four fixes are ready in `ready.patch`, not in the build yet
+## From the scheduled task (2 January 2027, 12:00 UTC): four fixes, taken into the build by the Mac at 12:35 UTC (344 checks pass with them; `ready.patch` is deleted)
 Somebody pushed every half hour, so the extension's code was left alone. `git apply tools/survey/ready.patch` puts the fixes and their 8 checks in (made on f387131). Whoever takes it in says so here, and deletes the file.
 - **Facebook and Instagram** (www.facebook.com/reg/, its policies, www.instagram.com/legal/privacy/): nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8%
   (an SVG's `opacity`) and was taken for a solid block, so the words over it were kept dark. Now a block shown that faintly is nothing that words lie on.

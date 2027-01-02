@@ -164,7 +164,7 @@ cd tools && npm install && npx playwright install chromium   # once
 node tools/checks/run.mjs
 ```
 
-This runs 336 pass/fail checks on pages made for the purpose: behaviour, page layouts that
+This runs 344 pass/fail checks on pages made for the purpose: behaviour, page layouts that
 were broken once, and safety. Before a release, the new build is also compared with the
 released one measure by measure, and it is not released if any measure is worse.
 [docs/TESTING.md](docs/TESTING.md) describes the whole procedure.

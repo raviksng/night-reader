@@ -421,6 +421,15 @@ const PAGES = {
   '/cut-off-picture.html': () => page(`<section id=cuthero style="position:relative;height:300px;color:#fff;padding:40px 60px"><div style="position:absolute;top:0;left:0;right:0;z-index:-1"><img src=/fixtures/photo-light.jpg style="display:block;width:100%;height:900px"></div><h1>Find out what is possible</h1></section><div style="padding:60px;height:200px;color:#111"><h2 id=undercut style="margin:0">4.5 out of 5 stars</h2></div>${text(20)}`, 'body{margin:0;padding:0}#cuthero::before{content:"";position:absolute;inset:0;z-index:-1;background:#0b1440}'),
   // A card in a mid-tone colour, filled by a photo, with words on glass that blurs it (apps.apple.com).
   '/glass-card.html': () => page(`<div id=glasscard style="position:relative;width:600px;height:480px;background:#c39bc4;overflow:hidden;border-radius:16px"><img src=/fixtures/photo-light.jpg style="display:block;width:100%;height:100%"><div id=glassover style="position:absolute;inset:0"><div style="position:absolute;left:0;right:0;bottom:0;height:200px"><div style="position:absolute;inset:0;background:rgba(0,0,0,.18);backdrop-filter:blur(34px)"></div><p id=onglass style="position:relative;color:#fff;margin:80px 20px">Sell stacks of popular books</p></div></div></div>${text(20)}`),
+  // A strong colour over the whole window, shown at 8% (Facebook's sign-up page), in front of the page's words.
+  '/tinted-window.html': () => page(`<div style="position:relative;background:#fff"><div id=tinted style="position:relative;padding:40px"><h1 id=ontinted>Get started with an account</h1>${text(20)}</div><div style="position:absolute;inset:0;z-index:0;pointer-events:none"><svg width="100%" height="100%" style="opacity:.08"><foreignObject width="100%" height="100%"><div id=tint style="position:fixed;inset:0;background:linear-gradient(155deg,rgba(37,212,102,0) 65%,#25d466 95%),linear-gradient(45deg,#0065e0,#0f8bff)"></div></foreignObject></svg></div></div>`, 'body{padding:0}'),
+  // Menus that stick to the top, with a film or a photo passing behind them, on a white ground that the browser doesn't name:
+  // drawn by an ::after (shopify.com), or a layer that the pointer passes through (meta.com). The third has none.
+  '/quiet-ground.html': (q) => page(`<header style="position:sticky;top:0;height:72px;z-index:50;padding:0 40px;line-height:72px" class="${q}">${q === 'layer' ? '<div style="position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(255,255,255,.8);backdrop-filter:blur(20px)"></div>' : ''}<nav id=quietnav style="position:relative;z-index:20"><b id=onquiet>Log in and start</b></nav></header><h1>A page with a film</h1>${text(40)}${q === 'layer' ? '<img src=/fixtures/photo.jpg style="display:block;width:100%;height:600px;object-fit:cover">' : '<video poster=/fixtures/bright.jpg style="display:block;width:100%;height:600px;object-fit:cover"></video>'}<h2>Below it</h2>${text(260)}<script>addEventListener('scroll', () => document.querySelector('header').classList.toggle('scrolled', scrollY > 100));</script>`, 'body{padding:0}.scrolled b{font-size:17px}.after::after{content:"";position:absolute;inset:0;background:#fff;z-index:0;pointer-events:none}'),
+  // A white pill behind a few dark words, in a block that is kept dark (discord.com's blog).
+  '/white-pill.html': () => page(`<section id=pillblock style="position:relative;background:#000;color:#fff;padding:60px;height:400px"><h1>White words on black</h1><div style="position:relative;z-index:5;width:380px;height:64px;line-height:64px;color:#000"><span id=onpill style="margin-left:24px">Featured</span> <svg id=pillmark width=24 height=24 viewBox="0 0 24 24" fill=none><path d="M4 8L12 16L20 8" stroke="#000" stroke-width=3 /></svg><div id=pill style="position:absolute;inset:0;z-index:-1;background:#fff;border-radius:12px"></div></div></section>${text(20)}`, 'body{padding:0}'),
+  // A dark photo that a ::before draws along the top of a page many windows high (sports.yahoo.com).
+  '/top-photo.html': () => page(`<div id=topphoto><h1 id=ontop style="position:relative;z-index:2;color:#fff;margin:0;padding:60px 40px">White words on the photo</h1><div style="position:relative;z-index:2;background:#fff;margin:0 40px;padding:20px">${text(20)}</div><div style="position:relative;z-index:2;margin-top:700px;padding:0 40px"><h2 id=belowphoto>Dark words further down</h2>${text(150)}</div></div>`, 'body{padding:0}#topphoto{position:relative;background:#eef2fb;min-height:3600px}#topphoto::before{content:"";position:absolute;left:0;top:0;width:100%;height:700px;z-index:1;background:url(/fixtures/sunset.jpg) 50% 0/cover no-repeat}'),
   // A black button that isn't there until the page is scrolled, shown by an attribute nobody watches (www.microsoft.com's "Back to top").
   '/later-button.html': () => page(`<div id=totop style="position:fixed;right:20px;bottom:20px"><b id=topbutton style="display:block;background:#000;color:#fff;padding:12px 30px">Back to top</b></div>${text(20)}<script>setTimeout(() => { document.getElementById('totop').setAttribute('visible', ''); document.body.append(document.createElement('i')); }, 8000)</script>`, '#totop:not([visible]){display:none}'),
 };
@@ -1171,6 +1180,22 @@ await tab.goto(A + '/cut-off-picture.html'); await sleep(5500);
 await readable('dark words below a dark section whose picture was cut off at its edge can be read', 'undercut');
 await tab.goto(A + '/glass-card.html'); await sleep(5500);
 check('pages', 'a card whose words lie on glass that blurs its photo is kept as a whole, so the glass sees the photo', (await fix('glasscard')) === 'flip' && !(await fix('glassover')), `card ${await fix('glasscard')}, overlay ${await fix('glassover')}`);
+
+await tab.goto(A + '/tinted-window.html'); await sleep(4500);
+await readable('words can be read under a strong colour that is shown as a faint tint', 'ontinted');
+for (const [q, how] of [['after', 'drawn by its ::after'], ['layer', 'a layer that the pointer passes through']]) {
+  await tab.goto(A + '/quiet-ground.html?' + q); await sleep(4500);
+  await tab.evaluate(() => scrollTo({ top: 420, behavior: 'instant' })); await sleep(1800);
+  await readable(`the words of a menu go with its white ground (${how}) and not with what passes behind it`, 'onquiet');
+}
+await tab.goto(A + '/white-pill.html'); await sleep(4500);
+await readable('dark words turn light on a white pill that goes dark in a dark block', 'onpill');
+check('pages', 'and so does the black mark beside them', (await fix('pillmark')) === 'flip', `treated as ${await fix('pillmark')}`);
+await tab.goto(A + '/top-photo.html'); await sleep(5000);
+check('pages', 'a dark photo drawn by a ::before along the top of a very high block is no negative', (await shade('topphoto')) < 0.5, `brightness ${(await shade('topphoto')).toFixed(2)}`);
+await readable('and the white words on it stay white', 'ontop');
+await tab.evaluate(() => document.getElementById('belowphoto').scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(1200);
+await readable('and the dark words below it turn light', 'belowphoto');
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

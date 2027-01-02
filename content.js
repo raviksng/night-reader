@@ -1376,7 +1376,7 @@
           keep = (onDarkPage(icon, fixOf) || overPicture(icon, fixOf, true)) && !blendsAway(icon);
           if (!keep && lightText.size < 3000) lightText.add(el);
         } else if (tone === 'dark') keep = overBigPicture(icon) && overPicture(icon, fixOf);
-      }
+      } else if (tone === 'dark' && darkenedLayers.size) keep = overDarkened(icon, fixOf);
       if ((keep ? 'flip' : null) !== fixOf(icon)) pending.set(icon, keep ? 'flip' : null);
     };
     for (let c = el.firstElementChild, n = 0; c && n < 4; c = c.nextElementSibling, n++) {
@@ -1664,10 +1664,11 @@
     if (fix === 'flip' && !photo && inverted && style.pointerEvents === 'none' && !el.textContent.trim()) quiet.add(el);
     if (fix === 'flip' && !photo && fixOf(el) !== 'flip') {
       if (inverted) rereadLightText(box);
-      else if ((box.width >= 200 && box.height >= 100 && (style.position === 'absolute' || (style.position === 'relative' && !el.textContent.trim()))) || holdsValue(el)) {
+      else if ((box.width >= 200 && box.height >= 100 && (style.position === 'absolute' || (style.position === 'relative' && !el.textContent.trim()))) ||
+        (style.position === 'absolute' && box.width >= 80 && !el.textContent.trim()) || holdsValue(el)) {
         // A light layer behind the content of a block that is kept (ssa.gov's opening section), or a
         // field with its label lying over it (gmfinancial.com's sign-in): it goes dark, so the text
-        // lying on it has to turn light.
+        // lying on it has to turn light. (Or a white pill behind a few words: discord.com's blog.)
         darkenedLayers.add(el);
         const around = composedParent(el);
         if (around) recheckInside(!holdsValue(el) && around.contains(el) && around.parentElement ? around.parentElement : around);
@@ -1702,7 +1703,8 @@
       const drawn = ['::before', '::after'].filter((p) => {
         const s = getComputedStyle(el, p);
         // (Or fixed to the window: the slanted blue panel on many RapidIdentity sign-ins.)
-        if (s.content === 'none' || !/^(absolute|fixed)$/.test(s.position) || s.backgroundImage.includes('url(') || s.filter !== 'none' && !el.hasAttribute(SHADE)) return false;
+        if (s.content === 'none' || !/^(absolute|fixed)$/.test(s.position) || s.filter !== 'none' && !el.hasAttribute(SHADE)) return false;
+        if (s.backgroundImage.includes('url(')) return isTopPhoto(el, style, s, box);
         // (A popup's dimming, drawn in front of everything, may still be waiting to fade in: godzilla.com.)
         if (inFront(s)) return fillsWindow({ width: parseFloat(s.width), height: parseFloat(s.height) }) && isDark(toRGBA(s.backgroundColor));
         if (style.position === 'static' && s.position !== 'fixed') return false; // (measured from something else)
@@ -1719,6 +1721,16 @@
     if (shade !== el.getAttribute(SHADE)) shadePending.set(el, shade);
     return !!shade;
   }
+  // A dark photo drawn that way along a part of a block that is too high to be kept as a whole (pseudoPhoto):
+  // sports.yahoo.com, behind the top of a page many windows high.
+  function isTopPhoto(el, style, s, box) {
+    if (style.position === 'static' || s.position !== 'absolute' || box.height <= innerHeight * 1.5 || +s.opacity < 0.9) return false;
+    if (parseFloat(s.width) < box.width * 0.9 || parseFloat(s.height) < 200 || parseFloat(s.height) > innerHeight * 1.5) return false;
+    const url = [...s.backgroundImage.matchAll(/url\("?(.*?)"?\)/g)].map((m) => m[1]).find((u) => !looksSvg(u));
+    if (!url || !isOpaque(url, el)) return false;
+    const facts = imageInfo(url, el, 'page');
+    return !!facts?.deep && !facts.flat;
+  }
   const inFront = (s) => s.position === 'fixed' && +s.zIndex > 0 && toRGBA(s.backgroundColor)[3] >= 0.1 && toRGBA(s.backgroundColor)[3] < 0.95;
   // Does el lie on such a layer, with nothing solid in between? (Asked of words below the window too,
   // where the browser can't say what is under them.)
@@ -1727,19 +1739,23 @@
     if (!shades && !shadePending.size) return false;
     const b = el.getBoundingClientRect();
     for (let a = el; a && a !== document.body && a !== root; a = composedParent(a)) {
-      if (a !== el && shadeAt(a, b.left + b.width / 2)) return true;
+      if (a !== el && shadeAt(a, b.left + b.width / 2, b.top + b.height / 2)) return true;
       if (a !== el && fixOf(a) === 'flip') return false;
       if (paintedColour(getComputedStyle(a))[3] > 0.6) return false;
     }
     return false;
   }
-  // Does such a layer of e's lie at this point across the page?
-  function shadeAt(e, x) {
+  // Does such a layer of e's lie at this point across the page? (A photo is asked for its height as well: it covers a part of the block only.)
+  function shadeAt(e, x, y) {
     const shade = shadePending.has(e) ? shadePending.get(e) : e.getAttribute(SHADE);
     return !!shade && shade.split(' ').some((p) => {
       const s = getComputedStyle(e, '::' + p);
       if (inFront(s)) return false; // (nothing lies on that)
       const from = (s.position === 'fixed' ? 0 : e.getBoundingClientRect().left) + (parseFloat(s.left) || 0);
+      if (s.backgroundImage.includes('url(')) {
+        const top = e.getBoundingClientRect().top + (parseFloat(s.top) || 0);
+        if (y < top || y > top + parseFloat(s.height)) return false;
+      }
       return x >= from && x <= from + parseFloat(s.width);
     });
   }
@@ -2336,10 +2352,10 @@
   }
   // A picture shown as a faint tint (Facebook's sign-in pages) lets the page's own background
   // through, so what's on it reads against that.
-  function isFaint(media) {
+  function isFaint(media, most = 0.7) {
     let shown = 1;
     for (let a = media, n = 0; a && a !== document.body && n < 5; a = composedParent(a), n++) shown *= +getComputedStyle(a).opacity;
-    return shown < 0.7;
+    return shown < most;
   }
   const isDecoration = (canvas) => getComputedStyle(canvas).pointerEvents === 'none' || !!canvas.closest('[aria-hidden="true"]');
   const cutOuts = new WeakSet(); // photos with a part cut away, set behind nothing
@@ -2464,8 +2480,9 @@
       if (e !== el && fixOf(e) === 'flip' && e.contains(el) && toRGBA(getComputedStyle(e).backgroundColor)[3] > 0.4) return false;
       if (!light && cutOuts.has(e)) continue;
       if (fixOf(e) === 'flip' && (!overlays.has(e) || bigPictures.has(e))) return !e.contains(el); // (its colour may be a ::before's)
-      if (light && e !== el && e.contains(el) && shadeAt(e, x)) return true;
+      if (light && e !== el && e.contains(el) && shadeAt(e, x, y)) return true;
       const s = getComputedStyle(e);
+      if (!light && e !== el && e.contains(el) && quietGround(e, el, s, x, y)) return false;
       if (s.backgroundImage === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
       bare = false;
       if (!light && paleAt(s, e, x, y)) return false;
@@ -2487,6 +2504,35 @@
     // White words on what seems to be nothing but the light page: whatever they were drawn on
     // can't be seen from here, but it wasn't white.
     return bare;
+  }
+  // Does `a`, which holds el, have a light ground at this point that the browser doesn't name: one drawn by its ::before or
+  // ::after (shopify.com's menu, which sticks to the top while films pass behind it), or a layer that the pointer passes
+  // through (meta.com's, white at 80%)? Words on one go dark with the page, whatever passes behind it.
+  function quietGround(a, el, style, x, y) {
+    const isGround = (s, most) => {
+      if (s.display === 'none' || s.backgroundImage.includes('url(')) return false;
+      const colour = paintedColour(s);
+      return colour[3] * s.opacity >= most && luminance(colour) > 0.5;
+    };
+    const covers = (l, t, w, h) => x >= l && x <= l + w && y >= t && y <= t + h;
+    let found = false;
+    if (style.position !== 'static') { // (else they are measured from something else)
+      const box = a.getBoundingClientRect();
+      found = ['::before', '::after'].some((p) => {
+        const s = getComputedStyle(a, p);
+        return s.content !== 'none' && s.position === 'absolute' && !(+s.zIndex < 0 && style.zIndex === 'auto') && isGround(s, 0.9) &&
+          covers(box.left + (parseFloat(s.left) || 0), box.top + (parseFloat(s.top) || 0), parseFloat(s.width), parseFloat(s.height));
+      });
+    }
+    for (let c = a.firstElementChild, n = 0; c && !found && n < 12; c = c.nextElementSibling, n++) {
+      if (c.contains(el) || c.childElementCount > 2) continue;
+      const s = getComputedStyle(c);
+      if (s.pointerEvents !== 'none' || !/^(absolute|fixed)$/.test(s.position) || !isGround(s, 0.5)) continue;
+      const r = c.getBoundingClientRect();
+      found = covers(r.left, r.top, r.width, r.height);
+    }
+    // (A picture in the same block may lie in front of it.)
+    return found && ![...bigPictures].some((p) => a.contains(p) && covers(boxOf(p).left, boxOf(p).top, boxOf(p).width, boxOf(p).height));
   }
   // The browser leaves out what the pointer passes through, as many backdrops are set to be
   // (zoom.us). Where nothing solid was found in front of the page itself, or of the block
@@ -2740,6 +2786,7 @@
     let under = false;
     for (const e of stack) {
       if (e === media) return false;
+      if (child.contains(e) && quietGround(e, stack[0], getComputedStyle(e), x, y)) return true;
       if (e === child) under = true;
       else if (under && !e.contains(child) && !child.contains(e) && !e.contains(media) && fixOf(e) !== 'flip' && (paintedColour(getComputedStyle(e))[3] > 0.9 || paleAt(getComputedStyle(e), e, x, y))) return true;
     }
@@ -2752,10 +2799,13 @@
     const big = behind === 'solid' ? m.width >= 120 && m.height >= 16 : m.width >= 150 && m.height >= 100;
     // (Nor has one shown as a faint tint: the page shows through it, so what lies on it goes with the
     // page, encyclopedia.ushmm.org. It may still be fading in, so it is remembered as well.)
-    const shown = media.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (behind === 'solid' || !big || !isFaint(media));
+    // (So is a strong colour over the whole window, shown at 8%, on Facebook's sign-up page and its policies: the words
+    // over it lie on the page. A block that has only begun to fade in is remembered too.)
+    const faint = big && isFaint(media, behind === 'solid' ? 0.3 : 0.7);
+    const shown = media.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !faint;
     // A picture that isn't shown yet has nothing over it to keep. But once it is shown (its
     // slide comes round, its tab is opened) the question comes back, so it is remembered.
-    if (!shown && behind !== 'solid' && (big || !m.width || !m.height) && parkedMedia.size < MAX_PARKED_MEDIA) parkedMedia.add(media);
+    if (!shown && (behind !== 'solid' || faint) && (big || !m.width || !m.height) && parkedMedia.size < MAX_PARKED_MEDIA) parkedMedia.add(media);
     if (!big || !shown) return null;
     const reach = m.width * m.height * 1.6;
     // Inside a block that is kept, things show as designed already. (Keeping them again would turn
