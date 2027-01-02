@@ -92,20 +92,31 @@ as they are, a menu that changes its colours when the page is scrolled is looked
 in a section that can't be kept, and words on glass over a photo (apps.apple.com). White sections on a page that begins black (tv.youtube.com) were tried and taken out again: see `README.md`.
 14 of batch 1's passing sites (40 pages) were tested again with it, and all still pass. Its failing sites weren't.
 
-## From the scheduled task (2 January 2027, 10:35 UTC)
-64 more of the most visited sites were tested (`--mode new`), the failing ones twice. Four causes are found, and their fixes are being made here, each with a check. They go in once nobody
-has pushed for half an hour, so please leave these to it:
-- www.facebook.com/reg/, its policy pages and Instagram's: nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8% (an SVG's `opacity`), is taken for a
-  solid block, and the words over it are kept dark.
-- www.shopify.com/analytics: the white ground of a menu that sticks to the top is its `::after`. The film that passes behind it is taken for what the menu's words lie on.
-- discord.com/blog: a white pill (383 by 64) behind dark words goes dark in a kept block, and the words don't turn with it.
-- sports.yahoo.com/sports-business/: a dark photo that a `::before` draws along the top of a block many windows high comes out as a negative.
+## From the scheduled task (2 January 2027, 12:00 UTC): four fixes are ready in `ready.patch`, not in the build yet
+Somebody pushed every half hour, so the extension's code was left alone. `git apply tools/survey/ready.patch` puts the fixes and their 8 checks in (made on f387131). Whoever takes it in says so here, and deletes the file.
+- **Facebook and Instagram** (www.facebook.com/reg/, its policies, www.instagram.com/legal/privacy/): nearly all words vanish. A strongly coloured gradient over the whole window is shown at 8%
+  (an SVG's `opacity`) and was taken for a solid block, so the words over it were kept dark. Now a block shown that faintly is nothing that words lie on.
+- **Menus that stick to the top** (www.shopify.com, www.meta.com/vr-glasses/, www.apple.com/airpods-5/): their white ground is an `::after`, or a layer that the pointer passes through. The browser names
+  neither, so the film or photo passing behind was taken for what the words lie on (`quietGround`).
+- **discord.com/blog**: a white pill behind a few dark words goes dark in a kept block, and now the words and the mark beside them turn with it.
+- **sports.yahoo.com/sports-business/**: a dark photo that a `::before` draws along the top of a block many windows high was a negative (`isTopPhoto`).
+- Done with it: 342 of 342 checks pass on build e06dd996 with the patch (334 there, 8 new; all 8 fail without it). The pages named above were opened with it and looked at: all right.
+  18 sites were tested with it on build cffbc6ec: 13 pass, among them www.facebook.com, m.facebook.com, www.instagram.com and discord.com, which failed before. 5 fail, by eye none for the patch:
+  www.shopify.com/analytics (its menu is right now; still counted are words that lie hidden under that menu, as before), www.meta.com (the two browsers got two designs; its two inner
+  pages that failed pass now), a film page of sports.yahoo.com (another film; /sports-business/ passes now), photos3.walmart.com (its map didn't load), finance.yahoo.com (other figures beside the
+  page; it passed the next time).
+- Still to do before it goes in: the checks on the newest build, `--mode fails`, `--mode recheck --limit 40`, the speed test, the number of checks (8 more), `node tools/build.mjs`.
+- Next after that: www.nbcnews.com, see `README.md` under "Found by the scheduled task": the tint over its photos is lost, and its menu turns light under white words.
 
-## From the cloud session (2 January 2027, 11:15 UTC)
+## From the cloud session (2 January 2027, 12:05 UTC)
 - **imgsrc.ru is left out from now on.** It holds strangers' photo albums, and three album pages had got into batch 2. They are taken out of `results.jsonl`. On the Mac, delete what
   was kept of it without looking: `rm -f /tmp/night-reader-survey/*/*/*imgsrc* /tmp/night-reader-survey/*/*imgsrc*`. Batch 2 has 116 pages without it, so its first try reads 11 of 116 (9.5%).
   A site marked `adult` no longer counts as a passing page in `metrics.py` (noodlemagazine.com did, in batch 3).
-- **The share of a batch says little by itself.** 18.5%, 9.5% and 13.2% look like a fall and a rise, but a batch has only some 40 sites and swings by about 9 points either way.
-  Batch 2 was done here on the first build too (`control.jsonl`): 13 of 116 pages fail, against 11 on build c265d2c1. So most of the fall from batch 1 to batch 2 was an easier batch.
-  All 11 pages that failed on the Mac failed here as well, so the test itself is steady.
-- Batch 3 is being done here on the first build now, and the later batches can be as well: the Mac needn't do that.
+  The account names of four people on threads.com and tiktok.com are `@someone-1` to `@someone-4` in the results now.
+- **The fixes since build 391118c5 don't show on new sites.** Batches 2 and 3 were done here on that build too (`control.jsonl`): 28 of 229 pages fail on it, 26 of 230 on the builds they
+  were first tried on. 18.5%, 9.5%, 13.2% and 10.6% are batches that happen to be harder or easier, not progress: a batch has some 40 sites and swings by about 9 points either way.
+  The test is steady: all 11 pages of batch 2 that failed on the Mac failed here as well. So the fixes so far were for single sites, and what many sites share is still open.
+- What they share: light pictures that stay bright. Tried here in a copy, not pushed: dimming to 0.5 instead of 0.74 in every rule. Of 18 failing pages on 14 such sites 13 still fail. Banners
+  under the page's words do get dark (easyhomescreen.com, od.bkc.psu.edu pass), but their dark words get harder to read (www.gradescope.com, tires.costco.com), so the words would have to turn
+  light as well. Product photos (oldnavy.gap.com, www.aloyoga.com) aren't dimmed by any rule and stay as bright as before. What to do with those is Ravi's call; he is asked.
+- Batch 4 is being done here on version 1.4.6 now, to see what all the work since then is worth. The Mac needn't do any comparison.

@@ -16,8 +16,8 @@
 {"batch": 1, "page": "https://www.shop.starbucks.com/pages/blog", "real": false, "cause": "a header that comes and goes"}
 {"batch": 1, "page": "https://www.texaslottery.com", "real": true, "cause": "light cards stay light"}
 {"batch": 1, "page": "https://www.threads.com", "real": true, "cause": "faint words behind a popup's dimming vanish"}
-{"batch": 1, "page": "https://www.threads.com/@jscalzi", "real": true, "cause": "faint words behind a popup's dimming vanish"}
-{"batch": 1, "page": "https://www.threads.com/@kitreynolds", "real": true, "cause": "faint words behind a popup's dimming vanish"}
+{"batch": 1, "page": "https://www.threads.com/@someone-2", "real": true, "cause": "faint words behind a popup's dimming vanish"}
+{"batch": 1, "page": "https://www.threads.com/@someone-1", "real": true, "cause": "faint words behind a popup's dimming vanish"}
 {"batch": 1, "page": "https://www.threads.com/search", "real": true, "cause": "faint words behind a popup's dimming vanish"}
 {"batch": 1, "page": "https://www.youtube.com/channel_memberships", "real": false, "cause": "one browser was sent to a sign-in page"}
 {"batch": 1, "page": "passes", "n": 10, "missed": 1, "note": "mtsac.instructure.com: the photo behind its sign-in card is gone; the test does not look for that"}
