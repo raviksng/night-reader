@@ -25,8 +25,8 @@ const within = (p, ms, w) => { let t; return Promise.race([p, new Promise((_, n)
 // before and after can't be compared. (Lines without it are from before 07:59 on 2 January 2027, when a judge that had failed still gave a pass, or from just after.)
 // (3, later on 2 January 2027: a light ground that is only dimmed to a light grey, with the page's words on it, is not dark. Two of ten passing pages of batch 1 were like that.)
 const JUDGE = 3, counts = (x) => !!x && (x.judge || (x.at >= '2027-01-02T07:59Z' ? 2 : 1)) >= JUDGE;
-// results.jsonl only ever grows: one line for each test, the last one for a site is what counts.
-const last = new Map(), drawn = new Map(); for (const l of readFileSync(results, 'utf8').split('\n').filter(Boolean)) { const x = JSON.parse(l); last.set(x.url, x); if (x.batch && !x.again && counts(x)) drawn.set(x.url, x); }
+// results.jsonl only ever grows: one line for each test, the newest one for a site is what counts (not the last one: lines of several computers are merged).
+const last = new Map(), drawn = new Map(); for (const x of readFileSync(results, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) { last.set(x.url, x); if (x.batch && !x.again && counts(x)) drawn.set(x.url, x); }
 const rank = new Map(); readFileSync(HERE + '/sites-us.txt', 'utf8').split('\n').filter(Boolean).forEach((u, i) => rank.set(u.trim(), i + 1));
 const want = { new: (x) => !x || (x.verdict === 'pass' && !(x.pages && counts(x))), fails: (x) => x?.verdict === 'fail', retry: (x) => x?.verdict === 'could not test' && /timeout|has been closed|Target/i.test(x.why || ''), recheck: (x) => x?.verdict === 'pass' && x.pages && counts(x) && x.build !== BUILD };
 if (!want[mode]) throw new Error('unknown mode ' + mode);
@@ -116,6 +116,7 @@ async function walk(S, f, wait) { const shots = [{ plain: S.plain, nr: S.nr }]; 
 const inner = () => { const bare = (h) => h.replace(/^www\./, ''), here = location.pathname.replace(/\/$/, ''), part = (p) => { const s = p.split('/').filter(Boolean); return /^[a-z]{2}([-_][a-z]{2})?$/i.test(s[0] || '') && s[1] ? s[1] : s[0]; }; const found = new Map();
   for (const a of document.querySelectorAll('a[href]')) { let u; try { u = new URL(a.href); } catch { continue; } const p = u.pathname.replace(/\/$/, ''); if (!/^https?:$/.test(u.protocol) || bare(u.hostname) !== bare(location.hostname) || !p || p === here || p.length > 90 || a.hasAttribute('download')) continue;
     if (/\.(pdf|zip|jpe?g|png|gif|svg|webp|mp[34]|docx?|xlsx?|pptx?|dmg|exe|apk|xml|rss|ics|csv|txt|json)$/i.test(p) || /(log|sign)[-_]?(in|out|up|off|on)|logout|regist|account|cart|checkout|basket|\bbag\b|auth|sso|password|unsubscribe|subscribe|donat|payment|delete|remove|vote|share|print|download|adult|casino|bet(ting)?\b|javascript/i.test(p)) continue;
+    if (/\/@|\/(u|user|users|profile|profiles|people|members?)\//i.test(p)) continue; // (pages of single people: their names don't belong in results.jsonl, which is public)
     const k = part(p); if (k && !found.has(k)) found.set(k, u.origin + u.pathname); }
   const all = [...found.values()]; return all.length <= 3 ? all : [0.15, 0.5, 0.85].map((q) => all[Math.floor(all.length * q)]); };
 // One try: what is wrong, and where. `before` is the try before it: what differs between two visits to the page as designed is not Night Reader's doing.

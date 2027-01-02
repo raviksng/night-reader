@@ -2,8 +2,7 @@
 import json, os, sys, datetime, zoneinfo, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True; import metrics
 H = os.path.dirname(os.path.abspath(__file__)); PT = zoneinfo.ZoneInfo('America/Los_Angeles'); hist = collections.defaultdict(list)
-for l in open(H + '/results.jsonl'):
-    x = json.loads(l); hist[x['url']].append(x)
+for x in metrics.lines('results.jsonl'): hist[x['url']].append(x) # (oldest first)
 fixed = collections.defaultdict(list)
 for u, v in hist.items():
     if v[-1]['verdict'] != 'pass': continue
