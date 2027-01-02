@@ -57,7 +57,7 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the Mac (2 January 2027, 12:15 UTC)
+## From the Mac (2 January 2027, 12:55 UTC)
 The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count:
 looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
 that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now.
@@ -84,7 +84,10 @@ that Night Reader only dims to a light grey, with the page's words on it. That c
 - **The test is the weak part now, more than the extension.** Of 61 failing pages looked at in four batches, 15 are false alarms, and about 21 are light pictures that are
   only dimmed, which nothing was done about on purpose. To do before the numbers can show more: leave out words under a layer fixed to the window, and make sure that both
   pictures show the same part of the page.
-- Next: batch 5 (`--batch 5 --pages 100 --keep b5`), then the comparison with the first build (step 3 under "The numbers").
+- Batch 5, first try on build a6886df2 (with the scheduled task's four fixes): 15 of 119 pages fail (12.6%), 11 of 40 sites; 4 false alarms, no fault seen in 10 passing pages.
+  Nothing of it is looked into or fixed yet: see "Found in batch 5" in `README.md`. That makes 596 pages of 212 sites on the first try, in five batches.
+- Next: look into batch 5's failures (us.store.bambulab.com and www.fox.com/privacy-policy/ first: words that can't be seen), fix, `--again 5 --keep b5-after`; then the two
+  things the test needs (above), before a sixth batch.
 
 ## From the scheduled task (2 January 2027, 08:40 UTC)
 In `next` now, with 320 checks: dark people and products cut out of a photo are no negatives any more, www.microsoft.com's black cards, quick-link icons and "Back to top" stay

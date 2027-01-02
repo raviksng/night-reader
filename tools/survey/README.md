@@ -189,6 +189,15 @@ Found by the scheduled task in the 88 most visited sites it tested with their in
   advertisement at every visit. www.tumblr.com was tested on blogs of single people first, and failed on them (a dark part turned light); such pages are left out
   now, and on its own pages it passes.
 
+Found in batch 5 (2 January 2027, 119 pages of 40 sites), none of it looked into or fixed yet:
+- us.store.bambulab.com: the name of a product on its card can't be seen ("P3C Combo"). www.fox.com/privacy-policy/: words of a paragraph can't be seen.
+- wfadvisors.wellsfargo.com (research reports): a row of light cards stays light. guard.io: words harder to read on its cards.
+- edd.ca.gov: a dark blue picture behind white figures comes out lighter; on one of its inner pages a table embedded from another site stays light.
+- www.fox.com and identity.hudl.com: white panels on a page that is dark by design stay white (see tv.youtube.com above).
+- www.usa.gov (2 pages) and www.ynet.co.il/plus: words on a see-through card over a photo, and over a bright picture that is dimmed, lose contrast.
+- False alarms, 4 of 15 failing pages: cursor.com and guard.io/faq (the two pictures show different parts of the page), www.coursera.org/degrees (two designs),
+  aws.amazon.com/data/context/ (the names of firms in coloured lettering turn light with the page, as they are meant to).
+
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
   Every word can be read.
