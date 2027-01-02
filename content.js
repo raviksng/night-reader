@@ -1,6 +1,6 @@
 // Night Reader: decides whether this page should go dark and flips the
 // html[data-nightread] switch that night.css hangs everything off.
-(() => {
+(function nightReader() {
   const root = document.documentElement;
   const ON = 'data-nightread';
   const FIX = 'data-nightread-fix';
@@ -24,8 +24,10 @@
   let nativeDark = false;
   let judged = false;
   let active = false;
+  let gone = false; // has the page put another <html> in place of this one? (see Start)
 
   function refresh() {
+    if (gone) return;
     apply(enabled && !siteOff && !nativeDark);
     try {
       chrome.runtime.sendMessage({ type: 'state', enabled, siteOff, nativeDark, host }).catch(() => {});
@@ -51,6 +53,7 @@
 
   let judgeWhenShown = false;
   function judgePage() {
+    if (gone) return;
     // A page loading in a background tab may not be laid out or drawn properly yet,
     // so the call waits until the tab is actually shown.
     if (document.hidden) {
@@ -1251,7 +1254,7 @@
       if (insideInverted()) {
         if (tone === 'light') {
           sized?.add(el);
-          keep = onDarkPage(icon, fixOf) || overPicture(icon, fixOf, true);
+          keep = (onDarkPage(icon, fixOf) || overPicture(icon, fixOf, true)) && !blendsAway(icon);
           if (!keep && lightText.size < 3000) lightText.add(el);
         } else if (tone === 'dark') keep = overBigPicture(icon) && overPicture(icon, fixOf);
       }
@@ -1296,7 +1299,7 @@
       // Dark text placed over a photo from elsewhere was as readable there as it will get, too.
       // Grey words on a dark page are easier to read as they are, too (narto-drama.com's menu).
       const grey = text && !light && (darkPage ??= baseCarriesLightText()) && luminance(toRGBA(ink())) > 0.22 && onDarkPage(el, fixOf);
-      const keep = grey || light ? grey || onDarkPage(el, fixOf) || onShade(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf);
+      const keep = (grey || light ? grey || onDarkPage(el, fixOf) || onShade(el, fixOf) || overPicture(el, fixOf, true) : text && overBigPicture(el) && overPicture(el, fixOf)) && !(light && blendsAway(el));
       if (light && !keep && lightText.size < 3000) lightText.add(el);
       if (!keep) keptWords.delete(el);
       else if (!keptWords.has(el) && keptWords.size < 500) keptWords.set(el, 0);
@@ -1307,6 +1310,14 @@
     // Most elements on most pages paint nothing behind their content. Those are settled
     // here, before any of the slower questions below.
     if (image === 'none' && colour === 'rgba(0, 0, 0, 0)') {
+      if (position === 'absolute' && !el.childElementCount && isDarkWedge(el, style)) {
+        sized?.add(el);
+        const fix = insideInverted() && !mustNotFlip(el) ? 'flip' : null;
+        if (fix === fixOf(el)) return;
+        pending.set(el, fix);
+        if (fix) rereadLightText(el.getBoundingClientRect());
+        return;
+      }
       // (A bar with light words on it, like a menu, is kept whole, its icons and logo too.)
       const drawn = (position !== 'static' && pseudoPhoto(el, style)) || (shaded && el.getBoundingClientRect().height <= 200 && lightWords(el, style) ? 'dark' : null);
       if (!drawn) return keepLightText();
@@ -1827,6 +1838,28 @@
     const paint = s.fill !== 'none' && toRGBA(s.fill)[3] > 0.1 ? s.fill : s.stroke;
     return !paint || paint === 'none' || paint.startsWith('url(') ? null : isLight(paint) ? 'light' : 'dark';
   }
+  // White words that take away from what is behind them (mix-blend-mode: onepay.com's menu) come out dark
+  // on a light page, and turn light with it. Kept as designed they would be black there, which takes
+  // nothing away, and nobody would see them.
+  // (It works only within the layer it is in: with nothing painted there, they stay white.)
+  function blendsAway(el) {
+    let blender = null;
+    for (let a = el; a && a !== root; a = composedParent(a)) {
+      const s = getComputedStyle(a);
+      if (blender && a !== blender && ownLayer(s)) {
+        if (paintedColour(s)[3] > 0.6) return true;
+        const t = el.getBoundingClientRect();
+        const [x, y] = [t.left + t.width / 2, t.top + t.height / 2];
+        return [...a.getElementsByTagName('*')].slice(0, 60).some((e) => {
+          if (e.contains(el)) return false;
+          const r = e.getBoundingClientRect();
+          return x > r.left && x < r.right && y > r.top && y < r.bottom && (/^(IMG|VIDEO)$/.test(e.tagName) || paintedColour(getComputedStyle(e))[3] > 0.6);
+        });
+      }
+      if (/^(difference|exclusion)$/.test(s.mixBlendMode)) blender = a;
+    }
+    return !!blender;
+  }
   // What a text box holds is drawn in its own colour too.
   const holdsValue = (el) => (el.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|image|hidden)$/.test(el.type)) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
 
@@ -2094,6 +2127,14 @@
   const isDecoration = (canvas) => getComputedStyle(canvas).pointerEvents === 'none' || !!canvas.closest('[aria-hidden="true"]');
   const cutOuts = new WeakSet(); // photos with a part cut away, set behind nothing
   const darkArt = new WeakSet(); // large SVG pictures with light words on them
+  // A slanted dark block drawn with nothing but the borders of an empty element (manageonline.alldata.com's sign-in).
+  function isDarkWedge(el, style) {
+    const sides = ['Top', 'Right', 'Bottom', 'Left'].map((side) => [parseFloat(style[`border${side}Width`]), style[`border${side}Color`]]).filter(([wide]) => wide >= 60);
+    if (!sides.length || el.textContent.trim()) return false;
+    const drawn = sides.map(([, colour]) => toRGBA(colour)).filter((c) => c[3] > 0.1);
+    const box = el.getBoundingClientRect();
+    return box.width >= 200 && box.height >= 60 && drawn.length > 0 && drawn.every((c) => c[3] > 0.9 && isDark(c));
+  }
   // An SVG file drawn behind a whole block whose first words are light, with nothing in between.
   function isDarkArt(el, style) {
     if (!/url\(/.test(style.backgroundImage) || !/cover|100%/.test(style.backgroundSize)) return false;
@@ -2398,7 +2439,7 @@
       return flips % 2 === 1;
     };
     const keep = (el) => {
-      if (asDesigned(el)) return;
+      if (asDesigned(el) || blendsAway(el)) return;
       overlays.add(el);
       if (behind !== 'solid' && laidOver.size < 500) laidOver.set(el, { media, strikes: 0 });
       if (!keptOver.has(media)) keptOver.set(media, new Set());
@@ -2915,14 +2956,14 @@
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !(changes.enabled || changes.disabledSites)) return;
+    if (gone || area !== 'local' || !(changes.enabled || changes.disabledSites)) return;
     if (changes.enabled) enabled = changes.enabled.newValue !== false;
     if (changes.disabledSites) siteOff = (changes.disabledSites.newValue || []).includes(host);
     refresh();
   });
 
   chrome.runtime.onMessage.addListener((msg) => {
-    if (msg?.type !== 'toggle-site') return;
+    if (gone || msg?.type !== 'toggle-site') return;
     if (privateWindow) {
       siteOff = !siteOff; // for this tab only
       refresh();
@@ -3023,6 +3064,7 @@
   // the elements that paint something or are handled by size, plus whatever is around
   // anything restyled since. Most elements paint nothing and are left alone.
   const settle = (whole) => {
+    if (gone) return;
     const moved = whatMoved();
     // (Nothing is watched on a page that is left alone, so nothing says whether it changed: one
     // with a dark loading screen, like test.mapnwea.org, is asked again each time.)
@@ -3116,14 +3158,16 @@
       settle(false);
     }, 600);
   }
-  document.addEventListener('DOMContentLoaded', judgePage, { once: true });
+  // (The page may be there already, if it has just been given another <html>.)
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', judgePage, { once: true });
+  else setTimeout(judgePage);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !judgeWhenShown) return;
     judgeWhenShown = false;
     settle(true);
     setTimeout(settleLater, 1500);
   });
-  window.addEventListener('load', () => {
+  const onLoad = () => {
     settle(!began);
     // (Something that was put aside may have moved up since.)
     for (const el of aside) {
@@ -3141,5 +3185,19 @@
       settleLater(); // pages still filling in at load can look dark (just a photo banner)
       sized = null; // the page has settled; stop keeping track
     }, 5000);
-  }, { once: true });
+  };
+  if (document.readyState === 'complete') setTimeout(onLoad);
+  else window.addEventListener('load', onLoad, { once: true });
+
+  // A page can write itself anew from start to end (document.open: secure.nmi.com, once its check of the
+  // browser is done), or put another <html> in place of its own. Everything above hangs on the one it began
+  // with, so it begins again with the new one.
+  new MutationObserver((_, watcher) => {
+    if (!document.documentElement || document.documentElement === root) return;
+    watcher.disconnect();
+    gone = true;
+    active = false;
+    stopScanning();
+    nightReader();
+  }).observe(document, { childList: true });
 })();

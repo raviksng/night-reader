@@ -333,6 +333,13 @@ const PAGES = {
   '/faint-header.html': () => page(`<header id=faintheader style="position:relative;z-index:199;height:160px;margin-bottom:-160px;background:rgba(0,0,0,.2);color:#fff"><a id=onfaint style="display:inline-block;padding:60px">Case search</a><a>Opinions</a></header><section style="position:relative;height:400px;background:url(/fixtures/photo.jpg) center/cover"></section>${text(20)}`, 'body{margin:0;padding:0}'),
   // Covers on a grey that shows until their picture is there, and a blue button with words (www.karafun.com).
   '/covers.html': () => page(`<div style="display:flex;gap:30px;padding:20px"><a id=cover style="display:block;width:100px;height:100px;background:rgb(97,97,97)"><img src=/fixtures/photo.jpg style="display:block;width:100px;height:100px"></a><a id=blueword style="display:block;background:#2b6cb0;color:#fff;padding:20px">Discover the playlists</a></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A page that writes itself anew from start to end (secure.nmi.com), and one that puts another <html> in place of its own.
+  '/rewritten.html': () => page(`<p>One moment.</p><script>setTimeout(() => { const all = ${JSON.stringify(page(`<div id=newhdr style="background:#111;color:#fff;padding:20px">Dark header with white text</div>${text(20)}`)).replaceAll('<', '\\u003c')}; document.open(); document.write(all); document.close(); }, 1200)</script>`),
+  '/new-root.html': () => page(`<p>One moment.</p><script>setTimeout(() => { const all = ${JSON.stringify(page(`<div id=newhdr style="background:#111;color:#fff;padding:20px">Dark header with white text</div>${text(20)}`)).replaceAll('<', '\\u003c')}; document.replaceChild(document.importNode(new DOMParser().parseFromString(all, 'text/html').documentElement, true), document.documentElement); }, 1200)</script>`),
+  // A menu whose white words take away from what is behind them (onepay.com).
+  '/difference.html': () => page(`<header style="position:fixed;top:0;left:0;right:0;height:80px;z-index:50"><div style="position:absolute;inset:0;background:#fff;pointer-events:none"></div><a style="position:relative;z-index:30;display:inline-block;padding:12px 20px;color:#fff;mix-blend-mode:difference;font-size:20px"><span id=ondifference>Banking and family</span></a></header><div style="height:120px"></div>${text(20)}`, 'body{margin:0;padding:0}'),
+  // A slanted dark block drawn with the borders of an empty element (manageonline.alldata.com).
+  '/wedge.html': () => page(`<div style="position:relative;height:500px;overflow:hidden"><div id=wedge style="position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 900px 500px 0;border-color:#fff #05305c #14477e #fff"></div><h1 style="position:relative;margin:0;padding:200px 100px 0 600px;color:#fff"><span id=onwedge>Words on the slant</span></h1></div>${text(20)}`, 'body{margin:0;padding:0}'),
   // A popup that arrives deep in the page, its dimming holding the popup itself (Klaviyo).
   '/deep-popup.html': () => page(`${text(20)}<div><div id=portal></div></div>`),
 };
@@ -949,6 +956,16 @@ check('pages', 'a faint dark header with white words over a photo is kept whole'
 await tab.goto(A + '/covers.html'); await sleep(4500);
 const coverMarks = await tab.evaluate(() => ['cover', 'blueword'].map((i) => document.getElementById(i).hasAttribute('data-nightread-deep')));
 check('pages', 'a block that holds nothing but a picture is not taken down as if it had white words, a blue button is', !coverMarks[0] && coverMarks[1], coverMarks.join(', '));
+for (const [address, how] of [['/rewritten.html', 'writes itself anew'], ['/new-root.html', 'puts another <html> in place of its own']]) {
+  await tab.goto(A + address); await sleep(6000);
+  const now = await tab.evaluate(() => [document.documentElement.hasAttribute('data-nightread'), document.getElementById('newhdr')?.getAttribute('data-nightread-fix')]);
+  check('behaviour', `a page that ${how} goes dark as well, its dark header kept`, now[0] && now[1] === 'flip', now.join(', '));
+}
+await tab.goto(A + '/difference.html'); await sleep(4500);
+await readable('white words that take away from a light page (mix-blend-mode) can still be read', 'ondifference');
+await tab.goto(A + '/wedge.html'); await sleep(4500);
+check('pages', 'a slanted dark block drawn with borders stays dark', (await shade('wedge')) < 0.4, `brightness ${(await shade('wedge')).toFixed(2)}`);
+await readable('and white words on it can be read', 'onwedge');
 
 // ---------------------------------------------------------------- 4. what a page can make the extension do
 let mark = seen.length;

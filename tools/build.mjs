@@ -268,6 +268,10 @@ ${address[1].replace(/^/gm, '  ').replace(/^ +$/gm, '')}
     style.textContent = NIGHT_CSS;
     document.documentElement.append(style);
     if (HAS_GM && GM.addStyle) GM.addStyle(NIGHT_CSS)?.catch?.(() => {});
+    // (A page that writes itself anew throws it away: see the end of content.js.)
+    new MutationObserver(() => {
+      if (document.documentElement && !style.isConnected) document.documentElement.append(style);
+    }).observe(document, { childList: true });
 
 ${content.replace(/^/gm, '    ').replace(/^ +$/gm, '')}
   }
