@@ -22,14 +22,14 @@ def unseen(P, N, p, n):
 # Pictures whose light parts are dark and whose dark parts are light. Not counted: drawings (SVG), which go with the
 # page, and black lettering on nothing, which is turned on purpose ("ink").
 def negative(P, N, p, n):
-    R = []; there = {q[4]: q for q in n['pics'] if len(q) > 11 and q[4]}
+    R = ['a film'] * any(len(q) > 13 and q[13] and q[2] >= 120 and q[3] >= 80 for q in n['pics']); there = {q[4]: q for q in n['pics'] if len(q) > 11 and q[4]}
     for q in p['pics']:
         if len(q) < 12 or not q[4] or not q[6] or q[4] not in there or '.svg' in q[4].lower() or 'image/svg' in q[4][:20]: continue
         m = there[q[4]]
         if m[5] == 'ink' or not m[6] or abs(m[2] - q[2]) > 4 or abs(m[3] - q[3]) > 4: continue
         H, W = P['grey'].shape; l = max(0, -q[0], -m[0], q[7] - q[0], m[7] - m[0]); t = max(0, -q[1], -m[1], q[8] - q[1], m[8] - m[1])
         r = min(q[2], W - q[0], W - m[0], q[9] - q[0], m[9] - m[0]); b = min(q[3], H - q[1], H - m[1], q[10] - q[1], m[10] - m[1])
-        if r - l < 120 or b - t < 80 or q[11] < 6: continue # (too small, or behind something else)
+        if r - l < 120 or b - t < 80 or q[11] < 6 or (len(q) > 12 and min(q[12], m[12]) < 90): continue # (too small, behind something else, or see-through)
         # (Under a menu fixed to the top of the window, that menu would be taken for part of it. The window before shows it whole.)
         if min(q[1] + t, m[1] + t) < 110 and q[10] - q[8] < 700 and q[1] < 0: continue
         A = P['grey'][q[1] + t:q[1] + b, q[0] + l:q[0] + r]; B = N['grey'][m[1] + t:m[1] + b, m[0] + l:m[0] + r]
@@ -46,6 +46,8 @@ def negative(P, N, p, n):
         if not clear.any() or np.percentile(step[clear], 99) < 10: continue
         free = small(words) < 20; A, B = small(A)[free], small(B)[free]
         if len(A) < 400: continue
+        # (Pale all over, with nothing dark in it: a ground for words, which goes dark with the page. On one set as a background, small icons may lie.)
+        if np.percentile(A, 5 if len(q) > 15 and q[15] else 1) > 150: continue
         ground = np.bincount(A.astype(int), minlength=256).argmax()
         turned = 29 + 203 * (1 - A / 255); drawn = (np.abs(A - ground) > 12) & (np.abs(turned - A) > 50)
         if drawn.mean() < 0.02: continue # (next to nothing in it, or all of it mid-grey)
@@ -60,13 +62,18 @@ def look(path, boxes, pics=()):
         b = lum[max(0, y):y + h, max(0, x):x + w]
         if b.size >= 60: q.append((np.percentile(b, 97) + 0.05) / (np.percentile(b, 3) + 0.05))
     outside = np.ones(grey.shape, bool)
-    for x, y, w, h in [q[:4] for q in pics]: outside[max(0, y):max(0, y + h), max(0, x):max(0, x + w)] = False
-    return {'lum': lum, 'page': float(((grey > 200) & outside).mean()), 'grey': grey / 255, 'bright': float((grey > 200).mean()), 'readable': float(np.mean([v >= 4.5 for v in q])) if len(q) >= 10 else None}
+    moving = np.zeros(grey.shape, bool)
+    for o in pics:
+        if len(o) > 14 and o[14]: moving[max(0, o[1]):max(0, o[1] + o[3]), max(0, o[0]):max(0, o[0] + o[2])] = True
+    for x, y, w, h in [o[:4] for o in pics]: outside[max(0, y):max(0, y + h), max(0, x):max(0, x + w)] = False
+    return {'lum': lum, 'moving': moving, 'page': float(((grey > 200) & outside).mean()), 'grey': grey / 255, 'bright': float((grey > 200).mean()), 'readable': float(np.mean([v >= 4.5 for v in q])) if len(q) >= 10 else None}
 def lighter(a, b, k=0):
     if a['grey'].shape != b['grey'].shape: return 0.0
-    if not k: return float(((a['grey'] - b['grey']) > 0.25).mean())
+    # (Films and embedded pages show something else at every visit. A film that is a negative is found by its filters: see negative.)
+    still = ~(a['moving'] | b['moving'])
+    if not k: return float((((a['grey'] - b['grey']) > 0.25) & still).mean())
     # (Further down, the two pages may be a few lines apart: the best fit counts.)
-    A, B = a['grey'][::4, ::4], b['grey'][::4, ::4]; n = len(A)
+    A, B = np.where(still, a['grey'], 0)[::4, ::4], np.where(still, b['grey'], 1)[::4, ::4]; n = len(A)
     return min(float(((A[max(0, d):n + min(0, d)] - B[max(0, -d):n + min(0, -d)]) > 0.25).mean()) for d in range(-16, 17, 2))
 rd = lambda v: None if v is None else round(v, 3)
 def judge(p, a, n, cp, ca, cn, k=0):
@@ -90,6 +97,32 @@ def measure(s):
         out['unseen'] = unseen(L['plain'], L['nr'], s['plain'], s['nr']); out['negative'] = negative(L['plain'], L['nr'], s['plain'], s['nr'])
     except Exception as e: out['error'] = str(e)[:100]
     return out
+# The judge is tried on made-up pictures before every round (run.mjs): each fault has to be found, and nothing found where there is none.
+def selftest():
+    import tempfile, os
+    from PIL import ImageDraw
+    d = tempfile.mkdtemp(); W, H = 1366, 900; n = [0]; turn = lambda v: round(29 + 203 * (1 - v / 255))
+    def page(ground, ink, thing=None, top=None, name=None): # a page of words, one of them on a pill, with a picture of a grey thing on white
+        im = Image.new('RGB', (W, H), (ground,) * 3); g = ImageDraw.Draw(im); box = []
+        if top is not None: g.rectangle([0, 0, W, 260], fill=(top,) * 3)
+        for i in range(14):
+            x, y = 60 + (i % 2) * 300, 300 + (i // 2) * 70; box.append([x, y, 200, 20]); c = ink if not (name and i == 0) else ground
+            for k in range(0, 200, 12): g.rectangle([x + k, y + 3, x + k + 6, y + 16], fill=(c,) * 3)
+        f = (lambda v: v) if thing != 'turned' else turn
+        g.rectangle([700, 320, 1260, 860], fill=(f(245),) * 3)
+        for r in range(160, 0, -4): g.ellipse([980 - r, 590 - r, 980 + r, 590 + r], fill=(f(min(255, 60 + r)),) * 3)
+        n[0] += 1; p = f'{d}/{n[0]}.png'; im.save(p); w = [f'words {i}' for i in range(14)]
+        return {'png': p, 'text': box, 'words': w, 'lines': box, 'chars': 2000, 'pics': [[700, 320, 561, 541, 'https://a/thing.jpg', '', 1, 700, 320, 1261, 861, 9, 100, 0, 0, 0]]}
+    def found(plain, nr): m = measure({'plain': plain, 'nr': nr}); return ['error ' + m['error']] if 'error' in m else m['nr']['reasons'] + ['words invisible'] * bool(m['unseen']) + ['picture negative'] * bool(m['negative'])
+    light = lambda **k: page(255, 20, **k); dark = lambda **k: page(29, 225, **k)
+    film = dark(); film['pics'].append([700, 20, 400, 250, '', '', 1, 700, 20, 1100, 270, 9, 100, 1, 1, 1])
+    want = [('a page that went dark as it should', light(), dark(), []), ('a page that stayed light', light(), light(), ['not dark']), ('a dark band that turned light', light(top=10), dark(top=225), ['not dark', 'dark turned light']),
+        ('a picture as a negative', light(), dark(thing='turned'), ['picture negative']), ('one word that vanished', light(), dark(name=1), ['words invisible']), ('a film as a negative', light(), film, ['picture negative']),
+        ('words too faint', light(), page(29, 80), ['text harder'])]
+    wrong = [f'{t}: found {found(a, b)}, should be {w}' for t, a, b, w in want if sorted(found(a, b)) != sorted(w)]
+    import shutil; shutil.rmtree(d); return wrong, len(want)
+if __name__ == '__main__' and '--selftest' in sys.argv:
+    wrong, n = selftest(); print('\n'.join(wrong) or f'the judge finds all it should in {n} made-up cases'); sys.exit(1 if wrong else 0)
 if __name__ == '__main__':
     for line in sys.stdin:
         r = json.loads(line); print(json.dumps({'id': r['id'], **measure(r['shots'])}), flush=True)

@@ -6,7 +6,7 @@ W = '/tmp/night-reader-survey/keep/' + sys.argv[1]; what = sys.argv[2]; n = int(
 for f in glob.glob(W + f'/sheet-{what}-*.png'): os.remove(f)
 url = {}
 for l in open(W + '/tries.jsonl'): r = json.loads(l); url[r['tag']] = r['url']
-bad = {os.path.basename(f)[:-9] for f in glob.glob(W + '/*-plain.png')}; J = []
+bad = {os.path.basename(f)[:-len('-plain.png')] for f in glob.glob(W + '/*-plain.png')}; J = []
 if what == 'fails': J = [(t, f'{W}/{t}-plain.png', f'{W}/{t}-nr.png') for t in sorted(bad)]
 else:
     for t in random.Random(3).sample(sorted(set(url) - bad), min(n, len(set(url) - bad))):

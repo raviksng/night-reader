@@ -14,13 +14,16 @@ bottom, one window after another (at most 12). `measure.py` compares the two pic
 - a dark part turned light;
 - text became harder to read, or went missing.
 
+If the judge itself fails on a window, the page counts as not tested. (Until 2 January 2027 it counted as a pass.) Before every round
+it is tried on seven made-up cases (`measure.py --selftest`), and nothing is tested if it misses one.
+
 A fail has to show up in two separate tries: the same picture, the same words, or the same kind of fault in the same place.
 
-**Only a test of the whole page counts as a pass** (`full` in results.jsonl). Until 2 January 2027 only the first window was looked
+**Only a test of the whole first page and up to three pages behind it counts as a pass** (`pages` in results.jsonl); every one of them has to pass. Until 2 January 2027 only the first window was looked
 at, and the first two faults of this list weren't looked for at all. Ravi found both on www.apple.com, which had "passed" more than twenty
 times: its AirPods and its card, two windows down, were negatives, and the words of a tab had vanished on /mac. Those older passes
 are kept in results.jsonl but are no passes: `tracker.py` lists them as "first screen only", and `--mode new` tests them again.
-Not covered still: the pages behind the first one, and other window sizes than 1366 by 900.
+Not covered still: pages behind a sign-in, what opens on a click, and other window sizes than 1366 by 900.
 
 Sites that ask for proof of being human, refuse, or
 show nothing are "could not test". So is a site that ends on Chrome's own "This page isn't
@@ -47,7 +50,7 @@ always named as such.
 
 ## Files
 - `results.jsonl`: every test, one line each. It only grows; the last line for a site counts.
-- `run.mjs`: the test. `new` means never tested on the whole page. `--mode new | fails | recheck | retry`, `--minutes N`, `--limit N`, `--workers N`, `--only host,host`
+- `run.mjs`: the test. `new` means never tested with its inner pages. `--mode new | fails | recheck | retry`, `--minutes N`, `--limit N`, `--workers N`, `--only host,host`
 - `report.py`: lists the fails and puts their pictures side by side in `/tmp/night-reader-survey/report`
 - `tracker.py`: prints the totals and writes `page/data.json` for the tracker page
 

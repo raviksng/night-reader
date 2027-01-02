@@ -10,6 +10,13 @@ Read this, then `README.md` beside it (how sites are judged, what is still open)
 4. Keep the Mac awake while a round runs: `caffeinate -i node tools/survey/run.mjs ...`. Leave `--workers` out: it picks a number for this computer.
    If first tries fail far more often than second ones, the computer is overloaded; use fewer.
 
+**If batch 1 was started before commit "the judge proves itself" (2 January, about 08:00 UTC): stop it, throw its lines away (`git checkout tools/survey/results.jsonl`), pull, and start it again.**
+The test had faults that were put right in that commit, and numbers from before and after it can't be compared:
+- when the judge itself failed on a window, the page counted as a pass. Now it counts as not tested, and the judge has to find seven made-up faults before every round, or the round doesn't start;
+- false alarms: films (another frame at every visit), slides that are half faded, pale grounds that go dark with the page, and pages that had moved by a few lines.
+With it, www.apple.com and www.microsoft.com (8 pages) give 3 fails, all real: the menu of /airpods-5/ vanishes (Overview, Tech Specs, Compare), the "New" label on /en-us/store/b/sale vanishes,
+and the black cards on www.microsoft.com turn white.
+
 ## What Ravi asked for
 - Test a few inner pages of every site, not only the first page. (Done: `run.mjs` takes three.)
 - Go on until at least 500 new pages are tested, in batches of 100, and fix what fails after each batch, causes shared by many sites first.
@@ -45,9 +52,9 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - A scheduled task works on this repository too, every three hours (1:23, 4:23 ... 22:23 Pacific). It leaves the extension's code alone if someone pushed in the last 30 minutes, so push often.
 
 ## Where things stand
-- Build in `next`: 305 checks pass. www.apple.com's first page passes on all 8 screens. Its inner pages /apps/, /airpods-5/ and /education-initiative/ fail; not looked at yet.
+- Build in `next`: 305 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
 - www.microsoft.com, black cards turning white: in `flipOverlays()` skip whatever the picture is in, found with `composedParent()` from the picture upwards. That alone isn't enough:
   the card's own white background then turns dark and its white words vanish. Start there.
 - play.google.com, dark words on pink cards: `isShielded()` is right a second after scrolling when tried by hand, but not in the survey. Cause not found.
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
-- False alarms seen so far: pages that show their stories in another order at every visit (apps.apple.com).
+- False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
