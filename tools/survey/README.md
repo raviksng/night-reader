@@ -22,6 +22,10 @@ it is tried on seven made-up cases (`measure.py --selftest`), and nothing is tes
 
 A fail has to show up in two separate tries: the same picture, the same words, or the same kind of fault in the same place.
 
+A drawing in one or two plain colours on a ground of one colour (a row of blue dots, a green grid) may go dark with the page, as an SVG file does: it is
+no negative. Counted that way since batch 2 (2 January 2027), where 4 of the first 15 failing pages were such drawings on fluency.amplify.com, fine to look at.
+Batch 1 was judged anew from its kept pictures with that rule, first try and after fixing, and no page came out differently; batch 2's first try was done again.
+
 **Only a test of the whole first page and up to three pages behind it counts as a pass** (`pages` in results.jsonl); every one of them has to pass. Until 2 January 2027 only the first window was looked
 at, and the first two faults of this list weren't looked for at all. Ravi found both on www.apple.com, which had "passed" more than twenty
 times: its AirPods and its card, two windows down, were negatives, and the words of a tab had vanished on /mac. Those older passes
