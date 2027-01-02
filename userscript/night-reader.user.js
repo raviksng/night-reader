@@ -1069,6 +1069,14 @@
       let parkedCheck = 0;
       function checkParkedSoon() {
         if (parkedCheck) return;
+        // (A page that is still loading changes all the time; once at the end of each stretch will do.)
+        if (holding) {
+          parkedCheck = setTimeout(() => {
+            parkedCheck = 0;
+            checkParked();
+          }, 400);
+          return;
+        }
         parkedCheck = requestAnimationFrame(() => {
           checkParked();
           setTimeout(checkParked, 120);
@@ -1122,6 +1130,8 @@
       function rescan() {
         if (!active) return;
         checked = new WeakSet();
+        aside.clear();
+        putAside = new WeakSet();
         queue.set(root, true);
         pump();
       }
@@ -1170,6 +1180,32 @@
       }
       let popupStart = null;
 
+      // While a page is still loading it is looked through again each time its styles change, and most
+      // of it can't be seen yet. So until it has settled, what lies well below the window is put
+      // aside, and looked at once, at the end, or as soon as anything is scrolled.
+      let holding = document.readyState !== 'complete';
+      const aside = new Set();
+      let putAside = new WeakSet(); // the same, and everything found inside
+      function tooFar(el) {
+        if (!holding || !(el instanceof HTMLElement) || el === document.body) return false;
+        if (!putAside.has(el.parentElement)) {
+          const r = el.getBoundingClientRect();
+          if (!r.height || !r.width || r.top < innerHeight * 1.5) return false;
+          aside.add(el);
+        }
+        putAside.add(el);
+        return true;
+      }
+      function letGo() {
+        if (!holding) return;
+        holding = false;
+        for (const el of aside) queue.set(el, ARRIVED);
+        aside.clear();
+        if (active) pump();
+      }
+      document.addEventListener('scroll', letGo, { capture: true, passive: true, once: true });
+      document.addEventListener('DOMContentLoaded', () => setTimeout(letGo, 4000), { once: true });
+
       let began = false;
       function work(deadline) {
         pumping = false;
@@ -1214,7 +1250,7 @@
             // SVG drawings go dark with the page as they are, so each is stepped over whole.
             // (Asking the browser to filter them out costs a call back into this script for
             // every element on the page.)
-            while (node instanceof SVGElement) node = afterSubtree(walker);
+            while (node instanceof SVGElement || (node && tooFar(node))) node = afterSubtree(walker);
             if (!node) {
               walker = paused.pop() || null;
               continue;
@@ -1225,7 +1261,7 @@
             if (next.done) break;
             const [n, deep] = next.value;
             queue.delete(n);
-            if (!n.isConnected || (deep && checked.has(n))) continue;
+            if (!n.isConnected || (deep && (checked.has(n) || tooFar(n)))) continue;
             if (deep) {
               walker = document.createTreeWalker(n, NodeFilter.SHOW_ELEMENT);
               if (deep === ARRIVED) arriving.add(walker);
@@ -3448,7 +3484,18 @@
       });
       window.addEventListener('load', () => {
         settle(!began);
-        setTimeout(settleLater, 1500);
+        // (Something that was put aside may have moved up since.)
+        for (const el of aside) {
+          if (el.getBoundingClientRect().top >= innerHeight * 1.5) continue;
+          aside.delete(el);
+          putAside = new WeakSet(aside);
+          queue.set(el, ARRIVED);
+        }
+        pump();
+        setTimeout(() => {
+          settleLater();
+          letGo();
+        }, 1500);
         setTimeout(() => {
           settleLater(); // pages still filling in at load can look dark (just a photo banner)
           sized = null; // the page has settled; stop keeping track
