@@ -49,3 +49,17 @@
 {"batch": 3, "page": "https://www.clever.com/clever-uk-ireland", "real": true, "cause": "light picture under the page's words is only dimmed"}
 {"batch": 3, "page": "https://www.tomsguide.com", "real": true, "cause": "grid of product photos on white stays bright"}
 {"batch": 3, "page": "passes", "n": 10, "missed": 1, "note": "southingtonschools.instructure.com: the large name of the district at the foot of its sign-in, dark lettering in a picture, can not be seen; the test looks for negatives and for words, not for a picture that went dark on dark"}
+{"batch": 4, "page": "https://airtable.com", "real": false, "cause": "words under a cookie notice fixed to the foot of the window, the two pages a few lines apart"}
+{"batch": 4, "page": "https://apps.microsoft.com", "real": true, "cause": "a heading can not be seen, and the name beside the logo is dark on dark"}
+{"batch": 4, "page": "https://crm.zoho.com", "real": false, "cause": "the two pictures show different parts of a page that grows as it is scrolled, or another design"}
+{"batch": 4, "page": "https://marketplace.secondlife.com", "real": true, "cause": "words harder to read on its list of goods; its pictures were not looked at (goods for adults among them)"}
+{"batch": 4, "page": "https://wayground.com", "real": true, "cause": "light words in front of a dark drawing that the pointer passes through turned dark"}
+{"batch": 4, "page": "https://wayground.com/solutions/wayground-official-library", "real": true, "cause": "light picture under the page's words is only dimmed"}
+{"batch": 4, "page": "https://www.airtable.com/about", "real": false, "cause": "words under a cookie notice fixed to the foot of the window, the two pages a few lines apart"}
+{"batch": 4, "page": "https://www.airtable.com/events-webinars", "real": false, "cause": "words under a cookie notice fixed to the foot of the window, the two pages a few lines apart"}
+{"batch": 4, "page": "https://www.airtable.com/integrations/slack", "real": false, "cause": "words under a cookie notice fixed to the foot of the window, the two pages a few lines apart"}
+{"batch": 4, "page": "https://www.thepioneerwoman.com/email/thepioneerwoman-newsletter", "real": true, "cause": "light picture under the page's words is only dimmed"}
+{"batch": 4, "page": "https://www.zoho.com/apptics/", "real": false, "cause": "the two pictures show different parts of a page that grows as it is scrolled, or another design"}
+{"batch": 4, "page": "https://www.zoho.com/linkthread/", "real": false, "cause": "the two pictures show different parts of a page that grows as it is scrolled, or another design"}
+{"batch": 4, "page": "https://yandex.com/images/", "real": false, "cause": "other pictures at every visit"}
+{"batch": 4, "page": "passes", "n": 10, "missed": 1, "note": "canvas.duke.edu: the name \"Duke\" at the head of the page, white lettering in a picture on dark blue, can not be seen"}

@@ -156,6 +156,16 @@ Found in batch 3 (2 January 2027, 115 pages of 41 sites), not fixed:
   page. (A smaller one, three and a half times as wide as tall, turns light since 2 January 2027: ogdensd.instructure.com.)
 - False alarm, 1 of 15 failing pages: tenor.com's moving pictures come in another order at every visit.
 
+Found in batch 4 (2 January 2027, 123 pages of 48 sites), not fixed:
+- apps.microsoft.com: the heading "Creativity apps" can't be seen, and in the bar at its top the name "Microsoft" beside the coloured squares is dark on dark.
+- wayground.com/solutions/wayground-official-library and www.thepioneerwoman.com's newsletter page: light pictures under the page's words, only dimmed.
+- canvas.duke.edu (passes): the name "Duke" at the head of the page, white lettering in a picture on dark blue, can't be seen.
+- marketplace.secondlife.com: words harder to read on its list of goods. Its pictures were not looked at, as goods for adults are among them.
+- False alarms, 8 of 13 failing pages, more than in any batch before: on www.airtable.com (4 pages) a cookie notice fixed to the foot of the window hides
+  the words behind it in one of the two pictures, as the pages were a few lines apart; www.zoho.com's pages (3) grow as they are scrolled, so the two
+  pictures show different parts; yandex.com/images shows other pictures at every visit. The test should leave out words under a layer fixed to the window
+  and be sure that both pictures show the same part; not done yet.
+
 Found on 1 and 2 January 2027 with their cause, not fixed yet (each needs a check of its own first):
 - www.purplewave.com: brown words on tan (5.2:1 as designed) come out at 4.4:1, as all colours lose a little contrast to the softer white.
   Every word can be read.

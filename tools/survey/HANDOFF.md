@@ -53,11 +53,11 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - A scheduled task works on this repository too, every three hours (1:23, 4:23 ... 22:23 Pacific). It leaves the extension's code alone if someone pushed in the last 30 minutes, so push often.
 
 ## Where things stand
-- Build in `next`: 335 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
+- Build in `next`: 336 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the Mac (2 January 2027, 11:40 UTC)
+## From the Mac (2 January 2027, 12:15 UTC)
 The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count:
 looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
 that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now.
@@ -78,7 +78,13 @@ that Night Reader only dims to a light grey, with the page's words on it. That c
   www.wattpad.com with other covers than before. What is left in all three batches is mostly of kinds that were not fixed on purpose: light pictures under the page's
   words and product photos on white, which are only dimmed (about half of the failing pages), and words that lose a little contrast. Whether those should count, or what
   Night Reader should do with them, is Ravi's call: see "Found in batch 1" in `README.md`. 335 checks pass; speed 0.96 times 1.4.6.
-- Next: batch 4 (`--batch 4 --pages 100 --keep b4`).
+- Batch 4, first try on build cffbc6ec: 13 of 123 pages fail (10.6%), 7 of 48 sites; 8 of the 13 are false alarms (a cookie notice over the words on www.airtable.com, pages of
+  www.zoho.com that grow as they are scrolled, yandex.com/images), 1 fault missed in 10 passing pages. After fixing, on build 8230c873: 13 of 123 again. Fixed: wayground.com's
+  headline, light words in front of a dark drawing that the pointer passes through; that page fails now for a picture further down. 336 checks pass; speed 1.02 times 1.4.6.
+- **The test is the weak part now, more than the extension.** Of 61 failing pages looked at in four batches, 15 are false alarms, and about 21 are light pictures that are
+  only dimmed, which nothing was done about on purpose. To do before the numbers can show more: leave out words under a layer fixed to the window, and make sure that both
+  pictures show the same part of the page.
+- Next: batch 5 (`--batch 5 --pages 100 --keep b5`), then the comparison with the first build (step 3 under "The numbers").
 
 ## From the scheduled task (2 January 2027, 08:40 UTC)
 In `next` now, with 320 checks: dark people and products cut out of a photo are no negatives any more, www.microsoft.com's black cards, quick-link icons and "Back to top" stay
