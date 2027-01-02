@@ -57,7 +57,7 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the Mac (2 January 2027, 13:20 UTC)
+## From the Mac (2 January 2027, 13:35 UTC)
 The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count:
 looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
 that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now.
@@ -91,6 +91,9 @@ that Night Reader only dims to a light grey, with the page's words on it. That c
   work since this morning doesn't yet.
 - us.store.bambulab.com was opened by itself with the newest build: its cards are kept as designed and every word can be read. In the survey the name on a card could not be seen
   in both tries, so the card was not kept there; likely it was looked at before its picture had come. Not found out.
+- www.wellsfargoadvisors.com/research-analysis/reports.htm, looked into but not fixed: each light card (`.subWrapper__tile`, 480 by 155, white by its colour) has a picture as
+  its background as well (`card-bg.png`: not light anywhere, so it must lie in a part of the card only). For that picture the whole card is kept as designed, and stays white.
+  Start there: where its picture is drawn (`drawnPart`), and whether a card should be kept for a picture that covers little of it.
 - Next: look into batch 5's failures (us.store.bambulab.com and www.fox.com/privacy-policy/ first: words that can't be seen), fix, `--again 5 --keep b5-after`; then the two
   things the test needs (above), before a sixth batch.
 
