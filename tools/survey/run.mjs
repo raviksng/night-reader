@@ -23,7 +23,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const within = (p, ms, w) => { let t; return Promise.race([p, new Promise((_, n) => { t = setTimeout(() => n(new Error('timeout ' + w)), ms); })]).finally(() => clearTimeout(t)); };
 // Results count only if they come from this test, or a later one. Raise it, here and in metrics.py, when the judge changes so much that numbers from
 // before and after can't be compared. (Lines without it are from before 07:59 on 2 January 2027, when a judge that had failed still gave a pass, or from just after.)
-const JUDGE = 2, counts = (x) => !!x && ((x.judge || 0) >= JUDGE || (!x.judge && x.at >= '2027-01-02T07:59Z'));
+// (3, later on 2 January 2027: a light ground that is only dimmed to a light grey, with the page's words on it, is not dark. Two of ten passing pages of batch 1 were like that.)
+const JUDGE = 3, counts = (x) => !!x && (x.judge || (x.at >= '2027-01-02T07:59Z' ? 2 : 1)) >= JUDGE;
 // results.jsonl only ever grows: one line for each test, the last one for a site is what counts.
 const last = new Map(), drawn = new Map(); for (const l of readFileSync(results, 'utf8').split('\n').filter(Boolean)) { const x = JSON.parse(l); last.set(x.url, x); if (x.batch && !x.again && counts(x)) drawn.set(x.url, x); }
 const rank = new Map(); readFileSync(HERE + '/sites-us.txt', 'utf8').split('\n').filter(Boolean).forEach((u, i) => rank.set(u.trim(), i + 1));
