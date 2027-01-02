@@ -85,6 +85,12 @@ cut = Image.open(out + 'photo.jpg').convert('RGBA'); mask = Image.new('L', cut.s
 ImageDraw.Draw(mask).ellipse([-260, -120, 250, 520], fill=0); cut.putalpha(mask)
 cut.save(out + 'cutout-photo.png')
 
+# A person with dark hair and skin, cut out of a photo: as dark as a black logo, but in very many shades.
+face = Image.open(out + 'photo.jpg').convert('RGB').crop((100, 60, 400, 300)).point(lambda v: int(v * 0.42))
+mask = Image.new('L', face.size, 0); d = ImageDraw.Draw(mask)
+d.ellipse([88, 14, 212, 176], fill=255); d.ellipse([30, 170, 270, 350], fill=255); face.putalpha(mask)
+face.save(out + 'portrait.png')
+
 # One line of a dark blue column with grey edges, to be repeated down a page.
 strip = Image.new('RGB', (900, 1), (24, 52, 138)); d = ImageDraw.Draw(strip)
 d.line([(0, 0), (7, 0)], fill=(150, 150, 155)); d.line([(892, 0), (899, 0)], fill=(150, 150, 155))

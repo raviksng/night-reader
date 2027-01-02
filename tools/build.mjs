@@ -173,6 +173,7 @@ const userscript = `${meta}
     if (whole === 'svg') return !/^image\\/svg\\+xml/.test(type) ? UNKNOWN : res.blob.size <= MAX_SVG_BYTES ? { svg: await res.blob.text() } : { ...UNKNOWN, big: true };
     const jpeg = /^image\\/jpe?g/.test(type);
     if (jpeg && !(whole && res.blob.size <= (whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES))) return { ink: false, clear: 0, ...jpegSize(new Uint8Array(await res.blob.slice(0, 65536).arrayBuffer())) }; // JPEGs have no transparency
+    if (!whole && /^image\\/svg\\+xml/.test(type)) return { ...UNKNOWN, svg: true }; // (its address doesn't say so)
     if (!jpeg && !/^image\\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
     const size = 64;
     const bitmap = await createImageBitmap(res.blob);

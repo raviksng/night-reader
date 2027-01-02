@@ -53,18 +53,12 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - A scheduled task works on this repository too, every three hours (1:23, 4:23 ... 22:23 Pacific). It leaves the extension's code alone if someone pushed in the last 30 minutes, so push often.
 
 ## Where things stand
-- Build in `next`: 305 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
-- www.microsoft.com, black cards turning white: in `flipOverlays()` skip whatever the picture is in, found with `composedParent()` from the picture upwards. That alone isn't enough:
-  the card's own white background then turns dark and its white words vanish. Start there.
-- play.google.com, dark words on pink cards: `isShielded()` is right a second after scrolling when tried by hand, but not in the survey. Cause not found.
+- Build in `next`: 320 checks pass. www.apple.com's first page passes on all 8 screens. Of its inner pages /airpods-5/ fails: dark words of a menu that sticks to the top, over a blurred see-through ground, stay dark.
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
-## From the scheduled task (2 January 2027, 08:05 UTC)
-Done and passing every check in its own copy, but not in `next` yet: it waits until nobody else has pushed for 30 minutes, so that it doesn't get in the way of a batch.
-Please don't start on these before 09:10 UTC. If they aren't in `next` by then, they didn't make it, and are open again.
-- www.microsoft.com: black cards turning white (a white card hidden under its own picture, in a block that is kept), its quick-link icons vanishing (SVG files whose address doesn't say so), its black "Back to top" turning white (hidden when it was looked at).
-- zoom.us: the menu dark on dark after scrolling (a class changes the colours of a bar fixed to the window), figures below its opening picture dark on dark.
-- basketball.fantasysports.yahoo.com and shops: dark people and products cut out of a photo taken for black logos, so shown as negatives.
-- tv.youtube.com: white sections further down a page that begins black stay white.
-- apps.apple.com: words on glass that blurs the picture under them.
+## From the scheduled task (2 January 2027, 08:40 UTC)
+In `next` now, with 320 checks: dark people and products cut out of a photo are no negatives any more, www.microsoft.com's black cards, quick-link icons and "Back to top" stay
+as they are, a menu that changes its colours when the page is scrolled is looked at again right away (zoom.us), and so are words below a picture that was cut off, half-dark gradients
+in a section that can't be kept, and words on glass over a photo (apps.apple.com). White sections on a page that begins black (tv.youtube.com) were tried and taken out again: see `README.md`.
+14 of batch 1's passing sites (40 pages) were tested again with it, and all still pass. Its failing sites weren't.

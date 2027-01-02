@@ -123,6 +123,7 @@
     if (whole === 'svg') return !/^image\/svg\+xml/.test(type) ? UNKNOWN : res.blob.size <= MAX_SVG_BYTES ? { svg: await res.blob.text() } : { ...UNKNOWN, big: true };
     const jpeg = /^image\/jpe?g/.test(type);
     if (jpeg && !(whole && res.blob.size <= (whole === 'page' ? MAX_PAGE_BYTES : MAX_PLAIN_BYTES))) return { ink: false, clear: 0, ...jpegSize(new Uint8Array(await res.blob.slice(0, 65536).arrayBuffer())) }; // JPEGs have no transparency
+    if (!whole && /^image\/svg\+xml/.test(type)) return { ...UNKNOWN, svg: true }; // (its address doesn't say so)
     if (!jpeg && !/^image\/(png|webp|gif|avif)/.test(type)) return UNKNOWN;
     const size = 64;
     const bitmap = await createImageBitmap(res.blob);
@@ -187,6 +188,9 @@
   // coloured emblem, where the emblem keeps the dark share under ink's mark. (Measured on
   // recorded pages: banners with dark lettering had 47% to 57% dark pixels, banners with
   // white lettering 15% or less.)
+  // shades = it has as many colours as only a photo or a painted picture has: then it is no ink, however dark
+  // it is. (Measured on live pages: black logos had 1 to 28, cut-out photos of people and products 83 to 550.)
+  const MANY_SHADES = 60;
   function pixelFacts(data) {
     const total = data.length / 4;
     const side = Math.round(Math.sqrt(total));
@@ -210,6 +214,7 @@
     let dusk = 0; // samples darker than mid-tone
     let edges = 0; // samples where something drawn meets nothing
     const inks = new Map(); // the colours of everything else, roughly
+    const tones = new Set(); // the colours of everything solid, more finely
     const drawnIn = new Set(); // which of 8 by 8 parts of the picture have something drawn in them
     let shades = 0; // samples of it that run into their neighbours
     let darkest = 255;
@@ -237,15 +242,18 @@
       if (data[i + 3] < 16) clear++;
       else if (data[i + 3] >= 128) {
         solid++;
+        if (data[i + 3] >= 250) tones.add((data[i] >> 3) * 1024 + (data[i + 1] >> 3) * 32 + (data[i + 2] >> 3));
         // Too dark to see on charcoal (contrast under ~2.5:1). Bright brand colours,
         // like a red logo, show up fine and keep their colour.
         if (brightness < 0.1) dark++;
       }
     }
     const mainInks = [...inks.values()].sort((a, b) => b - a).slice(0, 3).reduce((sum, n) => sum + n, 0);
+    const many = tones.size >= MANY_SHADES && solid > 0 && edges <= solid * 0.25;
     return {
+      shades: many,
       paper: blank >= total * 0.75 && mainInks >= (total - blank) * 0.6 && (drawnIn.size >= 32 || shades < (total - blank) * 0.1),
-      ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6,
+      ink: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.6 && !many,
       lettering: clear >= total * 0.15 && solid > 0 && dark >= solid * 0.4,
       clear: clear / total,
       flat: rowsSame || columnsSame,
@@ -796,7 +804,7 @@
       function paleAt(style, el, x, y) {
         if (!style.backgroundImage.startsWith('linear-gradient(') || style.backgroundImage.includes('url(')) return false;
         const c = gradientAt(style, el.getBoundingClientRect(), x, y);
-        return !!c && ((c[3] >= 0.6 && luminance(c) > 0.6) || (c[3] >= 0.95 && luminance(c) > 0.35));
+        return !!c && ((c[3] >= 0.6 && luminance(c) > 0.6) || (c[3] >= 0.9 && !isDark(c)));
       }
 
       // What shows behind everything: body's background, html's, or the browser's own canvas.
@@ -963,6 +971,7 @@
       const keptOver = new WeakMap(); // picture -> the blocks kept as designed because they are laid over it
       const parkedFixed = new Set(); // hidden or off-screen fixed elements, watched in case they appear
       const parkedMedia = new Set(); // pictures that were hidden when looked at (the next slide of a carousel), watched in case they are shown
+      const parkedBlocks = new Set(); // blocks with a colour of their own that were hidden then (www.microsoft.com's black "Back to top"), the same
       const MAX_PARKED_MEDIA = 400;
       const MAX_FAR_CHILDREN = 200; // a parent with more children than this isn't searched for a header laid over a picture
       const dimPending = new Map(); // big white pictures to mark, or unmark (DIM)
@@ -1056,6 +1065,7 @@
         touched = true;
         const loaded = document.readyState !== 'loading'; // (until then it is the page itself coming in)
         for (const r of records) {
+          if (r.attributeName === 'class') classChanged(r.target);
           if (r.type === 'childList') {
             for (const n of r.addedNodes) {
               if (n.nodeType !== Node.ELEMENT_NODE) continue;
@@ -1087,10 +1097,60 @@
             if (block) recheckInside(block);
           }
         }
-        if (parkedFixed.size || parkedMedia.size) checkParkedSoon();
+        if (parkedFixed.size || parkedMedia.size || parkedBlocks.size) checkParkedSoon();
         mendSoon();
         pump();
       });
+
+      // A class set on a bar that stays in the window, or on something around it, can change the look of everything in it, and
+      // nothing else says so: a menu in white over a photo that turns into dark words on white as soon as the page is
+      // scrolled (zoom.us) was dark on dark until the next look. Such a bar is looked through again right after, and
+      // once more when a fade has had time to end.
+      const bars = new Set(); // things of no great height that are fixed to the window, or stay in it
+      const MAX_BARS = 40;
+      const classSeen = new WeakMap(); // element -> its class when this was last asked (some pages set the same one at every frame)
+      const reclassed = new Set();
+      let barTimer = 0;
+      function classChanged(el) {
+        const now = el.getAttribute('class') || '';
+        if (classSeen.get(el) === now) return;
+        classSeen.set(el, now);
+        if (holding || reclassed.size > 50) return; // (nothing has been scrolled yet: see settle)
+        reclassed.add(el);
+        barTimer ||= setTimeout(() => {
+          const these = lookThroughBars();
+          barTimer = 0;
+          if (these.length) setTimeout(() => lookThrough(these), 600);
+        }, 60);
+      }
+      function lookThroughBars() {
+        const these = new Set();
+        for (const el of reclassed) {
+          if (!el.isConnected) continue;
+          if (/^(fixed|sticky)$/.test(getComputedStyle(el).position)) noteBar(el);
+          for (const bar of bars) {
+            if (!bar.isConnected) bars.delete(bar);
+            else if (bar.contains(el)) these.add(el);
+            else if (el.contains(bar)) these.add(bar);
+          }
+        }
+        reclassed.clear();
+        return lookThrough([...these]);
+      }
+      function lookThrough(these) {
+        let left = 1500; // (elements; a menu can hold a whole site map)
+        for (const el of active ? these : []) {
+          if (!el.isConnected || !onScreen(el) || (left -= el.getElementsByTagName('*').length + 1) < 0) continue;
+          recheckInside(el);
+        }
+        pump();
+        return these;
+      }
+      function noteBar(el) {
+        if (bars.has(el) || bars.size >= MAX_BARS) return;
+        const r = el.getBoundingClientRect();
+        if (r.width >= 100 && r.height > 0 && r.height <= 400) bars.add(el);
+      }
 
       // A fixed menu or flyout parked off-screen inside a flipped block can slide in after
       // any change on the page (often a class on <body>, sometimes with a transition), and so
@@ -1124,6 +1184,13 @@
             checked.delete(el);
             queue.set(el, false); // it will un-flip whatever is around it
           }
+        }
+        for (const el of parkedBlocks) {
+          if (el.isConnected && !el.checkVisibility()) continue;
+          parkedBlocks.delete(el);
+          if (!el.isConnected) continue;
+          checked.delete(el);
+          if (!queue.has(el)) queue.set(el, false);
         }
         for (const el of parkedMedia) {
           if (!el.isConnected) parkedMedia.delete(el);
@@ -1172,6 +1239,7 @@
         urgent.clear();
         arrivals.clear();
         parkedMedia.clear();
+        parkedBlocks.clear();
         unseen.disconnect();
         awaitingView.clear();
         paused.length = 0;
@@ -1374,6 +1442,7 @@
           else el.style.removeProperty('--nightread-cut');
           el.toggleAttribute(BEHIND, !!cut);
           wroteStyle = true;
+          if (cut) mendSoon(100); // what was kept for the part that is gone
         }
         behindPending.clear();
         for (const [el, cast] of castPending) {
@@ -1593,6 +1662,7 @@
         }
         if (z < 0 || el.hasAttribute(BEHIND)) keepBehind(el, z, fixOf);
         if (z > 0 || position === 'fixed') sized?.add(el);
+        if (position === 'fixed' || position === 'sticky') noteBar(el);
         const shaded = (position !== 'static' || el.hasAttribute(SHADE) || el.parentElement === document.body) && keepShade(el, style, insideInverted);
         if (el.hasAttribute(DEEP)) deepPending.set(el, null); // until it is found to need it still
         // A filter traps fixed children inside its box, so nothing around a visible one may
@@ -1824,6 +1894,7 @@
         const inverted = insideInverted();
 
         const box = el.getBoundingClientRect();
+        if (!box.width && !box.height && parkedBlocks.size < MAX_PARKED_MEDIA && !el.checkVisibility()) parkedBlocks.add(el);
         let fix = null;
         let cutOut = false;
         // A card drawn as a white picture, inside a block that is kept (bigideasmath.com's sign-in, on a
@@ -1855,7 +1926,8 @@
           if (inverted && photoSized && !ink && !seeThrough && !isLightTile(style, imageUrl, el, box)) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) || (isOpaque(imageUrl, el) && isBackdrop(imageUrl, el, box)) || (facts?.paper && el.textContent.trim()) ? null : 'flip';
           // (A photo cut out along its edge, in a block with nothing in it, is a picture like any other:
           // achieve.macmillanlearning.com's opening picture. Dark words over it may lie where it is cut away.)
-          cutOut = seeThrough && inverted && photoSized && !ink && !facts.paper && facts.massed && facts.clear < 0.5 && facts.dusk >= 0.15 && !el.textContent.trim() && !mustNotFlip(el);
+          // (Or one of a person, however much of it is cut away: the players of basketball.fantasysports.yahoo.com.)
+          cutOut = seeThrough && inverted && photoSized && !ink && !facts.paper && facts.massed && ((facts.clear < 0.5 && facts.dusk >= 0.15) || (facts.shades && facts.clear < 0.85)) && !el.textContent.trim() && !mustNotFlip(el);
           if (cutOut) fix = 'flip';
         } else if (bg[3] > (inverted || isLight(style.color) ? 0.9 : 0.55) && box.width >= 24 && box.height >= 14 && !shape && !isIconInWindow(el, box)) {
           // Anything from a button or code block up to a whole dark page wrapper.
@@ -1872,7 +1944,9 @@
             const turned = contrastRatio(asInverted(bg), asInverted(text));
             // (A large tan panel isn't one: murdochs.com.)
             const strong = Math.max(bg[0], bg[1], bg[2]) - Math.min(bg[0], bg[1], bg[2]) > 90 || box.height <= 120;
-            if (lum > 0.75 || (lum > 0.5 && !(strong && turned < 5.5 && contrastRatio(bg, text) > turned))) fix = 'flip';
+            // (Nor is one light whose picture hides all of that colour, with light words over it: www.microsoft.com's offers.)
+            if (words && luminance(text) > 0.4 && coveredByPicture(el, box) && lightWords(el, style)) fix = null;
+            else if (lum > 0.75 || (lum > 0.5 && !(strong && turned < 5.5 && contrastRatio(bg, text) > turned))) fix = 'flip';
           } else if (lum < 0.2 || (lum < 0.6 && bg.base && (isDark(bg.base) || (lum < 0.45 && coloursIn(image).some((c) => c[3] > 0.9 && luminance(c) < 0.1))) && lightWords(el, style))) {
             // (Nor does a gradient that starts dark and ends light: new-innov.com.)
             // (Glows in light colours at the edges of a dark one, with light words, don't make it light:
@@ -1980,6 +2054,9 @@
             const high = parseFloat(s.height);
             if (high < (box.height ? Math.min(box.height * 0.9, 200) : 60) || parseFloat(s.width) < (high >= innerHeight * 0.9 ? 100 : box.width * 0.4)) return false;
             const colour = paintedColour(s);
+            // (Or a gradient that is dark in part, under light words, in a block that can't be kept as a whole since it
+            // holds something fixed to the window: zoom.us.)
+            if (mustNotFlip(el) && coversBox(s) && coloursIn(s.backgroundImage).some((c) => c[3] > 0.9 && isDark(c)) && lightWords(el, style)) return true;
             return drawsDarkLayer(s, true) || (colour[3] > 0.9 && isDark(colour) && +s.opacity > 0.9);
           });
           if (drawn.length && insideInverted()) shade = drawn.map((p) => p.slice(2)).join(' ');
@@ -2209,7 +2286,9 @@
       }
 
       const MEDIA_TAGS = /^(IMG|VIDEO|IFRAME|EMBED|OBJECT)$/;
-      const looksSvg = (url) => /\.svg|^data:image\/svg/i.test(url);
+      const svgFiles = new Set(); // addresses that turned out to be SVG files without saying so (the icons of www.microsoft.com)
+      const namedSvg = (url) => /\.svg|^data:image\/svg/i.test(url);
+      const looksSvg = (url) => namedSvg(url) || svgFiles.has(url);
       const isPdf = (el) => el.tagName === 'EMBED' && /^application\/pdf$/i.test(el.getAttribute('type') || '');
 
       // night.css gives media the undo filter at the top level, none inside a flipped block and
@@ -2219,7 +2298,7 @@
       function mediaFix(el, wantUndo, fixOf) {
         let flips = 0; // flipped blocks around el that night.css can see
         for (let a = el.parentElement; a; a = a.parentElement) if (fixOf(a) === 'flip') flips++;
-        const svgSrc = el.tagName === 'IMG' && looksSvg(el.getAttribute('src') || '');
+        const svgSrc = el.tagName === 'IMG' && namedSvg(el.getAttribute('src') || '');
         const cssUndo = !svgSrc && !isPdf(el) && flips !== 1;
         return wantUndo === cssUndo ? null : wantUndo ? 'undo' : 'plain';
       }
@@ -2305,6 +2384,12 @@
           others ||= p;
         }
         return others;
+      }
+      function coveredByPicture(el, box) {
+        return [...el.querySelectorAll('img, video')].slice(0, 4).some((m) => {
+          const r = m.getBoundingClientRect();
+          return Math.min(r.right, box.right) - Math.max(r.left, box.left) >= box.width * 0.95 && Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top) >= box.height * 0.95;
+        });
       }
       function holdsOnlyPicture(el, box) {
         return el.childElementCount <= 3 && !el.textContent.trim() && [...el.children].some((c) => {
@@ -2736,8 +2821,21 @@
       // From where to where across the page a picture shows, for something outside the carousel that cuts it
       // off (udn.com: the next slide would reach under the list of news beside it). Then from where to where
       // down the page (douyu.com: a picture that hangs below its frame would reach under the headline after it).
+      // (Nor does one show where Night Reader has cut it off: see keepBehind. The figures below zoom.us's opening picture
+      // stayed dark words on charcoal, for a picture that wasn't there any more.)
+      function cutOff(a) {
+        const cut = behindPending.has(a) ? behindPending.get(a) : a.hasAttribute(BEHIND) ? a.style.getPropertyValue('--nightread-cut') : null;
+        if (!cut) return null;
+        const r = a.getBoundingClientRect();
+        const [t, rt, b, l] = cut === 'inset(100%)' ? [r.height, 0, 0, 0] : cut.match(/[\d.]+/g).map(Number);
+        return { left: r.left + l, right: r.right - rt, top: r.top + t, bottom: r.bottom - b };
+      }
       function shownAcross(media, child) {
         let { left, right, top, bottom } = media.getBoundingClientRect();
+        for (let a = media, n = 0; a && a !== document.body && a !== root && n < 8; a = composedParent(a), n++) {
+          const r = cutOff(a);
+          if (r) [left, right, top, bottom] = [Math.max(left, r.left), Math.min(right, r.right), Math.max(top, r.top), Math.min(bottom, r.bottom)];
+        }
         for (let a = composedParent(media), n = 0; a && a !== document.body && a !== root && n < 8 && !a.contains(child); a = composedParent(a), n++) {
           const r = a.getBoundingClientRect();
           if (r.left <= left && r.right >= right && r.top <= top && r.bottom >= bottom) continue;
@@ -3012,7 +3110,10 @@
         const seen = { top: m.top, bottom: m.bottom };
         const sides = []; // the blocks around it that cut it off at the left or right, and where they are
         if (behind !== 'solid') {
-          for (let a = composedParent(media), n = 0; a && a !== document.body && a !== root && n < 8; a = composedParent(a), n++) {
+          for (let a = media, n = 0; a && a !== document.body && a !== root && n < 8; a = composedParent(a), n++) {
+            const cut = cutOff(a);
+            if (cut) Object.assign(seen, { top: Math.max(seen.top, cut.top), bottom: Math.max(seen.top, Math.min(seen.bottom, cut.bottom)) });
+            if (a === media) continue;
             const r = a.getBoundingClientRect();
             if ((r.left > m.left + 1 || r.right < m.right - 1) && getComputedStyle(a).overflowX !== 'visible') sides.push([a, r]);
             if ((r.top <= seen.top && r.bottom >= seen.bottom) || getComputedStyle(a).overflowY === 'visible') continue;
@@ -3086,6 +3187,17 @@
           overPending.add(child);
         };
         const shielded = (child) => isShielded(media, child, fixOf);
+        // A blur of what lies behind it, somewhere inside an overlay (the glass under the words on apps.apple.com's cards), sees only
+        // what shares a filter with it. With the overlay kept by itself the picture isn't among that, and the words lie on the bare picture.
+        const blursWithin = (child) => {
+          let asks = 40;
+          for (const e of child.getElementsByTagName('*')) {
+            if (!asks--) break;
+            const s = getComputedStyle(e);
+            if ((s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none' && e.offsetWidth >= m.width * 0.5 && e.offsetHeight >= 40) return true;
+          }
+          return false;
+        };
         const found = [];
         let prev = media;
         let a = composedParent(media);
@@ -3121,7 +3233,13 @@
               continue;
             }
             keepAbove(child, style);
-            if (wanted && !shielded(child) && wordsOver(child, c)) found.push(child);
+            if (wanted && !shielded(child) && wordsOver(child, c)) {
+              if (behind !== 'solid' && !mustNotFlip(a) && !asDesigned(a) && blursWithin(child)) {
+                keep(a);
+                return 'frame';
+              }
+              found.push(child);
+            }
           }
         }
         found.push(...laidOverFromAfar(prev, a));
@@ -3162,9 +3280,14 @@
       const keptWords = new Map(); // words kept by themselves -> how many looks in a row found no reason to
       const laidOver = new Map(); // blocks kept because of a picture from elsewhere -> { media, strikes }
       let mendTimer = 0;
+      let mendAt = 0;
       let mendWait = 1000;
       function mendSoon(wait = mendWait) {
-        if (mendTimer || !active || (!keptWords.size && !laidOver.size)) return;
+        if (!active || (!keptWords.size && !laidOver.size)) return;
+        const at = performance.now() + wait;
+        if (mendTimer && at > mendAt - 50) return;
+        clearTimeout(mendTimer);
+        mendAt = at;
         mendTimer = setTimeout(() => {
           mendTimer = 0;
           if (active && !document.hidden) mend();
@@ -3205,9 +3328,9 @@
           const e = el.getBoundingClientRect();
           let there = m.isConnected && m.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && r.left < e.right && r.right > e.left && r.top < e.bottom && r.bottom > e.top;
           if (there) {
-            const [left, right] = shownAcross(m, el); // (a carousel may have been set up since)
+            const [left, right, top, bottom] = shownAcross(m, el); // (a carousel may have been set up since)
             // (Or what was above it has moved it down, all but its top edge: douyu.com's headline.)
-            there = (Math.min(right, e.right) - Math.max(left, e.left)) * (Math.min(r.bottom, e.bottom) - Math.max(r.top, e.top)) >= e.width * e.height * 0.45 && left < e.right && right > e.left;
+            there = (Math.min(right, e.right) - Math.max(left, e.left)) * (Math.min(bottom, e.bottom) - Math.max(top, e.top)) >= e.width * e.height * 0.45 && left < e.right && right > e.left && top < e.bottom && bottom > e.top;
           }
           const words = there ? null : hasOwnText(el) ? el : firstWords(el);
           if (!words || reason(words)) over.strikes = 0;
@@ -3222,10 +3345,11 @@
           }
         }
         mendWait = found ? 1000 : Math.min(8000, mendWait * 2);
-        if (found) mendSoon();
+        if (found) mendSoon(500);
         pump();
       }
-      for (const event of ['click', 'scroll', 'keyup']) addEventListener(event, () => mendSoon(event === 'click' ? 1000 : mendWait), { capture: true, passive: true });
+      // (What has just been scrolled into view is asked sooner: it is being read.)
+      for (const event of ['click', 'scroll', 'keyup']) addEventListener(event, () => mendSoon(event === 'click' ? 1000 : event === 'scroll' ? Math.min(mendWait, 400) : mendWait), { capture: true, passive: true });
 
       // What the background page measured about an image: { ink, clear }, where ink means
       // dark marks on a clear background (a black logo) and clear is the transparent share.
@@ -3242,6 +3366,7 @@
         }
         store.set(url, new Set([el]));
         const settle = async (facts) => {
+          if (facts?.svg && svgFiles.size < 500) svgFiles.add(url);
           if (!looksSvg(url) && facts?.flat === undefined && !facts?.unread) facts = (await ownPicture(url).catch(() => null)) || facts;
           const waiting = store.get(url);
           store.set(url, facts || { ink: false, clear: 1 });
@@ -3591,7 +3716,7 @@
       function onColourSettled(e) {
         const el = e.composedPath?.()[0] || e.target;
         if (!active || !(el instanceof Element)) return;
-        if (parkedFixed.size || parkedMedia.size) checkParkedSoon(); // a fade or slide may have just shown one
+        if (parkedFixed.size || parkedMedia.size || parkedBlocks.size) checkParkedSoon(); // a fade or slide may have just shown one
         const text = e.propertyName === 'color';
         if (e.type === 'transitionend' && !text && !/^background/.test(e.propertyName)) return;
         checked.delete(el);
