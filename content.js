@@ -102,6 +102,17 @@
       return low < 0.1 && high > 0.6;
     });
   }
+  // A ground that runs from a light colour to a dark one: turned with the page its dark end comes out light, under
+  // the light words that were set on it, and kept as designed its light end stays light. So it is cleared as well.
+  const twoToned = new WeakSet(); // blocks cleared for that, or for two tones that meet in a cut
+  function runsLightToDark(style) {
+    const image = style.backgroundImage;
+    if (!/^(-webkit-)?linear-gradient\(/.test(image) || image.includes('url(') || !coversBox(style)) return false;
+    const stops = coloursIn(image);
+    if (stops.length < 2 || !stops.every((c) => c[3] > 0.9)) return false;
+    const shades = stops.map(luminance);
+    return Math.min(...shades) < 0.1 && Math.max(...shades) > 0.6;
+  }
   function clearDarkBase(dark) {
     // The same goes for a photo set on <body> where <html> has a colour of its own: painted by
     // <body> itself, it would show as a negative (crm.redtailtechnology.com's sign-in).
@@ -235,20 +246,37 @@
     return false;
   }
 
-  // Is a bright picture, set as a background, what shows at this point?
+  // Is a bright picture, set as a background, what shows at this point? (Not under dark see-through
+  // layers that hide most of it: music.amazon.com blurs a white cover across the window, under black.)
   function brightPictureAt(x, y) {
+    let shows = 1; // how much of what lies underneath comes through the dark layers passed on the way down
     for (const e of document.elementsFromPoint(x, y)) {
       const s = getComputedStyle(e);
       const url = /url\("?(.*?)"?\)/.exec(s.backgroundImage)?.[1];
       const r = url && !looksSvg(url) ? e.getBoundingClientRect() : null;
       if (r && r.width >= innerWidth * 0.5 && r.height >= 200) {
+        if (shows <= 0.5) return false;
         const facts = imageInfo(url, e, fillsWindow(r) ? 'page' : true);
         if (!facts) judgeSoon();
         return (facts?.glare ?? 0) >= 0.3;
       }
       if (toRGBA(s.backgroundColor)[3] > 0.9) return false;
+      // (What <body> and <html> paint goes behind everything, whatever their place in this list.)
+      if (e !== document.body && e !== root) shows *= 1 - darkVeil(s);
     }
     return false;
+  }
+  // How much a dark see-through layer hides of what lies under it: a dark colour by its strength,
+  // a gradient of dark colours by the mean strength of its stops.
+  function darkVeil(style) {
+    const colour = toRGBA(style.backgroundColor);
+    let hides = isDark(colour) ? colour[3] : 0;
+    const image = style.backgroundImage;
+    if (image.includes('gradient(') && !image.includes('url(')) {
+      const stops = coloursIn(image);
+      if (stops.length && stops.every(isDark)) hides = 1 - (1 - hides) * (1 - stops.reduce((sum, c) => sum + c[3], 0) / stops.length);
+    }
+    return hides * +style.opacity;
   }
 
   const isTopBar = (r) => r.top <= 1 && r.width >= innerWidth * 0.9 && r.height <= 120;
@@ -1405,6 +1433,8 @@
       // (Mostly white, it is dimmed like any other: learning.therapeuticresearch.com.)
       const dim = fix && drawn !== 'dark' && glares(drawn, el, el.getBoundingClientRect()) ? 'undo' : null;
       if (dim !== el.getAttribute(DIM)) dimPending.set(el, dim);
+      // (The photo may reach over a part of the block only: words beside it lie on the page.)
+      if (drawn !== 'dark') notePart(el, fix ? pseudoPart(el, drawn) : null);
       if (fix === fixOf(el)) return;
       pending.set(el, fix);
       // (White words over it may belong to something else.)
@@ -1540,7 +1570,8 @@
       const seeThrough = !isJpeg(imageUrl) && !unread && !(box.width >= innerWidth * 0.6 && drawsDarkLayer(style)) && (facts?.clear ?? 0) > 0.1 && !onDarkPage(el, fixOf);
       // (If the frame around it draws a dark layer on top, the whole frame is kept instead.)
       // (A plain backdrop isn't kept either: it goes dark with the page.)
-      if (inverted && photoSized && !ink && !seeThrough && !isLightTile(style, imageUrl, el, box)) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) || (isOpaque(imageUrl, el) && isBackdrop(imageUrl, el, box)) || (facts?.paper && el.textContent.trim()) ? null : 'flip';
+      // (Nor is one as smooth as that behind the words of a card, however narrow: www.texaslottery.com's results.)
+      if (inverted && photoSized && !ink && !seeThrough && !isLightTile(style, imageUrl, el, box)) fix = /^(frame|backdrop)$/.test(flipOverlays(el, pending, fixOf, imageUrl)) || (isOpaque(imageUrl, el) && isBackdrop(imageUrl, el, box)) || (facts?.paper && el.textContent.trim()) || isWhiteGround(imageUrl, el, box) || (facts?.soft && isOpaque(imageUrl, el) && el.textContent.trim()) ? null : 'flip';
       // (A photo cut out along its edge, in a block with nothing in it, is a picture like any other:
       // achieve.macmillanlearning.com's opening picture. Dark words over it may lie where it is cut away.)
       // (Or one of a person, however much of it is cut away: the players of basketball.fantasysports.yahoo.com.)
@@ -1605,9 +1636,13 @@
       }
     }
     // (So is a wrapper as large as the window: app.jobtread.com.)
-    if (image !== 'none' && inverted && !photo && box.width >= innerWidth * 0.9 && box.height >= innerHeight * 0.9 && isTwoTone(style)) {
+    // (Or one that runs from a light colour to a dark one: www.archives.gov, pale blue down to navy, with white words at its foot.)
+    // (Once cleared, what it drew can't be read any more, so it is remembered.)
+    if (inverted && !photo && box.width >= innerWidth * 0.9 && box.height >= innerHeight * 0.9 &&
+      (image !== 'none' ? isTwoTone(style) || runsLightToDark(style) : twoToned.has(el) && el.getAttribute(FIX) === 'cleared')) {
       fix = 'cleared';
-      scrimColour.set(el, bg);
+      if (image !== 'none') scrimColour.set(el, bg);
+      twoToned.add(el);
     }
     if (fix === 'flip' && mustNotFlip(el)) {
       // It can't be kept as designed. Its picture inverts with the page, but a plain dark
@@ -1648,7 +1683,10 @@
       keepNextAbove(el);
       keepPlacedAbove(el);
     }
-    if (fix !== fixOf(el)) pending.set(el, fix);
+    const was = fixOf(el);
+    if (fix !== was) pending.set(el, fix);
+    // (Words kept dark over a picture while its pixels weren't known yet are read again once it goes dark with the page.)
+    if (photo && was === 'flip' && fix !== 'flip') recheckAgainst(el);
   }
 
   // A dark layer drawn by an element's ::before or ::after (the bar behind narto-drama.com's menu,
@@ -2052,6 +2090,19 @@
     const top = yUnit === 'px' ? +y : (box.height - h) * y / 100;
     return left > 24 || top > 24 || left + w < box.width - 24 || top + h < box.height - 24 ? { left, top, right: left + w, bottom: top + h } : null;
   }
+  // The same for a photo that the block's ::before or ::after draws (submit.jotform.com's opening section: the
+  // photo begins a third of the way across, and the headline lies beside it, on the page).
+  function pseudoPart(el, url) {
+    const box = el.getBoundingClientRect();
+    for (const p of ['::before', '::after']) {
+      const s = getComputedStyle(el, p);
+      if (s.content === 'none' || s.position !== 'absolute' || !s.backgroundImage.includes(url)) continue;
+      const [left, top, w, h] = [s.left, s.top, s.width, s.height].map(parseFloat);
+      if ([left, top, w, h].some(Number.isNaN)) return null;
+      return left > 24 || top > 24 || left + w < box.width - 24 || top + h < box.height - 24 ? { left, top, right: left + w, bottom: top + h } : null;
+    }
+    return null;
+  }
   function notePart(el, part) {
     if (JSON.stringify(part) === JSON.stringify(partlyDrawn.get(el) || null)) return;
     part ? partlyDrawn.set(el, part) : partlyDrawn.delete(el);
@@ -2276,6 +2327,11 @@
       if (el.isConnected && (t.left >= m.right || t.right <= m.left || t.top >= m.bottom || t.bottom <= m.top)) continue;
       againstPicture.delete(el);
       if (el.isConnected) recheckInside(el);
+    }
+    // (And dark words that were kept dark over it.)
+    for (const el of keptWords.keys()) {
+      const t = el.getBoundingClientRect();
+      if (el.isConnected && t.left < m.right && t.right > m.left && t.top < m.bottom && t.bottom > m.top) recheckInside(el);
     }
   }
   // A picture shown as a faint tint (Facebook's sign-in pages) lets the page's own background
@@ -2866,7 +2922,9 @@
     // Over a plain backdrop nothing is kept, and whatever was kept before its pixels were
     // known is let go again.
     // (Nor over a smaller drawing on white that holds words: a card's own background, mychart.atlantichealth.org.)
-    if (picture && (isBackdrop(behind, media, m) || (!isJpeg(behind) && imageInfo(behind, media)?.paper))) {
+    // (Nor over a white ground drawn as a picture, or a smooth pale one behind the words of its own block.)
+    if (picture && (isBackdrop(behind, media, m) || (!isJpeg(behind) && imageInfo(behind, media)?.paper) || isWhiteGround(behind, media, m) ||
+      (media.tagName !== 'IMG' && !!imageInfo(behind, media)?.soft && !!media.textContent.trim()))) {
       for (const el of kept || []) {
         overlays.delete(el);
         laidOver.delete(el);
@@ -3151,6 +3209,18 @@
     const high = box.height >= 300 || (box.height >= 80 && el.tagName !== 'IMG' && !!el.textContent.trim());
     const facts = box.width >= innerWidth * 0.6 && high ? imageInfo(url, el, true) : null;
     return !!facts && (facts.soft || !!facts.paper);
+  };
+
+  // A picture that is as good as all white is no photo but a ground drawn as a picture: the white panel that a page's
+  // words are set on (unemployment.cmt.ohio.gov), or a white sheet behind the whole window
+  // (montebellousd.instructure.com). Kept as designed it is only taken down by a quarter, and the page stays light
+  // there; so it goes dark with the page. (A white thing photographed on white lies in the middle of its picture,
+  // where this one has nothing, and the words beside it are a headline, not the page.)
+  const isWhiteGround = (url, el, box) => {
+    const underWords = box.width >= innerWidth * 0.6 && box.height >= 300 && el.textContent.trim().length >= 400;
+    if (!underWords && !fillsWindow(box)) return false;
+    const facts = imageInfo(url, el, true);
+    return !!facts && facts.bare >= 0.97;
   };
 
   // A bar of a menu drawn as a dark picture, as long as the bar or repeated along it.

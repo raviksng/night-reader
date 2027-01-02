@@ -79,6 +79,18 @@ const PAGES = {
   '/shielded.html': () => page(`<img src=/fixtures/photo.jpg style="position:absolute;top:0;left:0;width:100%;height:800px"><div style="position:absolute;top:380px;left:0;right:0;height:520px;background:#f5f5f5"></div><div style="height:700px"></div><footer id=foot2 style="position:relative;color:#000;padding:10px">Small print on the grey band</footer>`, 'body{margin:0}'),
   '/text-first.html': () => page(`<div style="height:360px;position:relative"><div style="position:absolute;top:60px;left:40px"><h1 id=first style="color:#000;margin:0">Dark headline that comes first</h1></div><div style="height:360px;background:url(/fixtures/bright.jpg) center/cover"></div></div>${text(20)}`, 'body{margin:0}'),
   '/dark-cookies.html': () => page(`${text(40, 'Light text on a dark page. ')}<div style="position:fixed;left:0;right:0;bottom:0;height:160px;background:#fff;color:#111">We use cookies</div>`, 'body{background:#101014;color:#eee}'),
+  // A dark page that blurs a bright cover across the whole window, under a black see-through layer (music.amazon.com's podcasts).
+  '/dark-veiled.html': () => page(`<div style="position:absolute;top:0;left:0;right:0;bottom:0"><div style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;background:url(/fixtures/bright.jpg) center/cover;filter:blur(30px)"></div><div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.3),#000 100vh,#14191a)"></div></div>${text(40, 'Light text on a dark page. ')}`, 'body{background:linear-gradient(#000,#14191a);color:#eee;position:relative;min-height:1400px}'),
+  // A white panel drawn as a picture, with the page's words on it (unemployment.cmt.ohio.gov), a white sheet drawn as a picture behind the
+  // whole window (montebellousd.instructure.com), and white things photographed on white under as many words, which are a photo.
+  '/white-ground.html': (q) => page(`<div id=panel style="width:1015px;min-height:805px;margin:20px auto;padding:30px;box-sizing:border-box;background:url(/fixtures/${q === 'things' ? 'white-things.jpg' : 'white-panel.png'}) no-repeat"><h2 id=panelwords>Release of information</h2>${text(14)}</div>`),
+  '/white-sheet.html': () => page(`<div id=sheet style="position:fixed;top:0;left:0;right:0;bottom:0;background:url(/fixtures/white-panel.png?sheet) 0 0/cover"></div><div style="position:relative;width:420px;margin:150px auto"><h2 id=sheetwords>Sign in</h2><input><input></div>`, 'body{margin:0}'),
+  // A ground as high as the page that runs from pale blue down to navy, with white words at its foot (www.archives.gov).
+  '/light-to-dark.html': () => page(`<div id=ltd style="position:absolute;top:0;left:0;width:100%;height:2000px;background:-webkit-linear-gradient(top,#e2e9f6 39%,#2d4d76 100%)"></div><div style="position:relative;background:#fff;margin:0 40px;height:1660px;padding:20px">${text(20)}</div><div id=ltdfoot style="position:relative;height:260px;padding:20px;color:#ddd"><b id=ltdwords>Contact us, accessibility, privacy policy</b></div>`, 'body{margin:0;padding:0;background:#2d4d76}'),
+  // A photo that a section's ::before draws from a third of the way across, with the headline beside it (submit.jotform.com).
+  '/pseudo-part.html': () => page(`<section id=pp><h2 id=besidepseudo style="position:relative;margin:0;padding:60px 0 0 20px;width:420px;color:#0a1551">Headline beside the photo</h2></section>${text(10)}`, '#pp{position:relative;height:500px;overflow:hidden}#pp::before{content:"";position:absolute;left:500px;top:0;width:1400px;height:500px;background:url(/fixtures/photo.jpg) 0 0/100% 100% no-repeat}'),
+  // A narrow card whose ground is a smooth pale picture, with words on it (www.texaslottery.com's results).
+  '/soft-card.html': () => page(`<div id=softcard style="width:300px;height:400px;padding:20px;background:url(/fixtures/backdrop-soft.jpg) center/cover"><b id=softwords>Results for the morning draw</b><p>8 8 3 0</p></div>${text(10)}`),
   '/nested.html': () => page(`<div style="position:relative;height:500px;background:url(/fixtures/bright.jpg) center/cover"><div id=ncard style="position:relative;background:#fff;width:400px;margin:0 80px;padding:40px"><button id=nred style="background:#c00;color:#fff;width:200px;height:46px;border:0">Sign in</button></div></div>${text(20)}`, 'body{margin:0}'),
   '/school.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/fixtures/bright.jpg) center/cover;min-height:900px}'),
   '/school-photo.html': () => page(`<div style="width:420px;margin:120px auto;color:#fff"><h1 id=school2>Sign in to your school account</h1><p>${'Light words over the picture of the school. '.repeat(5)}</p><input><input></div>`, 'body{margin:0;background:url(/big-photo.jpg) center/cover;min-height:900px}'),
@@ -583,6 +595,8 @@ await tab.goto(A + '/text-first.html'); await sleep(3500);
 check('pages', 'a headline that comes before its picture stays in front of it', await tab.evaluate(() => { const r = document.getElementById('first').getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + 20)?.id === 'first'; }));
 await tab.goto(A + '/dark-cookies.html'); await sleep(3500);
 check('pages', 'a dark page with a white cookie bar is left alone', await tab.evaluate(() => !document.documentElement.hasAttribute('data-nightread')));
+await tab.goto(A + '/dark-veiled.html'); await sleep(3500);
+check('pages', 'a dark page with a bright picture blurred across the window, under a black see-through layer, is left alone', await tab.evaluate(() => !document.documentElement.hasAttribute('data-nightread')));
 await tab.goto(A + '/nested.html'); await sleep(3500);
 {
   const at = await tab.evaluate(() => { const b = document.getElementById('nred').getBoundingClientRect(), c = document.getElementById('ncard').getBoundingClientRect(); return [b.left + 8, b.top + 8, c.left + 8, c.top + 8]; });
@@ -1082,6 +1096,23 @@ check('pages', 'and so does a black logo beside them', (await fix('pastlogo')) =
 await tab.goto(A + '/white-on-white.html'); await sleep(4500);
 check('pages', 'white things photographed on white are no negative', (await fix('whitething')) === null && (await shade('whitething')) > 0.5, `treated as ${await fix('whitething')}, brightness ${(await shade('whitething')).toFixed(2)}`);
 await readable('and the words over them can be read', 'onwhitething');
+await tab.goto(A + '/white-ground.html'); await sleep(3500);
+check('pages', "a white panel drawn as a picture, with the page's words on it, goes dark with the page", (await fix('panel')) !== 'flip' && (await shade('panel')) < 0.3, `treated as ${await fix('panel')}, brightness ${(await shade('panel')).toFixed(2)}`);
+await readable('and its words can be read', 'panelwords');
+await tab.goto(A + '/white-sheet.html'); await sleep(3500);
+check('pages', 'a white sheet drawn as a picture behind the whole window goes dark with the page', (await fix('sheet')) !== 'flip' && (await shade('sheet')) < 0.3, `treated as ${await fix('sheet')}, brightness ${(await shade('sheet')).toFixed(2)}`);
+await readable('and the words over it can be read', 'sheetwords');
+await tab.goto(A + '/light-to-dark.html'); await sleep(3500); await tab.evaluate(() => scrollTo(0, 99999)); await sleep(1500);
+check('pages', 'the dark end of a ground that runs from light to dark down the page stays dark', (await shade('ltdfoot')) < 0.3, `brightness ${(await shade('ltdfoot')).toFixed(2)}`);
+await readable('and the light words on it can be read', 'ltdwords');
+await tab.goto(A + '/pseudo-part.html'); await sleep(3500);
+check('pages', 'a section is kept for the photo its ::before draws over a part of it', (await fix('pp')) === 'flip', `treated as ${await fix('pp')}`);
+await readable('and the words beside that photo can be read', 'besidepseudo');
+await tab.goto(A + '/soft-card.html'); await sleep(3500);
+check('pages', 'a narrow card on a smooth pale picture goes dark with the page', (await fix('softcard')) !== 'flip' && (await shade('softcard')) < 0.3, `treated as ${await fix('softcard')}, brightness ${(await shade('softcard')).toFixed(2)}`);
+await readable('and its words can be read', 'softwords');
+await tab.goto(A + '/white-ground.html?things'); await sleep(3500);
+check('pages', "white things photographed on white stay as designed under a page's words", (await fix('panel')) === 'flip', `treated as ${await fix('panel')}`);
 await tab.goto(A + '/film-below.html'); await sleep(4500);
 await tab.evaluate(() => scrollTo(0, 1300)); await sleep(1500);
 await readable('dark words over a bright film stay dark, once scrolled to', 'onfilmbelow');
