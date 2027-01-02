@@ -11,6 +11,9 @@ bottom, one window after another (at most 12). `measure.py` compares the two pic
 - words that could be read can't be seen any more, even if it is one word;
 - the page stays light (photos and embedded ads keep their own look, but a window that is
   mostly bright pictures fails too);
+- the ground that the page's words are read on is only dimmed to a light grey (a white picture behind the page, shown at
+  three quarters of its brightness). Counted since the third version of the judge, later on 2 January 2027: of ten passing
+  pages of batch 1 looked at by eye, two were like that (montebellousd.instructure.com, unemployment.cmt.ohio.gov);
 - a dark part turned light;
 - text became harder to read, or went missing.
 

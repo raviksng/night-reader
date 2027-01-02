@@ -66,7 +66,15 @@ def look(path, boxes, pics=()):
     for o in pics:
         if len(o) > 14 and o[14]: moving[max(0, o[1]):max(0, o[1] + o[3]), max(0, o[0]):max(0, o[0] + o[2])] = True
     for x, y, w, h in [o[:4] for o in pics]: outside[max(0, y):max(0, y + h), max(0, x):max(0, x + w)] = False
-    return {'lum': lum, 'moving': moving, 'page': float(((grey > 200) & outside).mean()), 'grey': grey / 255, 'bright': float((grey > 200).mean()), 'readable': float(np.mean([v >= 4.5 for v in q])) if len(q) >= 10 else None}
+    # A light ground that is only dimmed (a white picture behind the page, shown at three quarters of its brightness) is one flat, light
+    # grey, under the mark for "bright". Where no picture is, or where words are read on it, it is the page's ground and no photo, and
+    # the page is not dark there. (montebellousd.instructure.com and unemployment.cmt.ohio.gov passed with more than a third of the window like that.)
+    mid = (grey > 150) & (grey <= 200); pale = ground = 0.0
+    if mid.any():
+        h = np.bincount(grey[mid].astype(np.int64), minlength=256); t = int(h.argmax()); band = (grey >= t - 3) & (grey <= t + 3); pale = float(band.mean())
+        on = sum(1 for x, y, w, h_ in boxes if (b := grey[max(0, y):y + h_, max(0, x):x + w]).size >= 60 and t - 3 <= np.percentile(b, 97) <= t + 3)
+        ground = pale if on >= 5 else float((band & outside).mean())
+    return {'lum': lum, 'moving': moving, 'page': float(((grey > 200) & outside).mean()), 'pale': pale, 'ground': ground, 'grey': grey / 255, 'bright': float((grey > 200).mean()), 'readable': float(np.mean([v >= 4.5 for v in q])) if len(q) >= 10 else None}
 def lighter(a, b, k=0):
     if a['grey'].shape != b['grey'].shape: return 0.0
     # (Films and embedded pages show something else at every visit. A film that is a negative is found by its filters: see negative.)
@@ -83,11 +91,11 @@ def judge(p, a, n, cp, ca, cn, k=0):
     nl = lighter(n, p, k)
     # (A page that is under a fifth bright as designed is a dark page already.)
     # Pictures are meant to keep their own look. A page fails if what is outside them stays light, or if so much of the screen is light pictures that it isn't a dark page.
-    if p['bright'] >= 0.2 and (n['page'] >= 0.12 + 2 * nb or n['bright'] >= 0.4 + 2 * nb): R.append('not dark')
+    if p['bright'] >= 0.2 and (n['page'] + n['ground'] >= 0.12 + 2 * nb or n['bright'] + n['pale'] >= 0.4 + 2 * nb): R.append('not dark')
     if nl > max(0.10, 2 * nl0 + 0.05): R.append('dark turned light')
     if p['readable'] is not None and n['readable'] is not None and n['readable'] < p['readable'] - max(0.10, 2 * nt): R.append('text harder')
     if not k and cp > 800 and cn < 0.5 * cp and ca > 0.5 * cp: R.append('text lost')
-    return {'reasons': R, 'bright': rd(n['bright']), 'page': rd(n['page']), 'lighter': rd(nl), 'readable': rd(n['readable'])}
+    return {'reasons': R, 'bright': rd(n['bright']), 'page': rd(n['page']), 'pale': rd(n['pale']), 'ground': rd(n['ground']), 'lighter': rd(nl), 'readable': rd(n['readable'])}
 def measure(s):
     out = {}; k = s.pop('k', 0)
     try:
@@ -116,9 +124,13 @@ def selftest():
     def found(plain, nr): m = measure({'plain': plain, 'nr': nr}); return ['error ' + m['error']] if 'error' in m else m['nr']['reasons'] + ['words invisible'] * bool(m['unseen']) + ['picture negative'] * bool(m['negative'])
     light = lambda **k: page(255, 20, **k); dark = lambda **k: page(29, 225, **k)
     film = dark(); film['pics'].append([700, 20, 400, 250, '', '', 1, 700, 20, 1100, 270, 9, 100, 1, 1, 1])
+    on_picture = page(29, 20); Image.open(on_picture['png']).save(on_picture['png']); g2 = Image.open(on_picture['png']); ImageDraw.Draw(g2).rectangle([40, 280, 660, 800], fill=(192,) * 3)
+    for x, y, w, h_ in on_picture['text']:
+        for k in range(0, 200, 12): ImageDraw.Draw(g2).rectangle([x + k, y + 3, x + k + 6, y + 16], fill=(20,) * 3)
+    g2.save(on_picture['png']); on_picture['pics'].append([40, 280, 621, 521, 'https://a/ground.png', 'flip', 1, 40, 280, 661, 801, 9, 100, 0, 0, 0])
     want = [('a page that went dark as it should', light(), dark(), []), ('a page that stayed light', light(), light(), ['not dark']), ('a dark band that turned light', light(top=10), dark(top=225), ['not dark', 'dark turned light']),
         ('a picture as a negative', light(), dark(thing='turned'), ['picture negative']), ('one word that vanished', light(), dark(name=1), ['words invisible']), ('a film as a negative', light(), film, ['picture negative']),
-        ('words too faint', light(), page(29, 80), ['text harder'])]
+        ('words too faint', light(), page(29, 80), ['text harder']), ('a page that is only dimmed to a light grey', light(), page(187, 20), ['not dark']), ('words on a white picture that is only dimmed', light(), on_picture, ['not dark'])]
     wrong = [f'{t}: found {found(a, b)}, should be {w}' for t, a, b, w in want if sorted(found(a, b)) != sorted(w)]
     import shutil; shutil.rmtree(d); return wrong, len(want)
 if __name__ == '__main__' and '--selftest' in sys.argv:

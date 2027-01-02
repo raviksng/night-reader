@@ -57,6 +57,12 @@ Never count a site as fixed because the test was changed. A site passes only if 
 - Films from another site can't be looked at, so white ones stay glaring (messages.google.com, business.google.com).
 - False alarms still to be expected: pages that show their stories in another order at every visit (apps.apple.com).
 
+## From the Mac (2 January 2027, about 09:30 UTC)
+The judge is at its third version (`JUDGE = 3` in `run.mjs` and `metrics.py`). Batch 1 on the second version (17 of 120 pages) doesn't count either:
+looked at by eye, 5 of its 17 failing pages were false alarms and 2 of 10 passing pages had a fault it missed, a white ground drawn as a picture
+that Night Reader only dims to a light grey, with the page's words on it. That counts as "not dark" now. Batch 1 was done again on build 391118c5
+(before any fix): 22 of 119 pages fail, 14 of 41 sites. Its pictures are in `/tmp/night-reader-survey/keep/b1` on the Mac.
+
 ## From the scheduled task (2 January 2027, 08:40 UTC)
 In `next` now, with 320 checks: dark people and products cut out of a photo are no negatives any more, www.microsoft.com's black cards, quick-link icons and "Back to top" stay
 as they are, a menu that changes its colours when the page is scrolled is looked at again right away (zoom.us), and so are words below a picture that was cut off, half-dark gradients
