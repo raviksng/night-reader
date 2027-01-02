@@ -9,8 +9,11 @@ for u, v in hist.items():
     f = max((i for i, x in enumerate(v) if x['verdict'] == 'fail'), default=None)
     if f is None or v[f]['build'] == v[f + 1]['build']: continue
     d = datetime.datetime.fromisoformat(v[f + 1]['at'].replace('Z', '+00:00')).astimezone(PT).date().isoformat(); fixed[d].append(u.split('//')[1])
-S = sorted([x['rank'], u.split('//')[1].removeprefix('www.'), x['verdict'], x.get('reasons', []) if x['verdict'] in ('pass', 'fail') else x.get('why', ''), x.get('kind')] for u, v in hist.items() for x in [v[-1]])
+# A site passes only if its whole page was looked at (full). Until 2 January 2027 only the first screen was: those
+# passes are kept apart, and are not counted as passes.
+short = lambda x: 'first screen only' if x['verdict'] == 'pass' and not x.get('full') else x['verdict']
+S = sorted([x['rank'], u.split('//')[1].removeprefix('www.'), short(x), x.get('reasons', []) if x['verdict'] in ('pass', 'fail') else x.get('why', ''), x.get('kind')] for u, v in hist.items() for x in [v[-1]])
 total = sum(1 for l in open(H + '/sites-us.txt') if l.strip()); now = datetime.datetime.now(PT).strftime('%-I:%M %p, %b %-d'); c = collections.Counter(s[2] for s in S)
 json.dump({'version': 'Unreleased build for 1.4.7', 'updated': now + ' Pacific', 'total': total, 'fixed': [[d, sorted(v)] for d, v in sorted(fixed.items())], 'sites': S}, open(H + '/page/data.json', 'w'))
-b = collections.Counter(v[-1]['build'] for v in hist.values() if v[-1]['verdict'] == 'pass')
+b = collections.Counter(v[-1]['build'] for v in hist.values() if v[-1]['verdict'] == 'pass' and v[-1].get('full'))
 print(now, len(S), 'of', total, dict(c), f"PASS RATE {100 * c['pass'] / max(1, len(S)):.1f}% of all checked; {100 * c['pass'] / max(1, c['pass'] + c['fail']):.1f}% of those that could be tested"); print('fixed', {d: len(v) for d, v in sorted(fixed.items())}); print('kinds', dict(collections.Counter(s[4] for s in S if s[4]))); print('passes by build', b.most_common(6))
